@@ -70,8 +70,6 @@ export function SesionesPage() {
   };
 
   const fetchSesiones = useCallback(() => {
-    setRefetching(true);
-    setError("");
     getTodasLasSesionesConResumen(params)
       .then(setSesiones)
       .catch(() => setError("No se pudieron cargar las sesiones."))
@@ -80,6 +78,13 @@ export function SesionesPage() {
         setInitialLoading(false);
       });
   }, [params]);
+
+  const [filtrosEnCarga, setFiltrosEnCarga] = useState(params);
+  if (filtrosEnCarga !== params) {
+    setFiltrosEnCarga(params);
+    setRefetching(true);
+    setError("");
+  }
 
   useEffect(() => {
     fetchSesiones();
@@ -101,22 +106,25 @@ export function SesionesPage() {
 
   const handleEliminada = () => {
     setSearchParams({}, { replace: true });
+    setRefetching(true);
+    setError("");
     fetchSesiones();
   };
 
   return (
     <section>
       <div className="section-header">
-        <div className="title-and-description">
+        <div className="titulo-con-accion">
           <h1>Sesiones de evaluación</h1>
+          <Button
+            colorPalette="brand"
+            className="boton-agregar"
+            onClick={handleIniciarSesion}
+            loading={isStarting}>
+            Iniciar sesión de evaluación
+            <IconPlus size={18} stroke={2.25} />
+          </Button>
         </div>
-        <Button
-          colorPalette="brand"
-          onClick={handleIniciarSesion}
-          loading={isStarting}>
-          <IconPlus size={18} stroke={1.5} />
-          Iniciar sesión de evaluación
-        </Button>
       </div>
 
       <SesionesFiltros
