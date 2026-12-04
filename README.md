@@ -155,6 +155,8 @@ Cada feature agrupa sus `components/`, `hooks/`, `services/` (llamadas a la API)
   detalles en `e2e/README.md`).
 - **Video:** pruebas de reglas en Node y una prueba en navegador con las llamadas a
   `/api/` interceptadas (ver [docs/sesiones-y-video.md](docs/sesiones-y-video.md)).
+- **Imágenes de evaluaciones:** pruebas de mensajes de error en Node y una prueba en
+  navegador con la API interceptada (ver [docs/sesiones-y-video.md](docs/sesiones-y-video.md)).
 
 ## Despliegue
 
@@ -166,7 +168,7 @@ Vercel, con build automático desde GitHub. `vercel.json` reescribe todas las ru
 
 - [Arquitectura del sistema](ARQUITECTURA.md): componentes, diagramas y flujos.
 - [Sesiones y video](docs/sesiones-y-video.md): ingresos ordenados, análisis de video,
-  reintentos y recuperación.
+  reintentos y recuperación, imágenes de evaluaciones y mensajes de error.
 - [Presentación de la landing](docs/LANDING_PRESENTACION.md).
 
 ## Convención de commits

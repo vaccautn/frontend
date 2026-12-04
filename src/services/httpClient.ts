@@ -4,7 +4,7 @@ const API_BASE_URL =
 type ApiErrorBody = {
   detail?:
     | string
-    | { message?: string; sesion_id?: number }
+    | { message?: string; sesion_id?: number; code?: string }
     | { msg: string; loc?: (string | number)[] }[];
 };
 
@@ -26,7 +26,7 @@ function avisarSiSesionVencida(
 export class ApiError extends Error {
   status: number;
   detail: string;
-  data?: { message?: string; sesion_id?: number };
+  data?: { message?: string; sesion_id?: number; code?: string };
 
   constructor(status: number, detail: ApiErrorBody["detail"]) {
     const message =
@@ -262,13 +262,13 @@ export async function postFormData<TResponse>(
     body: formData,
   });
 
-  const body = (await response.json().catch(() => ({}))) as ApiErrorBody;
+  const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
 
   avisarSiSesionVencida(response, accessToken);
   if (!response.ok) {
     throw new ApiError(
       response.status,
-      body.detail ?? "No se pudo completar la operación. Probá nuevamente.",
+      body?.detail ?? "No se pudo completar la operación. Probá nuevamente.",
     );
   }
 

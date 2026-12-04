@@ -16,6 +16,10 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     css: false,
-    exclude: ["**/node_modules/**", "src/features/sesiones/services/analisisVideoRecovery.test.ts"],
+    exclude: [
+      "**/node_modules/**",
+      "src/features/sesiones/services/analisisVideoRecovery.test.ts",
+      "src/features/animales/utils/imagenUploadErrors.test.ts",
+    ],
   },
 });
