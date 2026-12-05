@@ -134,8 +134,8 @@
   --timeline-completed: var(--verde-confirmacion);
   --timeline-closed: var(--gris-oscuro);
 
-  --sans: "Manrope", serif;
-  --heading: "Manrope", serif;
+  --sans: "Manrope", sans-serif;
+  --heading: "Manrope", sans-serif;
 
   font: 16px/145% var(--sans);
   letter-spacing: 0;
