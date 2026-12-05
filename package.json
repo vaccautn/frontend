@@ -14,7 +14,6 @@
     "test:e2e": "playwright test",
     "test:video": "node --experimental-strip-types --test src/features/sesiones/services/analisisVideoRecovery.test.ts",
     "test:video:browser": "node --test scripts/session-video.browser.test.mjs"
-
   },
   "dependencies": {
     "@chakra-ui/react": "^3.36.0",
@@ -38,6 +37,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "agentation": "^3.1.2",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",

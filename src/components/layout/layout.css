@@ -343,7 +343,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  margin-right: 10px;
+  /* margin-right: 10px; */
   /* drop-shadow (y no box-shadow) sigue la forma de lo que se ve: las
    * esquinas de arriba y, al final del scroll, las de abajo. Un box-shadow
    * seguiría la caja, que llega hasta el borde de la ventana. */
@@ -360,7 +360,7 @@
   flex-direction: column;
   overflow-y: auto;
   box-sizing: border-box;
-  clip-path: inset(0 round var(--radius-lg) var(--radius-lg) 0 0);
+  clip-path: inset(0 round var(--radius-lg) 0 0 0);
   /* Sin rebote al llegar arriba o abajo: el rebote desplazaba la hoja y la
    * esquina superior izquierda perdía el redondeo. */
   overscroll-behavior: none;
@@ -377,17 +377,17 @@
 /* Filo inferior del shell, al final del scroll. Es un elemento y no un
  * margin: algunos navegadores ignoran el margen final dentro de un
  * contenedor con scroll. */
-.app-shell__content::after {
+/* .app-shell__content::after {
   content: "";
   flex: 0 0 10px;
-}
+} */
 
 /* Hoja del contenido: llena el alto disponible y crece con el contenido. */
 .app-shell__content-inner {
   flex: 1 0 auto;
   margin: 0;
   padding: 2.5rem;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+
   background: var(--contenido-bg);
 }
 

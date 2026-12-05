@@ -11,6 +11,7 @@ import {
 import {
   IconCalendarHeart,
   IconClipboardText,
+  IconHome,
   IconMenu2,
   IconSelector,
   IconLogout,
@@ -23,8 +24,12 @@ import { VacaIcon } from "@/utils/icons";
 const formatRol = (rol: string) =>
   rol.charAt(0).toUpperCase() + rol.slice(1).toLowerCase();
 
-// Inicio no está en la lista: se llega con el logo de arriba.
 const navItems = [
+  {
+    label: "Inicio",
+    to: "/inicio",
+    icon: <IconHome size={20} stroke={1.5} />,
+  },
   {
     label: "Rodeo",
     to: "/rodeo",

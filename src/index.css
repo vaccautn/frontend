@@ -185,8 +185,10 @@ h3 {
 /* Título de página con su acción de agregar al lado (Sesiones, Servicios):
  * CTA verde con sombra de color, como el de agregar animales. */
 .titulo-con-accion {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
   gap: 14px;
 }
