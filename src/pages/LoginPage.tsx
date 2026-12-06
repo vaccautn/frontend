@@ -14,6 +14,7 @@ import {
   type LoginValues,
 } from "../features/auth";
 import AuthTextField from "../features/auth/components/AuthTextField";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { VaccaIsotipo } from "@/components/ui/VaccaIsotipo";
 import { ApiError } from "../services/httpClient";
 
@@ -79,15 +80,32 @@ function LoginPage() {
 
   return (
     <main className="auth-shell">
-      <section className="auth-panel" aria-labelledby="login-title">
+      <a href="/landing" className="auth-landing">
+        <span className="auth-landing__icono" aria-hidden="true">
+          <VaccaIsotipo size={22} variante="mono" />
+        </span>
+        <span className="auth-landing__texto">
+          <span className="auth-landing__eyebrow">El proyecto</span>
+          <span className="auth-landing__titulo">Conocé VACCA</span>
+        </span>
+        <IconArrowUpRight className="auth-landing__flecha" size={18} stroke={2} />
+        <span className="auth-landing__preview" aria-hidden="true">
+          <img src="/landing/inicio.jpg" alt="" loading="lazy" />
+          <span className="auth-landing__preview-texto">
+            Rodeo, sesiones de condición corporal y servicios en un solo lugar.
+          </span>
+        </span>
+      </a>
+      <div className="auth-columna">
         <div className="auth-brand">
-          <VaccaIsotipo size={56} />
+          <VaccaIsotipo size={64} />
           <span className="auth-brand__texto">
             <span className="vacca-wordmark">vacca</span>
             <span className="auth-brand__lema">Gestión bovina</span>
           </span>
         </div>
-        <div className="panel-heading">
+      <section className="auth-panel" aria-labelledby="login-title">
+        <div className="panel-heading panel-heading--centrado">
           {/*<p className="eyebrow">Acceso de productores</p>*/}
           <h1 id="login-title">Iniciar sesión</h1>
           {/*<p className="muted">
@@ -168,12 +186,10 @@ function LoginPage() {
         </form>
 
         <p className="auth-footer">
-          <a href="/landing">Conocer el proyecto VACCA</a>
-        </p>
-        <p className="auth-footer">
           ¿Todavía no tenés cuenta? <a href="/register">Creá una acá</a>
         </p>
       </section>
+      </div>
     </main>
   );
 }
