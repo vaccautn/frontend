@@ -197,6 +197,94 @@
   font-weight: 500;
 }
 
+/* ── NDVI del lote (última lectura + actualización manual) ───────────────── */
+
+.rodeo-panel__ndvi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--tile-bg);
+  box-shadow: var(--shadow-tile);
+}
+
+.rodeo-panel__ndvi-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rodeo-panel__ndvi-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.rodeo-panel__ndvi-valor {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-h);
+}
+
+.rodeo-panel__ndvi-meta {
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rodeo-panel__ndvi-meta--error {
+  color: var(--rojo-alerta);
+}
+
+.rodeo-panel__ndvi-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--panel);
+  color: var(--text-h);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+.rodeo-panel__ndvi-btn:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.rodeo-panel__ndvi-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.rodeo-panel__ndvi-btn svg {
+  flex-shrink: 0;
+}
+
+.rodeo-panel__ndvi-spinner {
+  animation: rodeo-ndvi-spin 1s linear infinite;
+}
+
+@keyframes rodeo-ndvi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .rodeo-panel__cabecera {
   flex: 0 0 auto;
 }
