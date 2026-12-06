@@ -90,7 +90,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
           aria-label="Vacca, ir al inicio"
           title="Inicio"
         >
-          <VaccaIsotipo size={32} />
+          <VaccaIsotipo size={32} conContorno />
           {isOpen && (
             <span className="sidebar__brand-texto">
               <span className="vacca-wordmark">vacca</span>

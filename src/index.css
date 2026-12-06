@@ -156,6 +156,16 @@
   font-display: swap;
 }
 
+/* Fraunces (Google Fonts, OFL): solo para el logotipo. Subset latino con
+ * SOFT=0 y WONK=0 fijos; quedan los ejes opsz y wght. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/Fraunces-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 #root {
   min-height: 100svh;
 }
@@ -216,12 +226,13 @@ h3 {
   transform: translateY(-1px);
 }
 
-/* Logotipo: "vacca" en minúscula, Manrope 800 con tracking cerrado. El
+/* Logotipo: "vacca" en minúscula, Fraunces 600 en óptica display. El
  * tamaño lo pone cada uso. */
 .vacca-wordmark {
-  font-family: var(--heading);
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font-family: "Fraunces", serif;
+  font-weight: 600;
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -0.01em;
   line-height: 0.95;
   color: var(--verde-bosque);
 }
