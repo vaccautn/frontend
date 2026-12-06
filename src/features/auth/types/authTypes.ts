@@ -14,10 +14,34 @@ export type AuthUser = {
   rol: string
 }
 
+/** Registrarse no crea la cuenta: queda pendiente hasta confirmar el correo. */
 export type RegisterProducerResponse = {
   message: string
-  user: AuthUser
+  email: string
+  correo_enviado: boolean
 }
+
+export type VerifyEmailPayload = {
+  token: string
+}
+
+export type ResendVerificationPayload = {
+  email: string
+  password: string
+}
+
+export type MessageResponse = {
+  message: string
+}
+
+/** Códigos que el backend manda en `detail.code` en el flujo de verificación. */
+export type VerificationErrorCode =
+  | 'EMAIL_NO_VERIFICADO'
+  | 'LINK_INVALIDO'
+  | 'LINK_VENCIDO'
+  | 'CUENTA_EXISTENTE'
+  | 'LIMITE_REENVIOS'
+  | 'ERROR_ENVIO_CORREO'
 
 export type LoginPayload = {
   email: string

@@ -1,4 +1,4 @@
-import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, SesionesPage, CargarEvaluacionesPage, SesionDetailPage, ServiciosPage, ServicioDetailPage, CrearReservicioPage, ServicioNuevoPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, ActividadPage, CamposPage, CargaTablaPage, LoginPage } from "./LazyPages";
+import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, SesionesPage, CargarEvaluacionesPage, SesionDetailPage, ServiciosPage, ServicioDetailPage, CrearReservicioPage, ServicioNuevoPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, ActividadPage, CamposPage, CargaTablaPage, LoginPage, VerificarEmailPage } from "./LazyPages";
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { ErrorPage } from "@/pages/ErrorPage";
@@ -20,6 +20,8 @@ export const router = createBrowserRouter([
     children: [
       // Landing publica: accesible con o sin sesion
       { path: "/landing", element: <LandingPage /> },
+      // Link del correo de confirmación: funciona con o sin sesión abierta
+      { path: "/verificar-email", element: <VerificarEmailPage /> },
 
       // Si ya estas logeado la ruta publica te lleva directo al dashboard
       {

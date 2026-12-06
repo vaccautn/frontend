@@ -1,6 +1,7 @@
 import { lazy } from "react";
 
 export const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
+export const VerificarEmailPage = lazy(() => import("@/pages/VerificarEmailPage"));
 export const InicioPage = lazy(() =>
   import("@/pages/InicioPage").then((module) => ({
     default: module.InicioPage,

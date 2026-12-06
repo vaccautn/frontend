@@ -8,6 +8,7 @@ import {
   initialLoginValues,
   loginProducer,
   normalizeBackendDetail,
+  ReenviarVerificacion,
   saveSession,
   validateLoginForm,
   type LoginFieldErrors,
@@ -24,12 +25,13 @@ function LoginPage() {
   const [errors, setErrors] = useState<LoginFieldErrors>({});
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const successMessage = useMemo(() => {
-    const message = sessionStorage.getItem("register-success-message");
-    sessionStorage.removeItem("register-success-message");
-    return message;
-  }, []);
+  // Credenciales de un registro que todavía no confirmó el correo: con ellas se
+  // reenvía el correo sin volver a pedirlas. Solo en memoria.
+  const [sinVerificar, setSinVerificar] = useState<{
+    email: string;
+    password: string;
+    message: string;
+  } | null>(null);
 
   const sesionVencida = useMemo(() => consumirAvisoSesionVencida(), []);
 
@@ -38,6 +40,7 @@ function LoginPage() {
       setValues((current) => ({ ...current, [field]: event.target.value }));
       setErrors((current) => ({ ...current, [field]: undefined }));
       setFormError("");
+      setSinVerificar(null);
     };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -50,6 +53,7 @@ function LoginPage() {
     const nextErrors = validateLoginForm(values);
     setErrors(nextErrors);
     setFormError("");
+    setSinVerificar(null);
 
     if (Object.keys(nextErrors).length > 0) {
       return;
@@ -67,7 +71,13 @@ function LoginPage() {
       refreshSession();
       navigate("/inicio");
     } catch (error) {
-      if (error instanceof ApiError) {
+      if (error instanceof ApiError && error.data?.code === "EMAIL_NO_VERIFICADO") {
+        setSinVerificar({
+          email: values.email.trim(),
+          password: values.password,
+          message: error.detail,
+        });
+      } else if (error instanceof ApiError) {
         setFormError(normalizeBackendDetail(error.detail));
       } else {
         setFormError("No se pudo iniciar sesión. Probá nuevamente.");
@@ -95,20 +105,7 @@ function LoginPage() {
           </p>*/}
         </div>
 
-        {successMessage ? (
-          <Alert.Root
-            status="success"
-            colorPalette="success"
-            className="auth-alert"
-          >
-            <Alert.Indicator />
-            <Alert.Content>
-              <Alert.Description>{successMessage}</Alert.Description>
-            </Alert.Content>
-          </Alert.Root>
-        ) : null}
-
-        {sesionVencida && !formError ? (
+        {sesionVencida && !formError && !sinVerificar ? (
           <Alert.Root status="info" colorPalette="brand" className="auth-alert">
             <Alert.Indicator />
             <Alert.Content>
@@ -130,6 +127,25 @@ function LoginPage() {
               <Alert.Description>{formError}</Alert.Description>
             </Alert.Content>
           </Alert.Root>
+        ) : null}
+
+        {sinVerificar ? (
+          <div className="auth-form">
+            <Alert.Root
+              status="warning"
+              colorPalette="warning"
+              className="auth-alert"
+            >
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Description>{sinVerificar.message}</Alert.Description>
+              </Alert.Content>
+            </Alert.Root>
+            <ReenviarVerificacion
+              email={sinVerificar.email}
+              password={sinVerificar.password}
+            />
+          </div>
         ) : null}
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>

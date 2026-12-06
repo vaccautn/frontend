@@ -2,6 +2,8 @@ export {
   loginProducer,
   logoutProducer,
   registerProducer,
+  resendVerification,
+  verifyEmail,
 } from "./services/authService";
 
 export {
@@ -15,7 +17,9 @@ export {
 export { AuthProvider } from "./store/AuthContext";
 export { useAuth } from "./store/useAuth";
 
-export type { AuthUser } from "./types/authTypes";
+export type { AuthUser, VerificationErrorCode } from "./types/authTypes";
+
+export { default as ReenviarVerificacion } from "./components/ReenviarVerificacion";
 
 export { normalizeBackendDetail } from "./utils/authMessages";
 

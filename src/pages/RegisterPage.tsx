@@ -5,6 +5,7 @@ import {
   getRegisterBackendFieldError,
   initialRegisterValues,
   normalizeBackendDetail,
+  ReenviarVerificacion,
   registerProducer,
   validateRegisterForm,
   type RegisterFieldErrors,
@@ -13,11 +14,19 @@ import {
 import AuthTextField from '../features/auth/components/AuthTextField'
 import { ApiError } from '../services/httpClient'
 
+/** Registro guardado y a la espera de que se confirme el correo. La contraseña
+ * queda solo en memoria, para poder reenviar el correo sin volver a pedirla. */
+type RegistroPendiente = {
+  email: string
+  password: string
+  correoEnviado: boolean
+}
+
 function RegisterPage() {
   const [values, setValues] = useState<RegisterValues>(initialRegisterValues)
   const [errors, setErrors] = useState<RegisterFieldErrors>({})
   const [formError, setFormError] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
+  const [pendiente, setPendiente] = useState<RegistroPendiente | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const updateField =
@@ -46,7 +55,7 @@ function RegisterPage() {
     setIsSubmitting(true)
 
     try {
-      await registerProducer({
+      const response = await registerProducer({
         nombre: values.nombre.trim(),
         apellido: values.apellido.trim(),
         email: values.email.trim(),
@@ -54,13 +63,11 @@ function RegisterPage() {
         confirmacion_password: values.confirmacion_password,
       })
 
-      const message = 'Cuenta creada correctamente. Ya podés iniciar sesión.'
-      setSuccessMessage(message)
-      sessionStorage.setItem('register-success-message', message)
-
-      window.setTimeout(() => {
-        window.location.assign('/login')
-      }, 1200)
+      setPendiente({
+        email: response.email,
+        password: values.password,
+        correoEnviado: response.correo_enviado,
+      })
     } catch (error) {
       if (error instanceof ApiError) {
         const backendErrors = getRegisterBackendFieldError(error.detail)
@@ -75,6 +82,54 @@ function RegisterPage() {
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  if (pendiente) {
+    return (
+      <main className="auth-shell">
+        <section className="auth-panel" aria-labelledby="revisa-correo-title">
+          <div className="panel-heading">
+            <p className="eyebrow">Registro de productores</p>
+            <h1 id="revisa-correo-title">Revisá tu correo</h1>
+            <p className="muted">
+              {pendiente.correoEnviado ? 'Te enviamos un correo a ' : 'Tu registro quedó guardado para '}
+              <strong>{pendiente.email}</strong>. Abrí el link del correo para
+              terminar de crear tu cuenta: hasta entonces no vas a poder iniciar
+              sesión.
+            </p>
+            {pendiente.correoEnviado ? (
+              <p className="muted">
+                Si no lo encontrás en unos minutos, fijate en la carpeta de spam
+                o pedí que te lo reenviemos.
+              </p>
+            ) : null}
+          </div>
+
+          {pendiente.correoEnviado ? null : (
+            <Alert.Root
+              status="warning"
+              colorPalette="warning"
+              className="auth-alert">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Description>
+                  No pudimos enviar el correo. Probá reenviarlo en unos minutos.
+                </Alert.Description>
+              </Alert.Content>
+            </Alert.Root>
+          )}
+
+          <ReenviarVerificacion
+            email={pendiente.email}
+            password={pendiente.password}
+          />
+
+          <p className="auth-footer">
+            ¿Ya confirmaste tu correo? <a href="/login">Iniciá sesión</a>
+          </p>
+        </section>
+      </main>
+    )
   }
 
   return (
@@ -96,18 +151,6 @@ function RegisterPage() {
             <Alert.Indicator />
             <Alert.Content>
               <Alert.Description>{formError}</Alert.Description>
-            </Alert.Content>
-          </Alert.Root>
-        ) : null}
-
-        {successMessage ? (
-          <Alert.Root
-            status="success"
-            colorPalette="success"
-            className="auth-alert">
-            <Alert.Indicator />
-            <Alert.Content>
-              <Alert.Description>{successMessage}</Alert.Description>
             </Alert.Content>
           </Alert.Root>
         ) : null}
