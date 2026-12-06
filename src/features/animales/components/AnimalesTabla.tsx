@@ -97,11 +97,15 @@ export function AnimalesTabla({
     onLoteNombreClick(loteId);
   };
 
-  if (loading) return <p>Cargando...</p>;
+  // Con datos previos, la tabla queda visible (atenuada) mientras recarga:
+  // reemplazarla por el aviso achicaba la página y se perdía el scroll.
+  if (loading && animales.length === 0) return <p>Cargando...</p>;
   if (error) return <p className="status-message error">{error}</p>;
 
   return (
-    <div className="animales-table__wrapper">
+    <div
+      className={`animales-table__wrapper${loading ? " animales-table__wrapper--cargando" : ""}`}
+      aria-busy={loading}>
       <div className="animales-table__summary">
         <div>
           <span className="animales-table__summary-label">
