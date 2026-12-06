@@ -1,6 +1,7 @@
 import { ConfirmacionDialog } from "@/components/ui/ConfirmacionDialog";
-import "@/components/ui/gestion.css";
-import { Button, NativeSelect } from "@chakra-ui/react";
+import "./movimiento-animales.css";
+import { Button, Menu, Portal } from "@chakra-ui/react";
+import { IconArrowRight, IconChevronDown, IconX } from "@tabler/icons-react";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { postJson } from "@/services/httpClient";
@@ -12,10 +13,12 @@ export function MovimientoAnimales({
   animales,
   lotes,
   onMovidos,
+  onLimpiar,
 }: {
   animales: Animal[];
   lotes: LoteOption[];
   onMovidos: () => void;
+  onLimpiar: () => void;
 }) {
   const [confirmando, setConfirmando] = useState(false);
   const [destino, setDestino] = useState("");
@@ -50,40 +53,87 @@ export function MovimientoAnimales({
       setGuardando(false);
     }
   };
+  const lotesActivos = lotes.filter((l) => l.activo);
+  const destinoNombre = lotesActivos.find(
+    (l) => l.id === Number(destino),
+  )?.nombre;
   return (
-    <div className="gestion-filter">
-      <strong>{animales.length} seleccionados</strong>
-      {varios && (
-        <span role="alert">Los animales pertenecen a distintos lotes.</span>
-      )}
-      <label>
-        Mover al lote
-        <NativeSelect.Root>
-          <NativeSelect.Field
-            value={destino}
-            onChange={(e) => setDestino(e.target.value)}
-          >
-            <option value="">Elegí un lote</option>
-            {lotes
-              .filter((l) => l.activo)
-              .map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.nombre}
-                </option>
-              ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
-      </label>
-      <Button
-        colorPalette="brand"
-        variant="outline"
-        type="button"
-        disabled={!destino || guardando}
-        onClick={() => setConfirmando(true)}
-      >
-        {guardando ? "Moviendo…" : "Mover animales"}
-      </Button>
+    <div
+      className="movimiento-animales"
+      role="region"
+      aria-label="Mover animales seleccionados">
+      <div className="movimiento-animales__estado">
+        <span className="movimiento-animales__contador">
+          {animales.length}
+        </span>
+        <span className="movimiento-animales__texto">
+          <strong>
+            {animales.length === 1
+              ? "animal seleccionado"
+              : "animales seleccionados"}
+          </strong>
+          {varios && (
+            <span role="alert">De distintos lotes</span>
+          )}
+        </span>
+        <button
+          type="button"
+          className="movimiento-animales__limpiar"
+          onClick={onLimpiar}
+          aria-label="Limpiar selección"
+          title="Limpiar selección">
+          <IconX size={16} stroke={2} />
+        </button>
+      </div>
+
+      <div className="movimiento-animales__acciones">
+        <Menu.Root positioning={{ placement: "top-start", gutter: 8 }}>
+          <Menu.Trigger asChild>
+            <button
+              type="button"
+              className="animales-filtros__dropdown movimiento-animales__lote"
+              aria-label="Lote de destino">
+              <span>{destinoNombre ?? "Mover al lote…"}</span>
+              <IconChevronDown
+                className="animales-filtros__dropdown-caret"
+                size={16}
+                stroke={1.5}
+              />
+            </button>
+          </Menu.Trigger>
+          <Portal>
+            <Menu.Positioner>
+              <Menu.Content className="animales-filtros__dropdown-menu movimiento-animales__menu">
+                <Menu.ItemGroup>
+                  <Menu.ItemGroupLabel className="movimiento-animales__menu-titulo">
+                    Lote de destino
+                  </Menu.ItemGroupLabel>
+                  <Menu.RadioItemGroup
+                    value={destino}
+                    onValueChange={(details) => setDestino(details.value)}>
+                    {lotesActivos.map((l) => (
+                      <Menu.RadioItem key={l.id} value={String(l.id)}>
+                        <Menu.ItemIndicator />
+                        {l.nombre}
+                      </Menu.RadioItem>
+                    ))}
+                  </Menu.RadioItemGroup>
+                </Menu.ItemGroup>
+              </Menu.Content>
+            </Menu.Positioner>
+          </Portal>
+        </Menu.Root>
+        <Button
+          className="movimiento-animales__mover"
+          colorPalette="brand"
+          variant={destino ? "solid" : "subtle"}
+          type="button"
+          disabled={!destino || guardando}
+          onClick={() => setConfirmando(true)}>
+          {guardando ? "Moviendo…" : "Mover"}
+          <IconArrowRight size={16} />
+        </Button>
+      </div>
       <ConfirmacionDialog
         open={confirmando}
         titulo="Confirmar movimiento"
@@ -98,8 +148,7 @@ export function MovimientoAnimales({
           </p>
         )}
         <p>
-          Se moverán {animales.length} animales al lote{" "}
-          {lotes.find((l) => l.id === Number(destino))?.nombre}.
+          Se moverán {animales.length} animales al lote {destinoNombre}.
         </p>
       </ConfirmacionDialog>
     </div>

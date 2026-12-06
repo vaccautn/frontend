@@ -1705,3 +1705,77 @@
     flex-wrap: wrap;
   }
 }
+
+/* ── Selección en la tabla ── */
+.animales-table th.animales-table__check-col,
+.animales-table td.animales-table__check-col {
+  width: 56px;
+}
+
+/* Checkbox de marca: verde del producto, esquinas suaves y tilde blanco. */
+.vacca-checkbox {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  vertical-align: middle;
+  border: 1.5px solid rgba(23, 38, 28, 0.28);
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: pointer;
+  transition:
+    background 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.vacca-checkbox::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 26%, 86% 12%, 38% 72%);
+  transform: scale(0);
+  transition: transform 140ms var(--ease-out);
+}
+
+.vacca-checkbox:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.vacca-checkbox:checked,
+.vacca-checkbox:indeterminate {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.vacca-checkbox:checked::before {
+  transform: scale(1);
+}
+
+.vacca-checkbox:indeterminate::before {
+  height: 2px;
+  border-radius: 1px;
+  clip-path: none;
+  transform: scale(1);
+}
+
+.vacca-checkbox:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.vacca-checkbox:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+.vacca-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.animales-table__row:has(.vacca-checkbox:checked) {
+  background: var(--verde-pastel);
+}

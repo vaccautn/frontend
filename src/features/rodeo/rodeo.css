@@ -491,6 +491,12 @@
   gap: 14px;
   flex-wrap: wrap;
 }
+/* Lugar para que la barra flotante de "mover animales" no tape las últimas
+ * filas al llegar al final. */
+.rodeo-dashboard-full__tabla-card:has(.movimiento-animales) {
+  padding-bottom: 104px;
+}
+
 
 .rodeo-dashboard-full__tabla-titulo {
   font-size: 17px;

@@ -48,6 +48,8 @@ type Props = {
   error?: string;
   seleccionados?: ReadonlySet<number>;
   onSeleccionar?: (id: number) => void;
+  /** Recibe los ids seleccionables de la página, o [] para limpiar. */
+  onSeleccionarTodos?: (ids: number[]) => void;
 };
 
 export function AnimalesTabla({
@@ -59,8 +61,20 @@ export function AnimalesTabla({
   error = "",
   seleccionados,
   onSeleccionar,
+  onSeleccionarTodos,
 }: Props) {
   const navigate = useNavigate();
+
+  const seleccionables = useMemo(
+    () => animales.filter((a) => a.estado === "ACTIVO").map((a) => a.id),
+    [animales],
+  );
+  const cantidadSeleccionada = seleccionables.filter((id) =>
+    seleccionados?.has(id),
+  ).length;
+  const todosSeleccionados =
+    seleccionables.length > 0 &&
+    cantidadSeleccionada === seleccionables.length;
 
   const lotesRepresentados = useMemo(() => {
     const ids = new Set(animales.map((a) => a.lote_id ?? "sin-lote"));
@@ -107,7 +121,34 @@ export function AnimalesTabla({
         <Table.Header>
           <Table.Row>
             {onSeleccionar && (
-              <Table.ColumnHeader>Seleccionar</Table.ColumnHeader>
+              <Table.ColumnHeader className="animales-table__check-col">
+                {onSeleccionarTodos && (
+                  <input
+                    type="checkbox"
+                    className="vacca-checkbox"
+                    aria-label={
+                      todosSeleccionados
+                        ? "Deseleccionar todos"
+                        : "Seleccionar todos"
+                    }
+                    title={
+                      todosSeleccionados
+                        ? "Deseleccionar todos"
+                        : "Seleccionar todos"
+                    }
+                    checked={todosSeleccionados}
+                    ref={(el) => {
+                      if (el)
+                        el.indeterminate =
+                          cantidadSeleccionada > 0 && !todosSeleccionados;
+                    }}
+                    disabled={seleccionables.length === 0}
+                    onChange={() =>
+                      onSeleccionarTodos(todosSeleccionados ? [] : seleccionables)
+                    }
+                  />
+                )}
+              </Table.ColumnHeader>
             )}
             {COLUMNAS.map((columna) => (
               <Table.ColumnHeader key={columna}>{columna}</Table.ColumnHeader>
@@ -140,11 +181,13 @@ export function AnimalesTabla({
                 >
                   {onSeleccionar && (
                     <Table.Cell
+                      className="animales-table__check-col"
                       onClick={(event) => event.stopPropagation()}
                       onKeyDown={(event) => event.stopPropagation()}
                     >
                       <input
                         type="checkbox"
+                        className="vacca-checkbox"
                         aria-label={`Seleccionar ${animal.caravana ?? animal.id}`}
                         checked={seleccionados?.has(animal.id) ?? false}
                         onChange={() => onSeleccionar(animal.id)}
