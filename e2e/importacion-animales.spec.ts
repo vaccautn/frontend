@@ -23,7 +23,7 @@ test.describe("Importar animales desde planilla", () => {
     await page.getByLabel("Elegir planilla").setInputFiles(
       planilla([
         [productor.caravana(1), "Vaca seca", "Lote Norte", "Compra", "15/08/2020", "Brangus"],
-        [`${cuigMinuscula} 0002`, "vaca_sec", "lote norte", "compra", "01/03/2021", "angus"],
+        [`${cuigMinuscula} a002 5`, "vaca_sec", "lote norte", "compra", "01/03/2021", "angus"],
         [productor.caravana(3), "Toro", "Lote Norte", "Compra", "10/10/2019", "Herefor"],
       ]),
     );
@@ -113,7 +113,8 @@ test.describe("Importar animales desde planilla", () => {
       buffer: await readFile(rutaErrores),
     });
     const tabla = page.locator(".importar__tabla");
-    await expect(tabla.getByText("V-1")).toBeVisible();
+    // La caravana vuelve normalizada (sin el guion).
+    await expect(tabla.getByText("V1", { exact: true })).toBeVisible();
     await expect(tabla.getByText(/el día 31 no existe/)).toBeVisible();
     await expect(tabla.locator("tbody tr")).toHaveCount(2);
 
