@@ -33,6 +33,8 @@ export type OrigenAnimal = "COMPRA" | "SERVICIO";
 export type Animal = {
   id: number;
   caravana: string | null;
+  /** Identificación electrónica: 15 dígitos. */
+  eid: string | null;
   sexo: string;
   categoria: CategoriaAnimal;
   raza: string;
@@ -63,6 +65,7 @@ export type AnimalLoteGroup = {
 /** El sexo no se manda: el backend lo deduce de la categoría. */
 export type RegisterAnimalPayload = {
   caravana: string;
+  eid?: string | null;
   raza?: string;
   categoria?: string;
   fecha_nacimiento?: string | null;
@@ -71,6 +74,8 @@ export type RegisterAnimalPayload = {
 
 export type UpdateAnimalPayload = {
   caravana?: string;
+  /** Vacío o null lo borra. */
+  eid?: string | null;
   raza?: string;
   categoria?: string;
   fecha_nacimiento?: string | null;

@@ -29,12 +29,12 @@ it("muestra diagnósticos legibles y registra una cría normalizando la caravana
   expect(await screen.findByText("Preñada")).toBeInTheDocument();
   expect(screen.getByText("Diagnóstico · 01/10/2026")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Registrar nacimiento" }));
-  fireEvent.change(screen.getByLabelText("Caravana de la cría"), { target: { value: "ab123 0009" } });
+  fireEvent.change(screen.getByLabelText("Caravana de la cría"), { target: { value: "ab123 a009-5" } });
   fireEvent.change(screen.getByLabelText("Nuevo lote"), { target: { value: "1" } });
   fireEvent.click(screen.getByRole("button", { name: "Guardar nacimiento" }));
   await waitFor(() => expect(postJson).toHaveBeenCalledWith(
     "/resultados-servicio/5/cria",
-    expect.objectContaining({ caravana: "AB1230009", lote_id: 1, categoria: "TERNERA" }),
+    expect.objectContaining({ caravana: "AB123A0095", lote_id: 1, categoria: "TERNERA" }),
     null,
   ));
 });

@@ -26,6 +26,7 @@ const valores = {
   origen: "COMPRA",
   fecha_nacimiento: "2020-08-15",
   raza: "Angus",
+  eid: "",
 };
 
 const ANALISIS: AnalisisImportacion = {
@@ -38,8 +39,8 @@ const ANALISIS: AnalisisImportacion = {
   filas: [
     {
       numero: 2,
-      celdas: ["AB1230001", "Vaca seca", "Lote Norte", "Compra", "15/08/2020", "angus"],
-      valores: { caravana: "AB1230001", ...valores },
+      celdas: ["AB123A0015", "Vaca seca", "Lote Norte", "Compra", "15/08/2020", "angus"],
+      valores: { caravana: "AB123A0015", ...valores },
       sexo: "HEMBRA",
       estado: "LISTA",
       inferencias: [],
@@ -48,8 +49,8 @@ const ANALISIS: AnalisisImportacion = {
     },
     {
       numero: 3,
-      celdas: ["AB1230002", "Vaca seca", "Lote Norte", "Compra", "15/08/2020", "rangus"],
-      valores: { caravana: "AB1230002", ...valores, raza: "rangus" },
+      celdas: ["AB123A0025", "Vaca seca", "Lote Norte", "Compra", "15/08/2020", "rangus"],
+      valores: { caravana: "AB123A0025", ...valores, raza: "rangus" },
       sexo: "HEMBRA",
       estado: "CONSULTA",
       inferencias: [],
