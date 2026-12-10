@@ -137,13 +137,13 @@ test.describe("Importar animales desde planilla", () => {
     await page.getByLabel("Elegir planilla").setInputFiles({
       name: "viejo.csv",
       mimeType: "text/csv",
-      buffer: Buffer.from("caravana;sexo;categoria\nAB1230001;HEMBRA;Vaca seca\n"),
+      buffer: Buffer.from("caravana;sexo;categoria\nAB123A0015;HEMBRA;Vaca seca\n"),
     });
 
     await expect(page.getByText("Faltan 4 columnas")).toBeVisible();
     const descarga = page.waitForEvent("download");
     await page.getByRole("button", { name: "Descargar plantilla" }).click();
     const plantilla = await readFile((await (await descarga).path())!, "utf-8");
-    expect(plantilla.split("\r\n")[0]).toBe("﻿caravana;categoria;lote;origen;fecha_nacimiento;raza");
+    expect(plantilla.split("\r\n")[0]).toBe("﻿caravana;categoria;lote;origen;fecha_nacimiento;raza;eid");
   });
 });

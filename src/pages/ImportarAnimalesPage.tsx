@@ -263,6 +263,8 @@ export function ImportarAnimalesPage() {
             <div className="importar__detectadas">
               {COLUMNAS_IMPORTACION.map((columna) => {
                 const encontrada = !analisis.columnas_faltantes.includes(columna.clave);
+                // Una columna opcional que el archivo no trae no es un problema: no se muestra.
+                if (!columna.obligatoria && analisis.columnas[columna.clave] === undefined) return null;
                 return (
                   <span
                     key={columna.clave}

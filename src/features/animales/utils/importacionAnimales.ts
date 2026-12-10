@@ -29,8 +29,8 @@ export const COLUMNAS_IMPORTACION: ColumnaImportacion[] = [
   {
     clave: "caravana",
     titulo: "Caravana",
-    formato: "CUIG + número o los 15 dígitos de la electrónica",
-    ejemplo: "AB123 0001",
+    formato: "Visual: CUIG, número del animal y dígito verificador",
+    ejemplo: "AB123 A001 5",
     obligatoria: true,
   },
   {
@@ -68,6 +68,13 @@ export const COLUMNAS_IMPORTACION: ColumnaImportacion[] = [
     ejemplo: "Brangus",
     obligatoria: false,
   },
+  {
+    clave: "eid",
+    titulo: "EID",
+    formato: "Los 15 dígitos de la caravana electrónica. Columna opcional",
+    ejemplo: "032 000 123456789",
+    obligatoria: false,
+  },
 ];
 
 export const TITULO_CAMPO = Object.fromEntries(
@@ -83,19 +90,21 @@ export const TIPOS_ACEPTADOS = [
 export const TAMANO_MAX_PLANILLA = 5 * 1024 * 1024;
 
 /** Plantilla con ";" (lo que espera Excel en español) y BOM para que abra
- * bien los acentos. */
+ * bien los acentos. El EID va con espacios: así Excel lo deja como texto y no
+ * le borra el 0 inicial (el servidor quita los espacios). */
 export function descargarPlantilla() {
   const filas = [
     COLUMNAS_IMPORTACION.map((c) => c.clave),
     [
-      "AB123 0001",
+      "AB123 A001 5",
       "Vaca seca",
       "Lote Norte",
       "Compra",
       "15/08/2019",
       "Brangus",
+      "032 000 123456789",
     ],
-    ["032000123456789", "Ternero", "Recría", "Servicio", "02/09/2026", "Angus"],
+    ["AB123 A002 3", "Ternero", "Recría", "Servicio", "02/09/2026", "Angus", ""],
   ];
   const csv = "﻿" + filas.map((f) => f.join(";")).join("\r\n");
   const url = URL.createObjectURL(

@@ -5,6 +5,7 @@ import {
   IconDna,
   IconDownload,
   IconInfoCircle,
+  IconNfc,
   IconShoppingCart,
   IconStack2,
   IconTag,
@@ -22,6 +23,7 @@ const ICONOS_COLUMNA: Record<CampoImportacion, typeof IconTag> = {
   origen: IconShoppingCart,
   fecha_nacimiento: IconCalendarEvent,
   raza: IconDna,
+  eid: IconNfc,
 };
 
 type Props = {
@@ -40,7 +42,7 @@ export function FormatoArchivo({ lotes, lotesError }: Props) {
           <h2 id="importar-formato-titulo">Formato del archivo</h2>
           <p className="importar__ayuda">
             Una fila por animal y los nombres de las columnas en la primera fila. El orden de las
-            columnas no importa. Incluí los seis encabezados, incluso para los datos opcionales. El sexo no hace falta: lo sacamos de la categoría.
+            columnas no importa. Incluí los seis primeros encabezados, incluso para los datos opcionales; la columna EID podés no ponerla. El sexo no hace falta: lo sacamos de la categoría.
           </p>
         </div>
         <div className="importar__formato-acciones">
@@ -80,10 +82,19 @@ export function FormatoArchivo({ lotes, lotesError }: Props) {
           <IconInfoCircle size={18} stroke={1.75} aria-hidden="true" />
           <span>
             <strong>Caravana:</strong> es la identificación oficial de SENASA y acompaña al animal
-            de por vida. Da igual si la escribís en mayúsculas o minúsculas. Si ya es de un animal
+            de por vida. Va la caravana visual (la tarjeta), con su dígito verificador; el número
+            electrónico va en la columna EID. Da igual si la escribís en mayúsculas o minúsculas,
+            con espacios o guiones. Si ya es de un animal
             activo de tu rodeo, te preguntamos si querés actualizarlo; si es de uno que diste de
             baja, si volvió y querés reactivarlo. Que la tenga otro productor (por ejemplo, quien te
             lo vendió) no es problema.
+          </span>
+        </p>
+        <p>
+          <IconInfoCircle size={18} stroke={1.75} aria-hidden="true" />
+          <span>
+            <strong>EID:</strong> en Excel, escribilo con espacios (032 000 123456789) o poné la
+            columna en formato texto. Si Excel lo toma como número, le borra el 0 del principio.
           </span>
         </p>
         <p>

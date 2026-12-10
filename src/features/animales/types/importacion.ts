@@ -8,7 +8,9 @@ export type CampoImportacion =
   | "lote"
   | "origen"
   | "fecha_nacimiento"
-  | "raza";
+  | "raza"
+  /** Opcional: la planilla puede no tenerla. */
+  | "eid";
 
 export type EstadoFilaImportacion = "LISTA" | "INFERIDA" | "CONSULTA" | "ERROR";
 
@@ -81,6 +83,7 @@ export type ValoresFila = {
   origen: string;
   fecha_nacimiento: string | null;
   raza: string;
+  eid: string;
 };
 
 export type FilaAnalizada = {

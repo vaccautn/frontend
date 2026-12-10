@@ -1,4 +1,4 @@
-import { normalizarCaravana, esCaravanaValida, MENSAJE_FORMATO_CARAVANA } from "@/features/animales/utils/caravana";
+import { errorEid, normalizarCaravana, normalizarEid } from "@/features/animales/utils/caravana";
 import { Paginador } from "@/components/ui/Paginador";
 import {
   getEvaluacionesPagina,
@@ -49,6 +49,7 @@ import {
 import { getLotes } from "@/features/lotes/services/lotesService";
 import type { LoteOption } from "@/features/lotes/types";
 import {
+  validarCaravana,
   validateRodeoEditarForm,
   type RodeoEditarFieldErrors,
   type RodeoEditarValues,
@@ -210,6 +211,7 @@ export function AnimalDetailPage() {
 
     setEditValues({
       caravana: animal.caravana ?? "",
+      eid: animal.eid ?? "",
       raza: animal.raza,
       categoria: animal.categoria,
       fecha_nacimiento: animal.fecha_nacimiento ?? "",
@@ -234,7 +236,13 @@ export function AnimalDetailPage() {
     setEditValues((current) =>
       current ? { ...current, [field]: value } : current,
     );
-    setEditErrors((current) => ({ ...current, [field]: field === "caravana" && value && !esCaravanaValida(value) ? MENSAJE_FORMATO_CARAVANA : undefined }));
+    const error =
+      field === "caravana" && value
+        ? validarCaravana(value, animal?.caravana ?? null)
+        : field === "eid"
+          ? errorEid(value)
+          : null;
+    setEditErrors((current) => ({ ...current, [field]: error ?? undefined }));
     setEditFormError("");
   };
 
@@ -253,14 +261,18 @@ export function AnimalDetailPage() {
 
     const nextErrors = validateRodeoEditarForm(
       editValues,
+      animal.caravana,
     );
     setEditErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     setIsSavingDetails(true);
     try {
+      const caravana = normalizarCaravana(editValues.caravana);
       const updated = await updateAnimal(animal.id, {
-        caravana: normalizarCaravana(editValues.caravana),
+        // Solo si cambió: una caravana con el formato anterior se conserva sin validarla.
+        ...(caravana !== animal.caravana ? { caravana } : {}),
+        eid: normalizarEid(editValues.eid) || null,
         ...(editValues.raza ? { raza: editValues.raza } : {}),
         categoria: editValues.categoria,
         fecha_nacimiento: editValues.fecha_nacimiento || null,
@@ -380,10 +392,22 @@ export function AnimalDetailPage() {
                 <Field.Root invalid={!!editErrors.caravana}>
                   <Field.Label>Caravana</Field.Label>
                   <Input
-                    maxLength={15} value={editValues.caravana}
+                    maxLength={20} value={editValues.caravana}
                     onChange={updateEditField("caravana")}
                   />
                   <Field.ErrorText>{editErrors.caravana}</Field.ErrorText>
+                </Field.Root>
+
+                <Field.Root invalid={!!editErrors.eid}>
+                  <Field.Label>EID (opcional)</Field.Label>
+                  <Input
+                    maxLength={21}
+                    inputMode="numeric"
+                    placeholder="15 dígitos de la caravana electrónica"
+                    value={editValues.eid}
+                    onChange={updateEditField("eid")}
+                  />
+                  <Field.ErrorText>{editErrors.eid}</Field.ErrorText>
                 </Field.Root>
 
                 <Field.Root invalid={!!editErrors.raza}>
@@ -523,6 +547,7 @@ export function AnimalDetailPage() {
               <>
                 <FichaFilas
                   filas={[
+                    { label: "EID", valor: animal.eid, vacio: "Sin EID" },
                     {
                       label: "Fecha de nacimiento",
                       valor: animal.fecha_nacimiento
