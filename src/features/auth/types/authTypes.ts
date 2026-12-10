@@ -12,6 +12,8 @@ export type AuthUser = {
   apellido: string
   email: string
   rol: string
+  /** Escala en que el usuario ve la CC (5 o 9). Sesiones viejas no la traen: vale 5. */
+  escala_cc?: number
 }
 
 export type RegisterProducerResponse = {

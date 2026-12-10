@@ -17,6 +17,8 @@ export type ServicioRead = {
   observaciones: string;
   /** Si es un reservicio: el servicio del que salieron sus vacas vacías. */
   servicio_origen_id: number | null;
+  /** Ciclo reproductivo al que pertenece (null si es anterior al primero). */
+  ciclo_id?: number | null;
   creado_en: string;
   actualizado_en: string;
 };
@@ -44,6 +46,8 @@ export type ServicioCreatePayload = {
   fecha_inicio: string;
   fecha_fin: string;
   observaciones: string;
+  /** Si no viene, el backend usa el ciclo que contiene fecha_inicio. */
+  ciclo_id?: number;
 };
 
 export type ServicioUpdatePayload = {

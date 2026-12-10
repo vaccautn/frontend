@@ -2,6 +2,7 @@ import "@/components/ui/gestion.css";
 import { Button, Input, NativeSelect } from "@chakra-ui/react";
 import { useSearchParams } from "react-router-dom";
 import type { EvaluacionCC } from "../types";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 export function useEvaluacionesFiltradas(evaluaciones: EvaluacionCC[]) {
   const [params, setParams] = useSearchParams();
@@ -62,7 +63,7 @@ export function useEvaluacionesFiltradas(evaluaciones: EvaluacionCC[]) {
             <option value="">Todas</option>
             {[1, 2, 3, 4, 5].map((n) => (
               <option key={n} value={n}>
-                CC {n}
+                CC {formatCC(n)}
               </option>
             ))}
           </NativeSelect.Field>

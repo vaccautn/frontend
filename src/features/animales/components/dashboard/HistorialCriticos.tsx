@@ -1,6 +1,7 @@
 import { Box, Text, Skeleton, VStack } from "@chakra-ui/react";
 import type { EvaluacionPunto } from "@/features/animales/types";
 import { formatFechaDeTimestamp } from "@/features/animales/utils/formatDate";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 type Props = {
   historial: EvaluacionPunto[];
@@ -58,7 +59,7 @@ export function HistorialCriticos({ historial, loading }: Props) {
                   fontWeight="600"
                   color="var(--rojo-alerta)"
                   flex="1">
-                  CC {punto.valor_cc}
+                  CC {formatCC(punto.valor_cc)}
                 </Text>
                 <Text fontSize="0.82rem" color="var(--text)">
                   {formatFechaDeTimestamp(punto.fecha)}

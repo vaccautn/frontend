@@ -11,7 +11,7 @@ import {
 import { ACCEPT_IMAGEN, validarImagenes } from "@/features/animales/utils/imagenUploadErrors";
 import { toast } from "react-toastify";
 import { normalizeBackendDetail } from "@/features/auth";
-import { DEFAULT_CC_SCALE } from "@/features/animales/constants";
+import { formatCC, VALORES_CC } from "@/features/configuracion/escalaCC";
 import {
   eliminarImagenEvaluacion,
   getImagenesEvaluacion,
@@ -22,19 +22,6 @@ import type { EvaluacionCC, EvidenciaImagenRead } from "@/features/animales/type
 import { formatFechaDeTimestamp } from "@/features/animales/utils/formatDate";
 import { ApiError } from "@/services/httpClient";
 
-function buildScaleOptions() {
-  const options: number[] = [];
-  for (
-    let value = DEFAULT_CC_SCALE.min;
-    value <= DEFAULT_CC_SCALE.max;
-    value += DEFAULT_CC_SCALE.step
-  ) {
-    options.push(value);
-  }
-  return options;
-}
-
-const SCALE_OPTIONS = buildScaleOptions();
 
 type EvaluacionCCItemProps = {
   evaluacion: EvaluacionCC;
@@ -195,19 +182,19 @@ export function EvaluacionCCItem({ evaluacion, onUpdated }: EvaluacionCCItemProp
                   className="animal-evaluacion__valor-trigger animal-evaluaciones__edit-trigger"
                   aria-label="Editar valor de CC"
                   disabled={isSaving}>
-                  <span>{nextValue === null ? "Sin CC (pendiente)" : `CC ${nextValue}`}</span>
+                  <span>{nextValue === null ? "Sin CC (pendiente)" : `CC ${formatCC(nextValue)}`}</span>
                   <IconChevronDown size={16} stroke={1.5} />
                 </button>
               </Menu.Trigger>
               <Portal>
                 <Menu.Positioner>
                   <Menu.Content className="animal-evaluacion__valor-menu">
-                    {SCALE_OPTIONS.map((option) => (
+                    {VALORES_CC.map((option) => (
                       <Menu.Item
                         key={option}
                         value={String(option)}
                         onSelect={() => setNextValue(option)}>
-                        {option}
+                        {formatCC(option)}
                       </Menu.Item>
                     ))}
                   </Menu.Content>
@@ -233,7 +220,7 @@ export function EvaluacionCCItem({ evaluacion, onUpdated }: EvaluacionCCItemProp
           </div>
         ) : (
           <div className="animal-evaluaciones__value">
-            <strong>{evaluacion.valor_cc === null ? "Pendiente de CC" : `CC: ${evaluacion.valor_cc}`}</strong>
+            <strong>{evaluacion.valor_cc === null ? "Pendiente de CC" : `CC: ${formatCC(evaluacion.valor_cc)}`}</strong>
             <button
               type="button"
               className="animal-evaluaciones__edit-trigger-btn"
