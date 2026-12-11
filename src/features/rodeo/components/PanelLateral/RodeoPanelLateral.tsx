@@ -18,6 +18,8 @@ type Props = {
   categoriaLote: CategoriaAnimal | null;
   onCaravanaChange: (value: string) => void;
   onCategoriaLoteChange: (value: CategoriaAnimal | null) => void;
+  colapsado: boolean;
+  onToggle: () => void;
   onExpand: () => void;
   onClose: () => void;
   onClearSeleccion: () => void;
@@ -34,6 +36,8 @@ export function RodeoPanelLateral({
   categoriaLote,
   onCaravanaChange,
   onCategoriaLoteChange,
+  colapsado,
+  onToggle,
   onExpand,
   onClose,
   onClearSeleccion,
@@ -44,50 +48,55 @@ export function RodeoPanelLateral({
   const { data, loading } = useAnimalesDashboard(lote?.id ?? null);
 
   return (
-    <aside className="rodeo-panel">
-      <div className="rodeo-panel__cabecera">
-        <RodeoPanelHeader
-          breadcrumb={
-            <RodeoBreadcrumb
-              loteNombre={lote?.nombre}
-              onClear={onClearSeleccion}
-            />
-          }
-          onExpand={onExpand}
-          onClose={onClose}
-        />
-        {lote ? (
-          <RodeoResumenLote
-            lote={lote}
-            criticos={data?.alertas.length ?? 0}
-            loadingCriticos={loading}
+    <aside
+      className={`rodeo-panel${colapsado ? " rodeo-panel--colapsado" : ""}`}>
+      <div className="rodeo-panel__contenido">
+        <div className="rodeo-panel__cabecera">
+          <RodeoPanelHeader
+            breadcrumb={
+              <RodeoBreadcrumb
+                loteNombre={lote?.nombre}
+                onClear={onClearSeleccion}
+              />
+            }
+            colapsado={colapsado}
+            onToggle={onToggle}
+            onClose={onClose}
           />
-        ) : (
-          <RodeoResumenGeneral totalLotes={lotes.length} />
-        )}
+          <div className="rodeo-panel__colapsable" inert={colapsado}>
+            {lote ? (
+              <RodeoResumenLote
+                lote={lote}
+                criticos={data?.alertas.length ?? 0}
+                loadingCriticos={loading}
+              />
+            ) : (
+              <RodeoResumenGeneral totalLotes={lotes.length} />
+            )}
+          </div>
+        </div>
+
+        <div className="rodeo-panel__colapsable" inert={colapsado}>
+          <RodeoFiltrosPanel
+            caravanaInput={busquedaCaravana}
+            categoriaLote={categoriaLote}
+            onCaravanaChange={onCaravanaChange}
+            onCategoriaLoteChange={onCategoriaLoteChange}
+            onAgregarAnimal={onAgregarAnimal}
+            onImportarAnimales={onImportarAnimales}
+          />
+
+          <RodeoListaAnimales
+            lote={lote}
+            lotes={lotes}
+            busquedaCaravana={busquedaCaravanaDebounced}
+            categoriaLote={categoriaLote}
+            onLoteHover={onLoteHover}
+          />
+
+          {lote && <RodeoPanelFooter onVerDetalle={onExpand} />}
+        </div>
       </div>
-
-      <RodeoFiltrosPanel
-        caravanaInput={busquedaCaravana}
-        categoriaLote={categoriaLote}
-        onCaravanaChange={onCaravanaChange}
-        onCategoriaLoteChange={onCategoriaLoteChange}
-      />
-
-      <RodeoListaAnimales
-        lote={lote}
-        lotes={lotes}
-        busquedaCaravana={busquedaCaravanaDebounced}
-        categoriaLote={categoriaLote}
-        onLoteHover={onLoteHover}
-      />
-
-      <RodeoPanelFooter
-        hasSel={lote !== null}
-        onVerDashboard={onExpand}
-        onAgregarAnimal={onAgregarAnimal}
-        onImportarAnimales={onImportarAnimales}
-      />
     </aside>
   );
 }

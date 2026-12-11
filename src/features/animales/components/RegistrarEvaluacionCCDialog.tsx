@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -21,6 +20,7 @@ import {
 import { IconChevronDown, IconPlus, IconX } from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import { DEFAULT_CC_SCALE } from "@/features/animales/constants";
+import { formatCC, rangoEscalaCC, VALORES_CC } from "@/features/configuracion/escalaCC";
 import {
   eliminarImagenEvaluacion,
   getEvaluacionCc,
@@ -107,19 +107,6 @@ export function RegistrarEvaluacionCCDialog({
   const [fullscreenImage, setFullscreenImage] =
     useState<EvidenciaImagenRead | null>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
-
-  const scaleLabel = useMemo(
-    () => `${DEFAULT_CC_SCALE.min} a ${DEFAULT_CC_SCALE.max}`,
-    [],
-  );
-
-  const ccOptions = useMemo(() => {
-    const opts: number[] = [];
-    for (let i = DEFAULT_CC_SCALE.min; i <= DEFAULT_CC_SCALE.max; i++) {
-      opts.push(i);
-    }
-    return opts;
-  }, []);
 
   const [formScope, setFormScope] = useState({ open, evaluacionExistente });
   if (formScope.open !== open || formScope.evaluacionExistente !== evaluacionExistente) {
@@ -216,7 +203,7 @@ export function RegistrarEvaluacionCCDialog({
         toast.success(
           evaluacionActualizada.valor_cc == null
             ? `${nuevosArchivos.length > 1 ? "Imágenes subidas" : "Imagen subida"} correctamente. La evaluación sigue pendiente de CC.`
-            : `${nuevosArchivos.length > 1 ? "Imágenes subidas" : "Imagen subida"} correctamente. CC registrada: ${evaluacionActualizada.valor_cc}.`,
+            : `${nuevosArchivos.length > 1 ? "Imágenes subidas" : "Imagen subida"} correctamente. CC registrada: ${formatCC(evaluacionActualizada.valor_cc)}.`,
         );
       }
     } catch {
@@ -284,7 +271,7 @@ export function RegistrarEvaluacionCCDialog({
         parsedScore < DEFAULT_CC_SCALE.min ||
         parsedScore > DEFAULT_CC_SCALE.max
       ) {
-        nextErrors.valorCc = `El valor ingresado no pertenece a la escala configurada. Ingresá un número entero entre ${scaleLabel}.`;
+        nextErrors.valorCc = `El valor ingresado no pertenece a la escala configurada. Elegí un valor de ${rangoEscalaCC()}.`;
       }
     }
 
@@ -325,7 +312,7 @@ export function RegistrarEvaluacionCCDialog({
                       Registrar evaluación de CC de {animal.caravana}
                     </Dialog.Title>
                   )}
-                  <p>Escala 1 a 5</p>
+                  <p>Escala {rangoEscalaCC()}</p>
                 </div>
                 <Dialog.CloseTrigger asChild>
                   <button
@@ -505,7 +492,7 @@ export function RegistrarEvaluacionCCDialog({
                           className="animal-evaluacion__valor-trigger"
                           aria-label="Seleccionar valor de CC">
                           <span>
-                            {values.valorCc || "Sin CC (pendiente)"}
+                            {values.valorCc ? formatCC(Number(values.valorCc)) : "Sin CC (pendiente)"}
                           </span>
                           <IconChevronDown
                             className="animal-evaluacion__valor-caret"
@@ -517,12 +504,12 @@ export function RegistrarEvaluacionCCDialog({
                       <Portal>
                         <Menu.Positioner>
                           <Menu.Content className="animal-evaluacion__valor-menu">
-                            {ccOptions.map((option) => (
+                            {VALORES_CC.map((option) => (
                               <Menu.Item
                                 key={option}
                                 value={String(option)}
                                 onSelect={() => handleCcChange(option)}>
-                                {option}
+                                {formatCC(option)}
                               </Menu.Item>
                             ))}
                           </Menu.Content>

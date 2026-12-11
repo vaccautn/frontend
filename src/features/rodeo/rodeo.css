@@ -8,32 +8,6 @@
   overflow: hidden;
 }
 
-.rodeo-pestana-flotante {
-  position: absolute;
-  right: 0;
-  top: 88px;
-  background: var(--panel);
-  border: none;
-  border-radius: var(--radius-full) 0 0 var(--radius-full);
-  padding: 12px 18px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: auto;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-h);
-  cursor: pointer;
-  box-shadow: var(--shadow-pop);
-  z-index: 500;
-  transition: width 200ms var(--ease-out);
-}
-
-.rodeo-pestana-flotante:hover {
-  background: var(--panel);
-  width: 180px;
-}
-
 .rodeo-layout .mapa-page {
   flex: 1 1 0%;
   width: auto;
@@ -41,16 +15,70 @@
   min-width: 0;
 }
 
+/* El panel anima su ancho al colapsarse; el contenido mantiene 460px anclado
+ * a la derecha, así no se reacomoda durante la animación y al colapsar queda
+ * a la vista solo el botón que lo vuelve a abrir. */
 .rodeo-panel {
-  flex: 0 0 460px;
-  width: 460px;
+  --rodeo-panel-ancho: 460px;
+  position: relative;
+  flex: 0 0 var(--rodeo-panel-ancho);
   height: 100%;
   background: var(--panel);
   border-left: 1px solid var(--border);
+  overflow: hidden;
+  animation: rodeo-panel-in 240ms var(--ease-out);
+  transition: flex-basis 280ms var(--ease-out);
+}
+
+.rodeo-panel--colapsado {
+  flex-basis: 68px;
+}
+
+.rodeo-panel__contenido {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--rodeo-panel-ancho);
   display: flex;
   flex-direction: column;
   overflow: auto;
-  animation: rodeo-panel-in 240ms var(--ease-out);
+}
+
+.rodeo-panel--colapsado .rodeo-panel__contenido {
+  overflow: hidden;
+}
+
+/* Envoltorio sin caja propia: solo agrupa lo que se oculta al colapsar. */
+.rodeo-panel__colapsable {
+  display: contents;
+}
+
+.rodeo-panel__colapsable > * {
+  transition: opacity 200ms var(--ease-out);
+}
+
+.rodeo-panel--colapsado .rodeo-panel__colapsable > * {
+  opacity: 0;
+}
+
+/* Colapsado, los botones se apilan: la × (volver al dashboard) arriba y el
+ * de abrir el panel debajo, centrados en la franja. */
+.rodeo-panel--colapsado .rodeo-panel__header-botones {
+  flex-direction: column;
+}
+
+.rodeo-panel--colapsado .rodeo-panel__cerrar {
+  order: -1;
+}
+
+.rodeo-panel--colapsado .rodeo-panel__header {
+  border-bottom-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rodeo-panel,
+  .rodeo-panel__colapsable > * {
+    transition: none;
+  }
 }
 
 @keyframes rodeo-panel-in {
@@ -90,7 +118,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 22px 14px;
+  padding: 12px 22px;
   border-bottom: 1px solid var(--border);
   flex: 0 0 auto;
   background-color: var(--panel);
@@ -101,30 +129,12 @@
 .rodeo-panel__header-botones {
   display: flex;
   gap: 4px;
+  margin-right: -8px;
 }
 
+/* Mismo botón fantasma de 40px que el toggle del sidebar (IconButton ghost md). */
 .rodeo-panel__header-boton {
-  cursor: pointer;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg);
-  border: none;
   color: var(--text-h);
-  transition:
-    background 160ms var(--ease-out),
-    transform 160ms var(--ease-out);
-}
-
-.rodeo-panel__header-boton:hover {
-  background: rgba(23, 38, 28, 0.08);
-}
-
-.rodeo-panel__header-boton:active {
-  transform: scale(0.94);
 }
 
 /* ── Resumen (lote seleccionado o rodeo completo) ────────────────────────── */
@@ -149,6 +159,7 @@
 .rodeo-panel__lote-nombre {
   font-size: 22px;
   font-weight: 800;
+  color: var(--text-h);
 }
 
 .rodeo-panel__lote-meta {
@@ -159,6 +170,7 @@
 .rodeo-panel__resumen-titulo {
   font-size: 22px;
   font-weight: 800;
+  color: var(--text-h);
 }
 
 .rodeo-panel__resumen-subtitulo {
@@ -242,8 +254,22 @@
   background-color: var(--panel);
 }
 
+.rodeo-panel__filtros {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .rodeo-panel__filtros .animales-filtros {
+  flex: 1 1 auto;
+  min-width: 0;
   flex-wrap: wrap;
+}
+
+/* Con el botón de agregar al lado, los dos campos entran en una fila. */
+.rodeo-panel__filtros .animales-filtros__campo {
+  flex-basis: 0;
+  min-width: 140px;
 }
 
 /* ── Lista de animales ────────────────────────────────────────────────────── */
@@ -464,6 +490,12 @@
 }
 
 /* ── Tabla: tarjeta derecha del bento ─────────────────────────────────────── */
+
+/* Lugar para que la barra flotante de "mover animales" no tape las últimas
+ * filas al llegar al final. */
+.rodeo-dashboard-full__tabla-card:has(.movimiento-animales) {
+  padding-bottom: 104px;
+}
 
 .rodeo-dashboard-full__tabla-card {
   background: var(--card-bg);

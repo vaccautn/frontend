@@ -6,6 +6,7 @@ import type { LoteFiltroOption } from "./AnimalesFiltros";
 import { formatFecha, formatMomento } from "../utils/formatDate";
 import { nivelCC, type NivelCC } from "../utils/ccColor";
 import { CATEGORIA_ANIMAL_LABELS } from "../constants";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 // Mismo criterio que DashboardHistograma/MiniHistogramaCC/RodeoListaAnimales:
 // color por nivel de alerta mes-dependiente, no por el valor de CC en sí.
@@ -48,6 +49,8 @@ type Props = {
   error?: string;
   seleccionados?: ReadonlySet<number>;
   onSeleccionar?: (id: number) => void;
+  /** Recibe los ids seleccionables de la página, o [] para limpiar. */
+  onSeleccionarTodos?: (ids: number[]) => void;
 };
 
 export function AnimalesTabla({
@@ -59,8 +62,20 @@ export function AnimalesTabla({
   error = "",
   seleccionados,
   onSeleccionar,
+  onSeleccionarTodos,
 }: Props) {
   const navigate = useNavigate();
+
+  const seleccionables = useMemo(
+    () => animales.filter((a) => a.estado === "ACTIVO").map((a) => a.id),
+    [animales],
+  );
+  const cantidadSeleccionada = seleccionables.filter((id) =>
+    seleccionados?.has(id),
+  ).length;
+  const todosSeleccionados =
+    seleccionables.length > 0 &&
+    cantidadSeleccionada === seleccionables.length;
 
   const lotesRepresentados = useMemo(() => {
     const ids = new Set(animales.map((a) => a.lote_id ?? "sin-lote"));
@@ -83,11 +98,15 @@ export function AnimalesTabla({
     onLoteNombreClick(loteId);
   };
 
-  if (loading) return <p>Cargando...</p>;
+  // Con datos previos, la tabla queda visible (atenuada) mientras recarga:
+  // reemplazarla por el aviso achicaba la página y se perdía el scroll.
+  if (loading && animales.length === 0) return <p>Cargando...</p>;
   if (error) return <p className="status-message error">{error}</p>;
 
   return (
-    <div className="animales-table__wrapper">
+    <div
+      className={`animales-table__wrapper${loading ? " animales-table__wrapper--cargando" : ""}`}
+      aria-busy={loading}>
       <div className="animales-table__summary">
         <div>
           <span className="animales-table__summary-label">
@@ -107,7 +126,34 @@ export function AnimalesTabla({
         <Table.Header>
           <Table.Row>
             {onSeleccionar && (
-              <Table.ColumnHeader>Seleccionar</Table.ColumnHeader>
+              <Table.ColumnHeader className="animales-table__check-col">
+                {onSeleccionarTodos && (
+                  <input
+                    type="checkbox"
+                    className="vacca-checkbox"
+                    aria-label={
+                      todosSeleccionados
+                        ? "Deseleccionar todos"
+                        : "Seleccionar todos"
+                    }
+                    title={
+                      todosSeleccionados
+                        ? "Deseleccionar todos"
+                        : "Seleccionar todos"
+                    }
+                    checked={todosSeleccionados}
+                    ref={(el) => {
+                      if (el)
+                        el.indeterminate =
+                          cantidadSeleccionada > 0 && !todosSeleccionados;
+                    }}
+                    disabled={seleccionables.length === 0}
+                    onChange={() =>
+                      onSeleccionarTodos(todosSeleccionados ? [] : seleccionables)
+                    }
+                  />
+                )}
+              </Table.ColumnHeader>
             )}
             {COLUMNAS.map((columna) => (
               <Table.ColumnHeader key={columna}>{columna}</Table.ColumnHeader>
@@ -140,11 +186,13 @@ export function AnimalesTabla({
                 >
                   {onSeleccionar && (
                     <Table.Cell
+                      className="animales-table__check-col"
                       onClick={(event) => event.stopPropagation()}
                       onKeyDown={(event) => event.stopPropagation()}
                     >
                       <input
                         type="checkbox"
+                        className="vacca-checkbox"
                         aria-label={`Seleccionar ${animal.caravana ?? animal.id}`}
                         checked={seleccionados?.has(animal.id) ?? false}
                         onChange={() => onSeleccionar(animal.id)}
@@ -199,7 +247,7 @@ export function AnimalesTabla({
                           : undefined,
                     }}
                   >
-                    {cc?.valor_cc != null ? cc.valor_cc.toFixed(1) : "—"}
+                    {formatCC(cc?.valor_cc, 1)}
                   </Table.Cell>
                   <Table.Cell>{animal.estado}</Table.Cell>
                 </Table.Row>

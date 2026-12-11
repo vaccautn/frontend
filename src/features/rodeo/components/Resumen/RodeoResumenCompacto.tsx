@@ -6,6 +6,7 @@ import {
 import { CATEGORIA_ANIMAL_LABELS } from "@/features/animales/constants";
 import type { LotePotreroPropiedades } from "@/features/mapa/types";
 import type { DashboardAnimalesData } from "@/features/animales/types";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 type Props = {
   lote: LotePotreroPropiedades | null;
@@ -79,7 +80,7 @@ export function RodeoResumenCompacto({
         {loadingDashboard
           ? "Cargando…"
           : `${evaluados} de ${total} animales activos · CC prom. `}
-        {!loadingDashboard && <b>{formatearNumero(dashboard?.promedio_actual, 2)}</b>}
+        {!loadingDashboard && <b>{formatCC(dashboard?.promedio_actual, 2)}</b>}
       </div>
     </div>
   );

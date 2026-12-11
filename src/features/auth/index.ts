@@ -10,6 +10,7 @@ export {
   getAccessToken,
   getStoredUser,
   saveSession,
+  updateStoredUser,
 } from "./store/authSession";
 
 export { AuthProvider } from "./store/AuthContext";

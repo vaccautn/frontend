@@ -1,7 +1,9 @@
 /* ── Botón "Agregar animales" (vaquita + "+") y su menú ─────────────────────
  * CTA de la pantalla de rodeo: es la acción principal, así que va relleno de
  * verde, con sombra de color y un poco más grande que los botones comunes. */
-.agregar-animal__trigger {
+/* Doble clase: la regla global .chakra-menu__trigger de sesiones.css le
+ * pisaba el radio y el alto (quedaba un cuadrado redondeado de 46×40). */
+.agregar-animal__trigger.chakra-menu__trigger {
   position: relative;
   display: inline-flex;
   align-items: center;

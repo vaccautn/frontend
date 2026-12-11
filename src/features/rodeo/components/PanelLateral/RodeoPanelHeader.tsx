@@ -1,31 +1,53 @@
 import type { ReactNode } from "react";
-import { IconArrowsMaximize, IconX } from "@tabler/icons-react";
+import { IconButton } from "@chakra-ui/react";
+import {
+  IconLayoutSidebarRightCollapse,
+  IconLayoutSidebarRightExpand,
+  IconX,
+} from "@tabler/icons-react";
 
 type Props = {
   breadcrumb: ReactNode;
-  onExpand: () => void;
+  colapsado: boolean;
+  onToggle: () => void;
   onClose: () => void;
 };
 
-export function RodeoPanelHeader({ breadcrumb, onExpand, onClose }: Props) {
+export function RodeoPanelHeader({
+  breadcrumb,
+  colapsado,
+  onToggle,
+  onClose,
+}: Props) {
+  const toggleLabel = colapsado ? "Abrir panel" : "Cerrar panel";
   return (
     <div className="rodeo-panel__header">
-      {breadcrumb}
+      <div className="rodeo-panel__colapsable" inert={colapsado}>
+        {breadcrumb}
+      </div>
       <div className="rodeo-panel__header-botones">
-        <button
-          type="button"
+        <IconButton
+          variant="ghost"
+          size="md"
           className="rodeo-panel__header-boton"
-          onClick={onExpand}
-          title="Pantalla completa">
-          <IconArrowsMaximize size={16} stroke={1.75} />
-        </button>
-        <button
-          type="button"
-          className="rodeo-panel__header-boton"
+          onClick={onToggle}
+          aria-label={toggleLabel}
+          title={toggleLabel}>
+          {colapsado ? (
+            <IconLayoutSidebarRightExpand size={20} stroke={1.75} />
+          ) : (
+            <IconLayoutSidebarRightCollapse size={20} stroke={1.75} />
+          )}
+        </IconButton>
+        <IconButton
+          variant="ghost"
+          size="md"
+          className="rodeo-panel__header-boton rodeo-panel__cerrar"
           onClick={onClose}
-          title="Cerrar panel">
-          <IconX size={16} stroke={1.75} />
-        </button>
+          aria-label="Volver al dashboard"
+          title="Volver al dashboard">
+          <IconX size={20} stroke={1.75} />
+        </IconButton>
       </div>
     </div>
   );

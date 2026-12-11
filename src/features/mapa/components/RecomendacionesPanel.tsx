@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@chakra-ui/react";
+import { IconButton } from "@chakra-ui/react";
 import {
   IconChevronDown,
   IconChevronUp,
@@ -28,26 +28,27 @@ export function RecomendacionesPanel({
       <div className="mapa-recomendaciones__header">
         <h3>Movimientos recomendados</h3>
         <div className="mapa-recomendaciones__acciones">
-          <Button
-            size="xs"
+          <IconButton
+            size="sm"
             variant="ghost"
             onClick={onToggleVisible}
             title={visible ? "Ocultar flechas" : "Mostrar flechas"}
             aria-label={visible ? "Ocultar flechas" : "Mostrar flechas"}>
-            {visible ? <IconEye size={14} /> : <IconEyeOff size={14} />}
-          </Button>
+            {visible ? <IconEye size={18} stroke={1.75} /> : <IconEyeOff size={18} stroke={1.75} />}
+          </IconButton>
 
-          <Button
-            size="xs"
+          <IconButton
+            size="sm"
             variant="ghost"
             onClick={() => setPanelAbierto((valor) => !valor)}
-            title={panelAbierto ? "Contraer" : "Expandir"}>
+            title={panelAbierto ? "Contraer" : "Expandir"}
+            aria-label={panelAbierto ? "Contraer" : "Expandir"}>
             {panelAbierto ? (
-              <IconChevronUp size={14} />
+              <IconChevronUp size={18} stroke={1.75} />
             ) : (
-              <IconChevronDown size={14} />
+              <IconChevronDown size={18} stroke={1.75} />
             )}
-          </Button>
+          </IconButton>
         </div>
       </div>
 

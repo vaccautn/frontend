@@ -9,6 +9,7 @@ import type {
 } from "@/features/animales/types";
 import { formatFechaDeTimestamp } from "@/features/animales/utils/formatDate";
 import { NIVEL_CC_HEX, nivelCC } from "@/features/animales/utils/ccColor";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 type AnimalEvaluacionesTableProps = {
   evaluaciones: EvaluacionCC[];
@@ -102,7 +103,7 @@ export function AnimalEvaluacionesTable({
                   >
                     {evaluacion.valor_cc === null
                       ? "Pendiente de CC"
-                      : evaluacion.valor_cc.toFixed(1)}
+                      : formatCC(evaluacion.valor_cc, 1)}
                   </Table.Cell>
                   <Table.Cell>
                     {formatFechaDeTimestamp(evaluacion.fecha)}

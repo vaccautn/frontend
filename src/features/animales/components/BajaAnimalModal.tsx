@@ -10,7 +10,7 @@ import { ApiError } from "@/services/httpClient";
 const MOTIVOS: { value: BajaAnimalMotivo; label: string }[] = [
   { value: "VENDIDO", label: "Vendido" },
   { value: "MUERTO", label: "Muerto" },
-  { value: "DESCARTADO", label: "Descartado" },
+  { value: "DESCARTADO", label: "Refugo / descarte" },
 ];
 
 type BajaAnimalModalProps = {
@@ -78,6 +78,7 @@ export function BajaAnimalModal({
     try {
       await updateAnimal(animal.id, {
         estado: motivo,
+        fecha_baja: fechaBaja,
         observacion: formatBajaObservacion(
           fechaBaja,
           motivo,
@@ -131,8 +132,9 @@ export function BajaAnimalModal({
           </div>
 
           <p className="baja-modal__warning">
-            ¿Está seguro de que desea dar de baja a este animal? Esta acción lo
-            removerá del inventario activo, pero conservará su historial.
+            ¿Está seguro de que desea dar de baja a este animal? Deja de contar
+            en el rodeo y en el ciclo desde la fecha de baja, pero conserva su
+            historial. Si está en un servicio en curso, cuenta como no preñada.
           </p>
 
           {!canSubmitBaja && (
@@ -194,7 +196,7 @@ export function BajaAnimalModal({
             </div>
 
             <div className="field">
-              <label htmlFor="notas-baja">Notas adicionales</label>
+              <label htmlFor="notas-baja">Notas (opcional)</label>
               <textarea
                 id="notas-baja"
                 value={notas}

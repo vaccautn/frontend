@@ -5,6 +5,7 @@ import {
   getUltimaEvaluacionConfirmada,
 } from "@/features/animales/services/animalesService";
 import { AnimalReproduccion } from "@/features/animales/components/AnimalReproduccion";
+import { AnimalCiclos } from "@/features/ciclo/components/AnimalCiclos";
 import { EvaluacionFoto } from "@/features/animales/components/EvaluacionFoto";
 import {
   useCallback,
@@ -672,6 +673,9 @@ export function AnimalDetailPage() {
             }
           />
         </div>
+      )}
+      {animal && animal.sexo === "HEMBRA" && (
+        <AnimalCiclos key={`ciclos-${animal.id}`} animalId={animal.id} />
       )}
       {animal && <AnimalReproduccion key={animal.id} animalId={animal.id} />}
       {evaluacionSeleccionada && (

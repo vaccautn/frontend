@@ -78,6 +78,7 @@
   background: var(--panel) !important;
   box-shadow: var(--mapa-shadow-sm) !important;
   color: var(--text-h) !important;
+  font-size: 14px !important;
   font-weight: 600 !important;
   white-space: nowrap;
 }
@@ -118,8 +119,8 @@
 }
 
 .mapa-lotes-popover__cerrar {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-full);
   border: 0;
   background: transparent;
@@ -185,21 +186,21 @@
   z-index: 600;
   display: flex;
   background: var(--panel);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   padding: 4px;
   gap: 2px;
   box-shadow: var(--mapa-shadow-sm);
 }
 
 .mapa-page__capas-btn {
-  height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
   border: 0;
   background: transparent;
   color: var(--text-h);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background 160ms var(--ease-out);
@@ -264,12 +265,12 @@
 .mapa-page__zoom button {
   width: 44px;
   height: 44px;
+  display: grid;
+  place-items: center;
   border: 0;
   background: transparent;
   cursor: pointer;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--text-h);
+  color: var(--accent-strong);
   transition: background 160ms var(--ease-out);
 }
 

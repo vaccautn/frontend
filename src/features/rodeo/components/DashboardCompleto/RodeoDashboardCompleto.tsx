@@ -254,6 +254,7 @@ export function RodeoDashboardCompleto({
                 setSeleccionados(new Set());
                 setRevision((r) => r + 1);
               }}
+              onLimpiar={() => setSeleccionados(new Set())}
             />
             <AnimalesTabla
               seleccionados={seleccionados}
@@ -265,6 +266,7 @@ export function RodeoDashboardCompleto({
                   return next;
                 })
               }
+              onSeleccionarTodos={(ids) => setSeleccionados(new Set(ids))}
               animales={animalesFiltrados}
               lotePorId={lotePorId}
               ccPorAnimal={ccPorAnimal}
