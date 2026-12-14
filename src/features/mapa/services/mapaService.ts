@@ -1,4 +1,4 @@
-import { deleteRequest, getJson, putJson } from "@/services/httpClient";
+import { deleteRequest, getJson, postJson, putJson } from "@/services/httpClient";
 import { getAccessToken } from "@/features/auth";
 import type {
   AnimalLoteDetalle,
@@ -6,6 +6,8 @@ import type {
   LotePotreroFeature,
   LotesPotreroFeatureCollection,
   Movimiento,
+  NdviActualizarPayload,
+  NdviLectura,
 } from "../types";
 
 // FastAPI/Pydantic serializa los campos Decimal (superficie_ha, carga_animales_ha) como
@@ -57,4 +59,31 @@ export function eliminarGeometriaLote(loteId: number): Promise<void> {
 export function getAnimalesLote(loteId: number): Promise<AnimalLoteDetalle[]> {
   const token = getAccessToken();
   return getJson<AnimalLoteDetalle[]>(`/lotes/${loteId}/animales`, token);
+}
+
+// El backend devuelve una lista ordenada de más nuevo a más viejo. Se acepta
+// también un objeto único por si el contrato cambia, para no romper el panel.
+export async function getNdviHistorial(
+  loteId: number,
+  limit = 1,
+): Promise<NdviLectura[]> {
+  const token = getAccessToken();
+  const data = await getJson<NdviLectura[] | NdviLectura | null>(
+    `/lotes/${loteId}/ndvi/historial?limit=${limit}`,
+    token,
+  );
+  if (Array.isArray(data)) return data;
+  return data ? [data] : [];
+}
+
+export function actualizarNdvi(
+  loteId: number,
+  payload: NdviActualizarPayload = {},
+): Promise<NdviLectura> {
+  const token = getAccessToken();
+  return postJson<NdviLectura, NdviActualizarPayload>(
+    `/lotes/${loteId}/ndvi/actualizar`,
+    payload,
+    token,
+  );
 }

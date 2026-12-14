@@ -6,6 +6,8 @@ import {
 import type { LotePotreroPropiedades } from "@/features/mapa/types";
 import { formatCC } from "@/features/configuracion/escalaCC";
 
+import { RodeoNdviResumen } from "./RodeoNdviResumen";
+
 type Props = {
   lote: LotePotreroPropiedades;
   criticos: number;
@@ -53,6 +55,8 @@ export function RodeoResumenLote({ lote, criticos, loadingCriticos }: Props) {
           </strong>
         </div>
       </div>
+
+      <RodeoNdviResumen loteId={lote.id} />
     </div>
   );
 }
