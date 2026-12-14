@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import type { EvolucionPunto } from "@/features/animales/types";
 import { CHART_TOOLTIP_STYLE } from "./chartTooltip";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 type Props = {
   evolucion: EvolucionPunto[];
@@ -79,6 +80,7 @@ export function DashboardEvolucion({ evolucion, loading }: Props) {
             <YAxis
               domain={[1, 5]}
               ticks={[1, 2, 3, 4, 5]}
+              tickFormatter={(v: number) => formatCC(v)}
               interval={0}
               tick={{ fontSize: 11, fill: TICK_COLOR }}
               axisLine={false}
@@ -92,7 +94,7 @@ export function DashboardEvolucion({ evolucion, loading }: Props) {
               strokeOpacity={0.55}
             />
             <Tooltip
-              formatter={(value: number) => [value.toFixed(2), "Promedio CC"]}
+              formatter={(value: number) => [formatCC(value, 2), "Promedio CC"]}
               labelFormatter={formatMesLargo}
               contentStyle={CHART_TOOLTIP_STYLE}
             />

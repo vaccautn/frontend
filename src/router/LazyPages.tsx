@@ -1,6 +1,7 @@
 import { lazy } from "react";
 
 export const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
+export const VerificarEmailPage = lazy(() => import("@/pages/VerificarEmailPage"));
 export const InicioPage = lazy(() =>
   import("@/pages/InicioPage").then((module) => ({
     default: module.InicioPage,
@@ -72,3 +73,11 @@ export const CargaTablaPage = lazy(() =>
   })),
 );
 export const LoginPage = lazy(() => import("@/pages/LoginPage"));
+export const CicloPage = lazy(() =>
+  import("@/pages/CicloPage").then((module) => ({ default: module.CicloPage })),
+);
+export const ConfiguracionPage = lazy(() =>
+  import("@/pages/ConfiguracionPage").then((module) => ({
+    default: module.ConfiguracionPage,
+  })),
+);

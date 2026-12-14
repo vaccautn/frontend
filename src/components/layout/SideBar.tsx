@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Avatar,
   Dialog,
@@ -9,11 +9,12 @@ import {
   Tooltip,
 } from "@chakra-ui/react";
 import {
-  IconCalendarHeart,
-  IconClipboardText,
+  IconFence,
   IconMenu2,
   IconSelector,
+  IconSettings,
   IconLogout,
+  IconTimelineEvent,
 } from "@tabler/icons-react";
 import { getStoredUser, useAuth } from "@/features/auth";
 import { VaccaIsotipo } from "@/components/ui/VaccaIsotipo";
@@ -23,7 +24,9 @@ import { VacaIcon } from "@/utils/icons";
 const formatRol = (rol: string) =>
   rol.charAt(0).toUpperCase() + rol.slice(1).toLowerCase();
 
-// Inicio no está en la lista: se llega con el logo de arriba.
+// Inicio no está en la lista: se llega con el logo de arriba. Sesiones y
+// servicios se recorren desde el ciclo reproductivo; Campo, Configuración e
+// Historial (dentro de Configuración) están en el menú de la cuenta.
 const navItems = [
   {
     label: "Rodeo",
@@ -31,24 +34,17 @@ const navItems = [
     icon: <VacaIcon size={20} />,
   },
   {
-    label: "Sesiones",
-    to: "/sesiones",
-    icon: <IconClipboardText size={20} stroke={1.5} />,
+    label: "Ciclo reproductivo",
+    to: "/ciclo",
+    icon: <IconTimelineEvent size={20} stroke={1.5} />,
+    // Las pantallas de sesiones y servicios cuelgan del ciclo.
+    tambien: ["/sesiones", "/servicios"],
   },
-  {
-    label: "Servicios",
-    to: "/servicios",
-    icon: <IconCalendarHeart size={20} stroke={1.5} />,
-  },
-  {
-    label: "Historial",
-    to: "/actividad",
-    icon: <IconClipboardText size={20} stroke={1.5} />,
-  },
-  { label: "Campo", to: "/campo", icon: <VacaIcon size={20} /> },
 ];
 
 type SidebarProps = {
+  /** Hay que definir el servicio pronto: punto de aviso en el ítem del ciclo. */
+  cicloConAviso?: boolean;
   isOpen: boolean;
   onToggle: () => void;
 };
@@ -57,9 +53,10 @@ function getInitials(nombre: string, apellido: string) {
   return `${nombre.charAt(0)}${apellido.charAt(0)}`.toUpperCase();
 }
 
-export function Sidebar({ isOpen, onToggle }: SidebarProps) {
+export function Sidebar({ cicloConAviso = false, isOpen, onToggle }: SidebarProps) {
   const user = getStoredUser();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { logout } = useAuth();
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -111,8 +108,11 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       </div>
 
       <nav className="sidebar__nav">
-        {navItems.map(({ label, to, icon }) => {
-          const isActive = pathname === to || pathname.startsWith(`${to}/`);
+        {navItems.map(({ label, to, icon, tambien = [] }) => {
+          const isActive = [to, ...tambien].some(
+            (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`),
+          );
+          const conAviso = to === "/ciclo" && cicloConAviso;
           return (
             <Tooltip.Root
               key={to}
@@ -125,7 +125,12 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
                   to={to}
                   className={`sidebar__link${isActive ? " sidebar__link--active" : ""}`}
                 >
-                  <span className="sidebar__icon">{icon}</span>
+                  <span className="sidebar__icon">
+                    {icon}
+                    {conAviso && (
+                      <span className="sidebar__aviso" aria-label="Falta definir el servicio" />
+                    )}
+                  </span>
                   {isOpen && label}
                 </NavLink>
               </Tooltip.Trigger>
@@ -205,6 +210,15 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
                     <IconUserEdit stroke={1.5} size={18} />
                     Editar perfil
                   </Menu.Item> */}
+                  <Menu.Separator />
+                  <Menu.Item value="campo" onSelect={() => navigate("/campo")}>
+                    <IconFence stroke={1.5} size={18} />
+                    Campo y colaboradores
+                  </Menu.Item>
+                  <Menu.Item value="configuracion" onSelect={() => navigate("/configuracion")}>
+                    <IconSettings stroke={1.5} size={18} />
+                    Configuración
+                  </Menu.Item>
                   <Menu.Separator />
                   <Menu.Item
                     value="cerrar-sesion"

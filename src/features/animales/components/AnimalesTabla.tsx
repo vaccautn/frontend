@@ -6,6 +6,7 @@ import type { LoteFiltroOption } from "./AnimalesFiltros";
 import { formatFecha, formatMomento } from "../utils/formatDate";
 import { nivelCC, type NivelCC } from "../utils/ccColor";
 import { CATEGORIA_ANIMAL_LABELS } from "../constants";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 // Mismo criterio que DashboardHistograma/MiniHistogramaCC/RodeoListaAnimales:
 // color por nivel de alerta mes-dependiente, no por el valor de CC en sí.
@@ -246,7 +247,7 @@ export function AnimalesTabla({
                           : undefined,
                     }}
                   >
-                    {cc?.valor_cc != null ? cc.valor_cc.toFixed(1) : "—"}
+                    {formatCC(cc?.valor_cc, 1)}
                   </Table.Cell>
                   <Table.Cell>{animal.estado}</Table.Cell>
                 </Table.Row>

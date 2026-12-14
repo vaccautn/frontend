@@ -5,6 +5,7 @@ import type { EvaluacionCC } from "@/features/animales/types";
 import { EvaluacionFoto } from "@/features/animales/components/EvaluacionFoto";
 import { getAnimalRfidLabel } from "@/features/animales/utils/animalRfid";
 import { nivelCC } from "@/features/animales/utils/ccColor";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 type Props = {
   titulo: string;
@@ -67,7 +68,7 @@ export function SesionEvaluacionesCards({
                   >
                     {evaluacion.valor_cc === null
                       ? "Pendiente de CC"
-                      : evaluacion.valor_cc}
+                      : formatCC(evaluacion.valor_cc)}
                   </span>
                 </div>
                 <div className="sesion-tarjeta__cuerpo">

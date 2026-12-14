@@ -17,6 +17,7 @@ import type { SesionCapturaRead } from "@/features/sesiones/types";
 import { SesionDashboard } from "@/features/sesiones/components/dashboard/SesionDashboard";
 import { RecomendacionesPanel } from "@/features/recomendaciones/components/RecomendacionesPanel";
 import { getRecomendacionesSesion } from "@/features/recomendaciones/services/recomendacionesService";
+import { MomentoSesionSelect } from "./MomentoSesionSelect";
 import type { AptitudVaca } from "@/features/recomendaciones/types";
 import { useSesionDashboard } from "@/features/sesiones/hooks/useSesionDashboard";
 import { ApiError } from "@/services/httpClient";
@@ -333,6 +334,16 @@ export function SesionDetalle({ sesionId, onEliminada }: Props) {
               <p>{formatEventDateTime(sesion.fecha_inicio)}</p>
             </div>
             <div className="sesion-detail__hero-actions">
+              <MomentoSesionSelect
+                sesion={sesion}
+                onCambio={(actualizada) => {
+                  setSesion(actualizada);
+                  if (actualizada.estado === "CERRADA") {
+                    setRecLoading(true);
+                    cargarRecomendaciones();
+                  }
+                }}
+              />
               <span className="sesion-detail__count">
                 {evaluaciones.length} evaluación{evaluaciones.length === 1 ? "" : "es"}
               </span>

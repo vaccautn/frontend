@@ -40,6 +40,8 @@ export type Animal = {
   raza: string;
   fecha_nacimiento: string | null;
   estado: EstadoAnimal;
+  /** Día en que salió del rodeo (vendido, muerto o refugo). Null si está activo. */
+  fecha_baja?: string | null;
   observacion: string;
   lote_id: number | null;
   origen: OrigenAnimal;
@@ -80,6 +82,8 @@ export type UpdateAnimalPayload = {
   categoria?: string;
   fecha_nacimiento?: string | null;
   estado?: EstadoAnimal;
+  /** Solo al dar de baja; si no viene, el backend usa hoy. */
+  fecha_baja?: string;
   observacion?: string;
   lote_id?: number | null;
 };

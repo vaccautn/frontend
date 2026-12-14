@@ -12,6 +12,7 @@ import {
 import type { HistogramaBin } from "@/features/animales/types";
 import { NIVEL_CC_HEX, nivelCC } from "@/features/animales/utils/ccColor";
 import { CHART_TOOLTIP_STYLE } from "./chartTooltip";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 type Props = {
   histograma: HistogramaBin[];
@@ -66,7 +67,7 @@ export function DashboardHistograma({ histograma, loading, fecha }: Props) {
             <CartesianGrid stroke={GRID_COLOR} vertical={false} />
             <XAxis
               dataKey="valor_cc"
-              tickFormatter={(value) => `CC ${value}`}
+              tickFormatter={(value) => `CC ${formatCC(value)}`}
               interval={0}
               tick={{ fontSize: 12, fill: TICK_COLOR }}
               axisLine={false}
@@ -84,7 +85,7 @@ export function DashboardHistograma({ histograma, loading, fecha }: Props) {
             />
             <Tooltip
               formatter={(value) => [`${value} animal(es)`, "Cantidad"]}
-              labelFormatter={(value) => `CC ${value}`}
+              labelFormatter={(value) => `CC ${formatCC(value)}`}
               contentStyle={CHART_TOOLTIP_STYLE}
             />
             <Bar dataKey="cantidad" radius={[4, 4, 0, 0]}>

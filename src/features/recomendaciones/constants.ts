@@ -7,6 +7,8 @@ export const MEDIDAS: { tipo: TipoRecomendacion; label: string }[] = [
   { tipo: "DESTETE_PRECOZ", label: "Destete precoz" },
   { tipo: "DESTETE_TEMPORARIO", label: "Destete temporario" },
   { tipo: "TRATAMIENTO_HORMONAL", label: "Tratamiento hormonal" },
+  { tipo: "SUPLEMENTACION", label: "Suplementar" },
+  { tipo: "SUPLEMENTACION_Y_SEPARACION", label: "Suplementar y separar" },
 ];
 
 export const TIPO_RECOMENDACION_LABELS: Record<TipoRecomendacion, string> =
