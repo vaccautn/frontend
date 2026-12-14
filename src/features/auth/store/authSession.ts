@@ -16,6 +16,13 @@ export function saveSession(
   localStorage.setItem(authStorageKeys.user, JSON.stringify(user));
 }
 
+/** Actualiza los datos guardados del usuario sin tocar el token. */
+export function updateStoredUser(cambios: Partial<AuthUser>) {
+  const user = getStoredUser();
+  if (!user) return;
+  localStorage.setItem(authStorageKeys.user, JSON.stringify({ ...user, ...cambios }));
+}
+
 export function clearSession() {
   for (let i = sessionStorage.length - 1; i >= 0; i--) {
     const key = sessionStorage.key(i);

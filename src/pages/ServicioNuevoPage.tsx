@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Button,
   Drawer,
@@ -29,10 +29,15 @@ import "@/features/servicios/components/servicios.css";
 
 function ServicioNuevoPage() {
   const navigate = useNavigate();
+  // Desde el aviso del ciclo llegan el ciclo y las fechas sugeridas.
+  const [searchParams] = useSearchParams();
+  const cicloId = Number(searchParams.get("ciclo")) || undefined;
   const [open, setOpen] = useState(true);
-  const [values, setValues] = useState<ServicioNuevoValues>(
-    initialServicioNuevoValues,
-  );
+  const [values, setValues] = useState<ServicioNuevoValues>(() => ({
+    ...initialServicioNuevoValues,
+    fecha_inicio: searchParams.get("inicio") ?? "",
+    fecha_fin: searchParams.get("fin") ?? "",
+  }));
   const [errors, setErrors] = useState<ServicioNuevoFieldErrors>({});
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,6 +94,7 @@ function ServicioNuevoPage() {
         fecha_inicio: values.fecha_inicio,
         fecha_fin: values.fecha_fin,
         observaciones: values.observaciones.trim(),
+        ciclo_id: cicloId,
       });
 
       if (loteIdsSeleccionados.length > 0) {
@@ -200,6 +206,11 @@ function ServicioNuevoPage() {
                     {loteIdsSeleccionados.length > 0 &&
                       ` — ${loteIdsSeleccionados.length} seleccionado(s)`}
                   </Field.Label>
+                  <Field.HelperText>
+                    Participan los animales que estén en estos lotes cuando
+                    arranque el servicio. Si después se mueven de lote, siguen
+                    en el servicio.
+                  </Field.HelperText>
                   {loadingLotes ? (
                     <p className="servicio-form__lotes-vacio">Cargando lotes...</p>
                   ) : lotes.length === 0 ? (

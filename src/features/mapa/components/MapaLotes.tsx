@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IconFocusCentered, IconPolygon } from "@tabler/icons-react";
+import {
+  IconFocusCentered,
+  IconMinus,
+  IconPlus,
+  IconPolygon,
+} from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import "ol/ol.css";
 import OSM from "ol/source/OSM";
@@ -519,12 +524,20 @@ export function MapaLotes({
           <IconFocusCentered size={20} stroke={1.75} />
         </button>
         <div className="mapa-page__zoom">
-          <button type="button" onClick={acercarZoom} title="Acercar">
-            +
+          <button
+            type="button"
+            onClick={acercarZoom}
+            title="Acercar"
+            aria-label="Acercar">
+            <IconPlus size={20} stroke={1.75} />
           </button>
           <span className="mapa-page__zoom-divisor" />
-          <button type="button" onClick={alejarZoom} title="Alejar">
-            −
+          <button
+            type="button"
+            onClick={alejarZoom}
+            title="Alejar"
+            aria-label="Alejar">
+            <IconMinus size={20} stroke={1.75} />
           </button>
         </div>
       </div>

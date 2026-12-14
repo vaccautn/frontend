@@ -73,3 +73,11 @@ export const CargaTablaPage = lazy(() =>
   })),
 );
 export const LoginPage = lazy(() => import("@/pages/LoginPage"));
+export const CicloPage = lazy(() =>
+  import("@/pages/CicloPage").then((module) => ({ default: module.CicloPage })),
+);
+export const ConfiguracionPage = lazy(() =>
+  import("@/pages/ConfiguracionPage").then((module) => ({
+    default: module.ConfiguracionPage,
+  })),
+);

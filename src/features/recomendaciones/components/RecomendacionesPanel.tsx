@@ -3,6 +3,8 @@ import { Button } from "@chakra-ui/react";
 import {
   IconAlertTriangle,
   IconArrowsSplit,
+  IconLeaf,
+  IconPlant2,
   IconCheck,
   IconCircleCheck,
   IconClockPause,
@@ -23,13 +25,26 @@ import type {
 } from "../types";
 import { TIPO_RECOMENDACION_LABELS } from "../constants";
 import "./recomendaciones.css";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
-/** Opciones del selector de cada tarjeta, en el orden en que se muestran. */
-const OPCIONES_MEDIDA: { tipo: TipoRecomendacion; label: string }[] = [
+/** Opciones del selector de cada tarjeta, en el orden en que se muestran.
+ * Pre-servicio (destete y hormonal) o pre-parto (suplementación), según el
+ * momento de la sesión que generó las recomendaciones. */
+const OPCIONES_PRESERVICIO: { tipo: TipoRecomendacion; label: string }[] = [
   { tipo: "DESTETE_TEMPORARIO", label: "Temporario" },
   { tipo: "DESTETE_PRECOZ", label: "Precoz" },
   { tipo: "TRATAMIENTO_HORMONAL", label: "Hormonal" },
 ];
+
+const OPCIONES_PREPARTO: { tipo: TipoRecomendacion; label: string }[] = [
+  { tipo: "SUPLEMENTACION", label: "Suplementar" },
+  { tipo: "SUPLEMENTACION_Y_SEPARACION", label: "Suplementar y separar" },
+];
+
+const opcionesPara = (recs: RecomendacionRead[]) =>
+  recs.some((r) => OPCIONES_PREPARTO.some((o) => o.tipo === r.tipo))
+    ? OPCIONES_PREPARTO
+    : OPCIONES_PRESERVICIO;
 
 const TIPO_LABELS = TIPO_RECOMENDACION_LABELS;
 
@@ -37,6 +52,8 @@ const ICONOS_MEDIDA: Record<TipoRecomendacion, typeof IconVaccine> = {
   DESTETE_PRECOZ: IconArrowsSplit,
   DESTETE_TEMPORARIO: IconClockPause,
   TRATAMIENTO_HORMONAL: IconVaccine,
+  SUPLEMENTACION: IconLeaf,
+  SUPLEMENTACION_Y_SEPARACION: IconPlant2,
 };
 
 const caravanaDe = (vaca: AptitudVaca) =>
@@ -190,7 +207,7 @@ export function RecomendacionesPanel({
                         />
                         <span
                           className={`sesion-tarjeta__cc sesion-tarjeta__cc--${nivel}`}>
-                          {vaca.evaluacion?.valor_cc ?? "—"}
+                          {formatCC(vaca.evaluacion?.valor_cc)}
                         </span>
                       </div>
                       <div className="sesion-tarjeta__cuerpo">
@@ -205,7 +222,7 @@ export function RecomendacionesPanel({
                           className="sesion-tarjeta__opciones"
                           role="radiogroup"
                           aria-label={`Medida para ${caravanaDe(vaca)}`}>
-                          {OPCIONES_MEDIDA.map(({ tipo, label }) => {
+                          {opcionesPara(recs).map(({ tipo, label }) => {
                             const disponible = recs.some(
                               (r) => r.tipo === tipo,
                             );
@@ -295,7 +312,7 @@ export function RecomendacionesPanel({
                         />
                         <span
                           className={`sesion-tarjeta__cc sesion-tarjeta__cc--${nivel}`}>
-                          {rec.valor_cc}
+                          {formatCC(rec.valor_cc)}
                         </span>
                         <span
                           className={`sesion-tarjeta__sello sesion-tarjeta__sello--${rec.estado}`}>

@@ -7,6 +7,7 @@ import type { LotePotreroPropiedades } from "@/features/mapa/types";
 import { getAnimalesPagina } from "@/features/animales/services/animalesService";
 import { nivelCC, type NivelCC } from "@/features/animales/utils/ccColor";
 import type { Animal, CategoriaAnimal } from "@/features/animales/types";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 // Mismo criterio que DashboardHistograma/MiniHistogramaCC: color por nivel de
 // alerta mes-dependiente, no por el valor de CC en sí.
@@ -91,7 +92,7 @@ function ListaDeLote({ loteId }: { loteId: number }) {
                 )}
               </div>
               <span className="rodeo-panel__animal-valor">
-                {animal.valor_cc !== null ? animal.valor_cc.toFixed(1) : "—"}
+                {formatCC(animal.valor_cc, 1)}
               </span>
             </div>
           ))}
@@ -222,7 +223,7 @@ function ListaGeneral({
                   )}
                 </div>
                 <span className="rodeo-panel__animal-valor">
-                  {cc?.valor_cc != null ? cc.valor_cc.toFixed(1) : "—"}
+                  {formatCC(cc?.valor_cc, 1)}
                 </span>
               </div>
             );
