@@ -95,6 +95,16 @@ export function getAnimal(id: number): Promise<Animal> {
   return getJson<Animal>(`/animales/${id}`, token);
 }
 
+/** Busca un animal del campo actual por su caravana visual o su EID, exactos.
+ * El backend responde 404 si no existe y 422 si no tiene formato de caravana. */
+export function getAnimalPorIdentificacion(codigo: string): Promise<Animal> {
+  const token = getAccessToken();
+  return getJson<Animal>(
+    `/animales/identificacion/${encodeURIComponent(codigo)}`,
+    token,
+  );
+}
+
 type EvaluacionesFiltros = {
   animalId?: number;
   sesionId?: number;

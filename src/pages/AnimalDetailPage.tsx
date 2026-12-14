@@ -64,6 +64,22 @@ import { Ficha, FichaFilas } from "@/components/ui/Ficha";
 import "@/features/animales/components/animales.css";
 import { AnimalEvaluacionCCDialog } from "@/features/animales/components/AnimalEvaluacionCCDialog";
 import { AnimalEvaluacionesTable } from "@/features/animales/components/AnimalEvaluacionesTable";
+import { ReactivarAnimalDialog } from "@/features/animales/components/ReactivarAnimalDialog";
+import { lecturaDeNavegacion, useCambiosSinGuardar } from "@/features/lector";
+
+/** Los valores con los que arranca la edición de la ficha. */
+function valoresEdicion(animal: Animal): RodeoEditarValues {
+  return {
+    caravana: animal.caravana ?? "",
+    eid: animal.eid ?? "",
+    raza: animal.raza,
+    categoria: animal.categoria,
+    fecha_nacimiento: animal.fecha_nacimiento ?? "",
+    estado: animal.estado,
+    observacion: animal.observacion ?? "",
+    lote_id: animal.lote_id?.toString() ?? "",
+  };
+}
 
 /** Color del estado según la paleta: activo en verde, muerto en rojo y el
  * resto (vendido, inactivo) neutro. */
@@ -80,7 +96,14 @@ function labelEstado(estado: Animal["estado"]) {
   );
 }
 
+/** Cada animal arma la ficha de cero: al pasar de uno a otro (p. ej. con el
+ * lector o el buscador) no queda nada del anterior, como una edición a medias. */
 export function AnimalDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  return <DetalleAnimal key={id} />;
+}
+
+function DetalleAnimal() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -111,6 +134,19 @@ export function AnimalDetailPage() {
   const [editFormError, setEditFormError] = useState("");
   const [isSavingDetails, setIsSavingDetails] = useState(false);
   const [lotes, setLotes] = useState<LoteOption[]>([]);
+  const [isReactivarOpen, setIsReactivarOpen] = useState(false);
+  // Si se llegó leyendo la caravana con el VaccaWho y el animal está dado de
+  // baja, se ofrece reactivarlo.
+  const desdeLector = lecturaDeNavegacion(location.state) !== null;
+
+  useCambiosSinGuardar(
+    isEditingDetails &&
+      !!editValues &&
+      !!animal &&
+      (Object.keys(editValues) as (keyof RodeoEditarValues)[]).some(
+        (campo) => editValues[campo] !== valoresEdicion(animal)[campo],
+      ),
+  );
 
   const latestEvaluacionesRequestId = useRef(0);
 
@@ -210,16 +246,7 @@ export function AnimalDetailPage() {
   const startEditingDetails = () => {
     if (!animal) return;
 
-    setEditValues({
-      caravana: animal.caravana ?? "",
-      eid: animal.eid ?? "",
-      raza: animal.raza,
-      categoria: animal.categoria,
-      fecha_nacimiento: animal.fecha_nacimiento ?? "",
-      estado: animal.estado,
-      observacion: animal.observacion ?? "",
-      lote_id: animal.lote_id?.toString() ?? "",
-    });
+    setEditValues(valoresEdicion(animal));
     setEditErrors({});
     setEditFormError("");
     setIsEditingDetails(true);
@@ -357,6 +384,22 @@ export function AnimalDetailPage() {
               </div>
             </div>
           </div>
+
+          {desdeLector && animal.estado !== "ACTIVO" && (
+            <div className="animal-reactivar" role="status">
+              <p>
+                <strong>Este animal no está activo: figura como{" "}
+                {labelEstado(animal.estado).toLowerCase()}.</strong> Si volvió
+                al rodeo, reactivalo en vez de cargarlo de nuevo.
+              </p>
+              <Button
+                colorPalette="brand"
+                onClick={() => setIsReactivarOpen(true)}
+              >
+                Reactivar
+              </Button>
+            </div>
+          )}
 
           <div className="animal-portada">
             <EvaluacionFoto
@@ -669,6 +712,20 @@ export function AnimalDetailPage() {
           refetchDashboard();
         }}
       /> */}
+
+      {animal && (
+        <ReactivarAnimalDialog
+          open={isReactivarOpen}
+          animal={animal}
+          lotes={lotes}
+          onClose={() => setIsReactivarOpen(false)}
+          onReactivado={(actualizado) => {
+            setAnimal(actualizado);
+            setIsReactivarOpen(false);
+            toast.success("Animal reactivado correctamente.");
+          }}
+        />
+      )}
 
       {animalParaBaja && (
         <BajaAnimalModal

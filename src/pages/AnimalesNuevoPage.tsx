@@ -1,6 +1,6 @@
 import { errorCaravana, errorEid, normalizarCaravana, normalizarEid } from "@/features/animales/utils/caravana";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Button,
   Drawer,
@@ -30,14 +30,26 @@ import type { LoteOption } from "@/features/lotes/types";
 import { SelectOpciones } from "@/components/SelectOpciones";
 import { toast } from "react-toastify";
 import { FechaInput } from "@/components/FechaInput";
+import {
+  lecturaDeNavegacion,
+  useCambiosSinGuardar,
+  type Lectura,
+} from "@/features/lector";
 
-function AnimalesNuevoPage() {
+/** Con una lectura del VaccaWho, el formulario arranca con lo leído (la
+ * caravana o el EID) en su campo, que no se puede editar. */
+function valoresIniciales(lectura: Lectura | null): RodeoNuevoValues {
+  return lectura
+    ? { ...initialRodeoNuevoValues, [lectura.tipo]: lectura.codigo }
+    : initialRodeoNuevoValues;
+}
+
+function FormularioAlta({ lectura }: { lectura: Lectura | null }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [open, setOpen] = useState(true);
-  const [values, setValues] = useState<RodeoNuevoValues>(
-    initialRodeoNuevoValues,
-  );
+  const [iniciales] = useState(() => valoresIniciales(lectura));
+  const [values, setValues] = useState<RodeoNuevoValues>(iniciales);
   const [errors, setErrors] = useState<RodeoNuevoFieldErrors>({});
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,6 +62,18 @@ function AnimalesNuevoPage() {
   const [nuevoLoteDescripcion, setNuevoLoteDescripcion] = useState("");
   const [nuevoLoteCategoria, setNuevoLoteCategoria] = useState("");
   const [nuevoLoteError, setNuevoLoteError] = useState("");
+
+  const leida = (campo: keyof RodeoNuevoValues) => lectura?.tipo === campo;
+
+  const hayCambios =
+    open &&
+    ((Object.keys(values) as (keyof RodeoNuevoValues)[]).some(
+      (campo) => values[campo] !== iniciales[campo],
+    ) ||
+      !!nuevoLoteNombre.trim() ||
+      !!nuevoLoteDescripcion.trim() ||
+      !!nuevoLoteCategoria);
+  useCambiosSinGuardar(hayCambios);
 
   useEffect(() => {
     getLotes()
@@ -221,10 +245,12 @@ function AnimalesNuevoPage() {
                     maxLength={20} value={values.caravana}
                     onChange={updateField("caravana")}
                     placeholder="AB123 A001 5"
+                    readOnly={leida("caravana")}
                   />
                   <Field.HelperText>
-                    Caravana visual: CUIG, número del animal y dígito
-                    verificador.
+                    {leida("caravana")
+                      ? "Leída con el lector: no está en tu rodeo."
+                      : "Caravana visual: CUIG, número del animal y dígito verificador."}
                   </Field.HelperText>
                   <Field.ErrorText>{errors.caravana}</Field.ErrorText>
                 </Field.Root>
@@ -237,10 +263,12 @@ function AnimalesNuevoPage() {
                     value={values.eid}
                     onChange={updateField("eid")}
                     placeholder="032 000 123456789"
+                    readOnly={leida("eid")}
                   />
                   <Field.HelperText>
-                    Los 15 dígitos de la caravana electrónica (botón, bolo o
-                    chip).
+                    {leida("eid")
+                      ? "Leído con el lector: no está en tu rodeo. Completá la caravana visual."
+                      : "Los 15 dígitos de la caravana electrónica (botón, bolo o chip)."}
                   </Field.HelperText>
                   <Field.ErrorText>{errors.eid}</Field.ErrorText>
                 </Field.Root>
@@ -415,6 +443,18 @@ function AnimalesNuevoPage() {
         </Drawer.Positioner>
       </Portal>
     </Drawer.Root>
+  );
+}
+
+/** Cada navegación al alta arma el formulario de cero: si llega otra lectura
+ * con el formulario abierto, se cargan los datos nuevos. */
+function AnimalesNuevoPage() {
+  const location = useLocation();
+  return (
+    <FormularioAlta
+      key={location.key}
+      lectura={lecturaDeNavegacion(location.state)}
+    />
   );
 }
 
