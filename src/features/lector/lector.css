@@ -1,0 +1,102 @@
+/* Botón del lector VaccaWho en la barra superior: misma píldora que el buscador. */
+
+.boton-lector {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--contenido-bg);
+  box-shadow:
+    0 0 0 1px rgba(23, 38, 28, 0.07),
+    var(--shadow-contenido);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    box-shadow 200ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.boton-lector:hover:not(:disabled, [aria-disabled="true"]) {
+  box-shadow:
+    0 0 0 1px rgba(23, 38, 28, 0.14),
+    var(--shadow-contenido);
+}
+
+.boton-lector:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--focus),
+    var(--shadow-contenido);
+}
+
+.boton-lector:disabled {
+  cursor: progress;
+}
+
+.boton-lector__icono {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Punto de estado sobre el ícono: gris desconectado, verde conectado, rojo error. */
+.boton-lector__punto {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  background: var(--gris-niebla);
+  box-shadow: 0 0 0 2px var(--contenido-bg);
+}
+
+.boton-lector--conectando .boton-lector__punto {
+  background: var(--ambar-aviso);
+}
+
+.boton-lector--conectado {
+  color: var(--accent-strong);
+}
+
+.boton-lector--conectado .boton-lector__punto {
+  background: var(--success);
+}
+
+.boton-lector--error {
+  color: var(--danger);
+}
+
+.boton-lector--error .boton-lector__punto {
+  background: var(--danger);
+}
+
+.boton-lector--no-disponible {
+  color: var(--gris-oscuro);
+  cursor: not-allowed;
+  box-shadow: 0 0 0 1px rgba(23, 38, 28, 0.07);
+}
+
+@media (max-width: 800px) {
+  .boton-lector {
+    width: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .boton-lector__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
