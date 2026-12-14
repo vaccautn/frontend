@@ -10,14 +10,15 @@ import { armarArchivoErrores, armarConfirmacion, consultasPendientes } from "./i
 function fila(numero: number, extra: Partial<FilaAnalizada> = {}): FilaAnalizada {
   return {
     numero,
-    celdas: [`AB12300${numero.toString().padStart(2, "0")}`, "Vaca seca", "Norte", "Compra", "15/08/2020", "Angus"],
+    celdas: [`AB123A0${numero.toString().padStart(2, "0")}5`, "Vaca seca", "Norte", "Compra", "15/08/2020", "Angus"],
     valores: {
-      caravana: `AB12300${numero.toString().padStart(2, "0")}`,
+      caravana: `AB123A0${numero.toString().padStart(2, "0")}5`,
       categoria: "VACA_SECA",
       lote: "Norte",
       origen: "COMPRA",
       fecha_nacimiento: "2020-08-15",
       raza: "Angus",
+      eid: "",
     },
     sexo: "HEMBRA",
     estado: "LISTA",
@@ -53,7 +54,7 @@ describe("armarConfirmacion", () => {
       {},
     );
     expect(payload.filas.map((f) => f.numero)).toEqual([2]);
-    expect(payload.filas[0]).toMatchObject({ caravana: "AB1230002", categoria: "VACA_SECA", confirmaciones: [] });
+    expect(payload.filas[0]).toMatchObject({ caravana: "AB123A0025", categoria: "VACA_SECA", confirmaciones: [] });
     expect(sinResolver).toEqual([]);
   });
 
@@ -120,20 +121,20 @@ describe("armarConfirmacion", () => {
   });
 
   it("de una caravana repetida conserva solo la fila elegida", () => {
-    const consultas = [consulta({ clave: "repetida:AB1230002", tipo: "CARAVANA_REPETIDA", campo: "caravana", filas: [2, 3] })];
+    const consultas = [consulta({ clave: "repetida:AB123A0025", tipo: "CARAVANA_REPETIDA", campo: "caravana", filas: [2, 3] })];
     const resultado = armarConfirmacion(
-      analisis([2, 3].map((n) => fila(n, { estado: "CONSULTA", consultas: ["repetida:AB1230002"] })), consultas),
-      { "repetida:AB1230002": { opcion: `${OPCION.PREFIJO_FILA}3` } },
+      analisis([2, 3].map((n) => fila(n, { estado: "CONSULTA", consultas: ["repetida:AB123A0025"] })), consultas),
+      { "repetida:AB123A0025": { opcion: `${OPCION.PREFIJO_FILA}3` } },
     );
     expect(resultado.payload.filas.map((f) => f.numero)).toEqual([3]);
     expect(resultado.descartadas).toEqual([2]);
   });
 
   it("marca la actualización de un animal existente", () => {
-    const consultas = [consulta({ clave: "registrada:AB1230002", tipo: "CARAVANA_REGISTRADA", campo: "caravana", filas: [2] })];
+    const consultas = [consulta({ clave: "registrada:AB123A0025", tipo: "CARAVANA_REGISTRADA", campo: "caravana", filas: [2] })];
     const resultado = armarConfirmacion(
-      analisis([fila(2, { estado: "CONSULTA", consultas: ["registrada:AB1230002"] })], consultas),
-      { "registrada:AB1230002": { opcion: OPCION.ACTUALIZAR } },
+      analisis([fila(2, { estado: "CONSULTA", consultas: ["registrada:AB123A0025"] })], consultas),
+      { "registrada:AB123A0025": { opcion: OPCION.ACTUALIZAR } },
     );
     expect(resultado.payload.filas[0].confirmaciones).toEqual(["ACTUALIZAR"]);
     expect(resultado.actualizaciones).toBe(1);
@@ -142,10 +143,10 @@ describe("armarConfirmacion", () => {
 
 describe("reactivación", () => {
   it("marca la reactivación de un animal propio dado de baja", () => {
-    const consultas = [consulta({ clave: "dada_de_baja:AB1230002", tipo: "CARAVANA_DADA_DE_BAJA", campo: "caravana", filas: [2] })];
+    const consultas = [consulta({ clave: "dada_de_baja:AB123A0025", tipo: "CARAVANA_DADA_DE_BAJA", campo: "caravana", filas: [2] })];
     const resultado = armarConfirmacion(
-      analisis([fila(2, { estado: "CONSULTA", consultas: ["dada_de_baja:AB1230002"] })], consultas),
-      { "dada_de_baja:AB1230002": { opcion: OPCION.REACTIVAR_ANIMAL } },
+      analisis([fila(2, { estado: "CONSULTA", consultas: ["dada_de_baja:AB123A0025"] })], consultas),
+      { "dada_de_baja:AB123A0025": { opcion: OPCION.REACTIVAR_ANIMAL } },
     );
     expect(resultado.payload.filas[0].confirmaciones).toEqual(["REACTIVAR"]);
     expect(resultado.reactivaciones).toBe(1);

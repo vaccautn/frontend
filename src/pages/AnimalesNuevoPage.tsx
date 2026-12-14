@@ -1,4 +1,4 @@
-import { normalizarCaravana, esCaravanaValida, MENSAJE_FORMATO_CARAVANA } from "@/features/animales/utils/caravana";
+import { errorCaravana, errorEid, normalizarCaravana, normalizarEid } from "@/features/animales/utils/caravana";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -72,7 +72,13 @@ function AnimalesNuevoPage() {
   const setField = (field: keyof RodeoNuevoValues, value: string) => {
     if (field === "caravana") value = normalizarCaravana(value);
     setValues((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: field === "caravana" && value && !esCaravanaValida(value) ? MENSAJE_FORMATO_CARAVANA : undefined }));
+    const error =
+      field === "caravana" && value
+        ? errorCaravana(value)
+        : field === "eid"
+          ? errorEid(value)
+          : null;
+    setErrors((current) => ({ ...current, [field]: error ?? undefined }));
     setFormError("");
   };
 
@@ -141,6 +147,7 @@ function AnimalesNuevoPage() {
 
       await registerAnimal({
         caravana: normalizarCaravana(values.caravana),
+        ...(normalizarEid(values.eid) ? { eid: normalizarEid(values.eid) } : {}),
         ...(values.raza ? { raza: values.raza } : {}),
         ...(values.categoria ? { categoria: values.categoria } : {}),
         ...(values.fecha_nacimiento
@@ -211,15 +218,31 @@ function AnimalesNuevoPage() {
                 <Field.Root invalid={!!errors.caravana}>
                   <Field.Label>Caravana</Field.Label>
                   <Input
-                    maxLength={15} value={values.caravana}
+                    maxLength={20} value={values.caravana}
                     onChange={updateField("caravana")}
-                    placeholder="AB123 0001"
+                    placeholder="AB123 A001 5"
                   />
                   <Field.HelperText>
-                    CUIG y número de animal, o los 15 dígitos de la caravana
-                    electrónica.
+                    Caravana visual: CUIG, número del animal y dígito
+                    verificador.
                   </Field.HelperText>
                   <Field.ErrorText>{errors.caravana}</Field.ErrorText>
+                </Field.Root>
+
+                <Field.Root invalid={!!errors.eid}>
+                  <Field.Label>EID (opcional)</Field.Label>
+                  <Input
+                    maxLength={21}
+                    inputMode="numeric"
+                    value={values.eid}
+                    onChange={updateField("eid")}
+                    placeholder="032 000 123456789"
+                  />
+                  <Field.HelperText>
+                    Los 15 dígitos de la caravana electrónica (botón, bolo o
+                    chip).
+                  </Field.HelperText>
+                  <Field.ErrorText>{errors.eid}</Field.ErrorText>
                 </Field.Root>
 
                 <Field.Root invalid={!!errors.raza}>

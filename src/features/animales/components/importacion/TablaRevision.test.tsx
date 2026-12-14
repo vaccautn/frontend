@@ -11,12 +11,13 @@ describe("revisión de archivos grandes", () => {
       numero: index + 2,
       celdas: [],
       valores: {
-        caravana: `AB123${String(index + 1).padStart(4, "0")}`,
+        caravana: `AB123A${String(index + 1).padStart(3, "0")}5`,
         categoria: "TORO",
         lote: "Norte",
         origen: "COMPRA",
         fecha_nacimiento: null,
         raza: "Angus",
+        eid: "",
       },
       sexo: "MACHO",
       estado: index === 500 ? "ERROR" : "LISTA",
@@ -32,7 +33,7 @@ describe("revisión de archivos grandes", () => {
     expect(within(tabla).getAllByRole("row")).toHaveLength(51);
     for (let pagina = 0; pagina < 10; pagina++)
       fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
-    expect(screen.getByText("AB1230501")).toBeInTheDocument();
+    expect(screen.getByText("AB123A5015")).toBeInTheDocument();
     expect(within(tabla).getAllByRole("row")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: /Con errores/ }));
