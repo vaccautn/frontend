@@ -283,6 +283,15 @@
   gap: 0.75rem;
 }
 
+.sesion-momento {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
 .sesion-detail__eyebrow {
   display: block;
   margin-bottom: 0.2rem;

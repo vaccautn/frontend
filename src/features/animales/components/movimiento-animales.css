@@ -1,0 +1,213 @@
+/* Barra flotante: aparece al seleccionar animales sin empujar la tabla.
+ * Escritorio: una píldora centrada. Mobile: hoja anclada sobre la barra de
+ * navegación inferior, en dos filas. */
+.movimiento-animales {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 30;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 10px 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-pop);
+  animation: movimiento-animales-in 220ms var(--ease-out);
+}
+
+@keyframes movimiento-animales-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.98);
+  }
+}
+
+.movimiento-animales__estado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.movimiento-animales__contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: var(--verde-bosque);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.movimiento-animales__texto {
+  display: grid;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.movimiento-animales__texto strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.movimiento-animales__texto [role="alert"] {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #b07a1f;
+}
+
+.movimiento-animales__limpiar {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.movimiento-animales__limpiar:hover {
+  background: rgba(23, 38, 28, 0.07);
+  color: var(--text-h);
+}
+
+.movimiento-animales__limpiar:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+.movimiento-animales__acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 20px;
+  border-left: 1px solid var(--border);
+}
+
+/* Mismo dropdown que los filtros, en versión píldora para la barra. */
+.animales-filtros__dropdown.movimiento-animales__lote {
+  flex: 0 0 auto;
+  width: 220px;
+  min-height: 44px;
+  border-radius: var(--radius-full);
+  padding-inline: 16px 12px;
+  background: var(--bg);
+}
+
+.movimiento-animales__lote span {
+  color: var(--text-h);
+}
+
+.movimiento-animales__menu {
+  min-width: 220px;
+  max-height: min(320px, 50vh);
+  overflow-y: auto;
+}
+
+.movimiento-animales__menu-titulo {
+  padding: 0.4rem 0.7rem 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.movimiento-animales__menu [data-part="item"] {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.movimiento-animales__menu [data-part="item"][data-state="checked"] {
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+.movimiento-animales__menu [data-part="item-indicator"] {
+  order: 1;
+  color: var(--accent);
+}
+
+.movimiento-animales__mover.chakra-button {
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  transition:
+    background 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+/* Con lote elegido pasa a CTA: verde lleno con sombra suave. */
+.movimiento-animales__mover.chakra-button:not(:disabled) {
+  box-shadow: 0 6px 16px -6px rgba(46, 83, 57, 0.55);
+}
+
+.movimiento-animales__mover.chakra-button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 800px) {
+  .movimiento-animales {
+    left: 12px;
+    right: 12px;
+    bottom: 72px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+    border-radius: var(--radius-lg);
+    animation-name: movimiento-animales-in-mobile;
+  }
+
+  @keyframes movimiento-animales-in-mobile {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  .movimiento-animales__estado {
+    justify-content: space-between;
+  }
+
+  .movimiento-animales__texto {
+    flex: 1;
+  }
+
+  .movimiento-animales__acciones {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .animales-filtros__dropdown.movimiento-animales__lote {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .movimiento-animales {
+    animation: none;
+  }
+}

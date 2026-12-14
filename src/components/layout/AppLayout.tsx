@@ -4,6 +4,8 @@ import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "./SideBar";
 import { BottomNav } from "./BottomNav";
 import { BuscadorAnimales } from "@/features/animales/components/BuscadorAnimales";
+import { AvisoServicio } from "@/features/ciclo/components/AvisoServicio";
+import { useAvisoServicio } from "@/features/ciclo/useAvisoServicio";
 import { ToastContainer, type IconProps } from "react-toastify";
 import {
   IconAlertTriangle,
@@ -34,6 +36,10 @@ function ToastIcono({ type }: IconProps) {
 export default function AppLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const { pathname } = useLocation();
+  const { aviso, visibleEnBanda, ocultar } = useAvisoServicio(pathname);
+  // Hay que definir el servicio pronto: se marca "Ciclo reproductivo" en el menú.
+  const cicloConAviso =
+    aviso?.nivel === "ADVERTENCIA" || aviso?.nivel === "URGENTE";
   const contentRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const main = contentRef.current;
@@ -79,6 +85,7 @@ export default function AppLayout() {
   return (
     <div className="app-shell">
       <Sidebar
+        cicloConAviso={cicloConAviso}
         isOpen={isSidebarOpen}
         onToggle={() => setIsSidebarOpen((open) => !open)}
       />
@@ -86,6 +93,18 @@ export default function AppLayout() {
         <header className="app-shell__topbar">
           <BuscadorAnimales />
         </header>
+        {/* Inicio y Ciclo ya muestran el aviso en su propia tarjeta. */}
+        {aviso &&
+          visibleEnBanda &&
+          !["/inicio", "/ciclo", "/servicios/nuevo"].some((ruta) =>
+            pathname.startsWith(ruta),
+          ) && (
+          <AvisoServicio
+            aviso={aviso}
+            variante="banda"
+            onCerrar={aviso.nivel === "URGENTE" ? undefined : ocultar}
+          />
+        )}
         <div className="app-shell__card">
           <main
             ref={contentRef}
@@ -98,7 +117,7 @@ export default function AppLayout() {
             </div>
           </main>
         </div>
-        <BottomNav />
+        <BottomNav cicloConAviso={cicloConAviso} />
       </div>
       <ToastContainer
         position="bottom-right"

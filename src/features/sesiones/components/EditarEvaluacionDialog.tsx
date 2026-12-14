@@ -34,6 +34,7 @@ import {
 } from "@/features/animales/utils/imagenUploadErrors";
 import { formatEventDateTime } from "@/utils/localDateTime";
 import { ApiError } from "@/services/httpClient";
+import { formatCC, rangoEscalaCC, VALORES_CC } from "@/features/configuracion/escalaCC";
 
 type EditarEvaluacionDialogProps = {
   evaluacion: EvaluacionCC;
@@ -42,7 +43,6 @@ type EditarEvaluacionDialogProps = {
   onDelete?: (evaluacion: EvaluacionCC) => void;
 };
 
-const CC_OPCIONES = [1, 2, 3, 4, 5];
 
 export function EditarEvaluacionDialog({
   evaluacion,
@@ -232,7 +232,7 @@ export function EditarEvaluacionDialog({
                           className="animal-evaluacion__valor-trigger"
                           disabled={pending}
                           aria-label="Seleccionar valor de CC">
-                          <span>{valorCc ?? "Sin CC (pendiente)"}</span>
+                          <span>{valorCc === null ? "Sin CC (pendiente)" : formatCC(valorCc)}</span>
                           <IconChevronDown
                             className="animal-evaluacion__valor-caret"
                             size={16}
@@ -248,11 +248,11 @@ export function EditarEvaluacionDialog({
                               onValueChange={(details) =>
                                 setValorCc(Number(details.value))
                               }>
-                              {CC_OPCIONES.map((opcion) => (
+                              {VALORES_CC.map((opcion) => (
                                 <Menu.RadioItem
                                   key={opcion}
                                   value={String(opcion)}>
-                                  {opcion}
+                                  {formatCC(opcion)}
                                 </Menu.RadioItem>
                               ))}
                             </Menu.RadioItemGroup>
@@ -260,7 +260,7 @@ export function EditarEvaluacionDialog({
                         </Menu.Positioner>
                       </Portal>
                     </Menu.Root>
-                    <Field.HelperText>Valor entero de 1 a 5.</Field.HelperText>
+                    <Field.HelperText>Escala de {rangoEscalaCC()}.</Field.HelperText>
                   </Field.Root>
 
                   <Field.Root>

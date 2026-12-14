@@ -6,6 +6,7 @@ import type { HistogramaBin } from "@/features/animales/types";
 import { TIPO_RECOMENDACION_LABELS } from "@/features/recomendaciones/constants";
 import type { AptitudVaca } from "@/features/recomendaciones/types";
 import type { DashboardSesionData } from "@/features/sesiones/types";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 type Props = {
   data: DashboardSesionData | null;
@@ -158,7 +159,7 @@ function Velocimetro({ promedio, fecha }: { promedio: number | null; fecha: stri
   return (
     <div className="sesion-dashboard__velocimetro">
       <svg viewBox="0 0 200 118" width="100%" height="130" role="img"
-        aria-label={promedio === null ? "Sin promedio" : `Promedio de CC ${promedio.toFixed(2)}`}>
+        aria-label={promedio === null ? "Sin promedio" : `Promedio de CC ${formatCC(promedio, 2)}`}>
         {ESCALA.map((cc, i) => (
           <path
             key={cc}
@@ -183,10 +184,10 @@ function Velocimetro({ promedio, fecha }: { promedio: number | null; fecha: stri
           </>
         )}
         <text x={punto(180, r)[0]} y="116" textAnchor="middle" className="sesion-dashboard__velocimetro-extremo">1</text>
-        <text x={punto(0, r)[0]} y="116" textAnchor="middle" className="sesion-dashboard__velocimetro-extremo">5</text>
+        <text x={punto(0, r)[0]} y="116" textAnchor="middle" className="sesion-dashboard__velocimetro-extremo">{formatCC(5)}</text>
       </svg>
       <strong className="sesion-dashboard__velocimetro-valor">
-        {promedio === null ? "—" : promedio.toFixed(2)}
+        {formatCC(promedio, 2)}
       </strong>
     </div>
   );
@@ -243,7 +244,7 @@ function DistribucionApilada({
   return (
     <div className="sesion-dashboard__distribucion">
       <div className="sesion-dashboard__barra" role="img"
-        aria-label={ESCALA.map((cc) => `CC ${cc}: ${cantidadDe(cc)}`).join(", ")}>
+        aria-label={ESCALA.map((cc) => `CC ${formatCC(cc)}: ${cantidadDe(cc)}`).join(", ")}>
         {ESCALA.filter((cc) => cantidadDe(cc) > 0).map((cc) => (
           <div
             key={cc}
@@ -252,8 +253,8 @@ function DistribucionApilada({
               flexGrow: cantidadDe(cc),
               background: NIVEL_CC_HEX[nivelCC(cc, fecha)],
             }}
-            title={`CC ${cc}: ${cantidadDe(cc)} ${cantidadDe(cc) === 1 ? "animal" : "animales"}`}>
-            CC {cc} · {cantidadDe(cc)}
+            title={`CC ${formatCC(cc)}: ${cantidadDe(cc)} ${cantidadDe(cc) === 1 ? "animal" : "animales"}`}>
+            CC {formatCC(cc)} · {cantidadDe(cc)}
           </div>
         ))}
       </div>
@@ -265,7 +266,7 @@ function DistribucionApilada({
               className="sesion-dashboard__leyenda-color"
               style={{ background: NIVEL_CC_HEX[nivelCC(cc, fecha)] }}
             />
-            CC {cc}
+            CC {formatCC(cc)}
             <span className="sesion-dashboard__leyenda-cantidad">
               {cantidadDe(cc)} {cantidadDe(cc) === 1 ? "animal" : "animales"}
             </span>

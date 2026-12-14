@@ -14,7 +14,7 @@ La landing incorpora capturas reales de la demo por autorización posterior del 
 | Alta mínima | Caravana y lote; categoría heredada del lote, sexo deducido y fecha/raza opcionales. El alta individual rechaza lotes inactivos; el importador conserva la confirmación explícita para reactivarlos. |
 | Tabla de alta | `/rodeo/carga-tabla`, hasta 50 filas, validación completa antes de guardar y una tanda por productor. Borrador conservado en la pestaña. |
 | Campo compartido | `/campo`: un campo por propietario, colaboradores con cuentas existentes y revocación de acceso. Colaboradores pueden gestionar el rodeo; sólo el propietario administra miembros. Selector de campo activo y estado de interfaz aislado por cuenta/campo. |
-| Historial | `/actividad`: alta individual, tabla, planillas, movimientos y nacimientos; responsable, fecha y resultados. No reconstruye retrospectivamente cargas anteriores al cambio. |
+| Historial | Sección de Configuración (`/configuracion?seccion=historial`; `/actividad` redirige): alta individual, tabla, planillas, movimientos y nacimientos; responsable, fecha y resultados. No reconstruye retrospectivamente cargas anteriores al cambio. |
 | Movimientos | Selección en la tabla principal, destino activo, advertencia/confirmación si hay varios lotes de origen, validación de permisos y registro de actividad. No permite transferencias entre productores. |
 | Nacimientos | Desde la ficha de la madre con resultado preñada/parida: alta y asociación de cría, servicio y lote en una transacción; evita duplicar el nacimiento. |
 | Destete | Aceptar una recomendación genera seguimiento a 30 días (precoz) o 14 (temporario). Inicio ofrece reevaluar; completar requiere una evaluación confirmada registrada después de la medida. El indicador vigente se recalcula desde la última CC y el semáforo mensual, sin alterar las recomendaciones decididas. |
@@ -23,9 +23,23 @@ La landing incorpora capturas reales de la demo por autorización posterior del 
 | Ficha | Portada de la última evaluación confirmada, ampliación, historial reproductivo y acceso a crías/servicios. |
 | Video | Ramas de frontend, backend e IA integradas. Pruebas de contrato con detectores sintéticos; CC automática mantiene el estado experimental. |
 | Visuales | Conserva los arreglos ya existentes de hover, botones con +, colores neutros, leyendas sin ceros y recorte del scroll. Elimina “Todo el rodeo” del panel lateral. Nombre visible: VACCA. |
+| Ciclo reproductivo | `/ciclo` y `/ciclo/:id`: el año de cría en cinco etapas (CC pre-parto, parición, CC pre-servicio, servicio, tacto y destete). Los ciclos se generan solos al consultar, encadenados (cada uno empieza al día siguiente del tacto anterior), con fechas planificadas por configuración y corregidas por el servicio real. Línea de tiempo por etapa con meses reales, sesiones por momento, servicios y reservicios, hoy marcado y etapas futuras; en celular se desplaza y arranca en hoy, con las etiquetas fijas. Cuatro indicadores con comparación contra el ciclo anterior (vientres, CC pre-parto, CC pre-servicio, preñez) y una tarjeta por etapa con su estado. Sesiones y servicios conservan sus pantallas y se llega desde el ciclo. |
+| Aviso de servicio | Si el ciclo no tiene servicio: tarea desde 14 días antes (Inicio y Ciclo), advertencia desde 7 (banda en todas las pantallas, se oculta hasta el día siguiente) y urgente desde la fecha (no se oculta), con punto rojo en el menú. "Definir servicio" abre el alta con el ciclo y las fechas sugeridas; si se define tarde, empieza ese día. Participan los animales de los lotes al arrancar. |
+| Momento de sesión | Pre-parto, pre-servicio u otro: sugerido por la fecha y editable en el detalle de la sesión. Decide las recomendaciones: pre-parto suma "Suplementar y separar" (CC 1) y "Suplementar" (CC 2). |
+| Navegación | Menú lateral: Rodeo y Ciclo reproductivo. Campo y Configuración pasan al menú de la cuenta (avatar). Barra inferior en celular: Inicio, Rodeo, Ciclo y Ajustes. |
+| Configuración | `/configuracion`: ciclo del campo (inicio del servicio, duraciones y ventanas de momento, con mínimos y máximos), escala de CC por usuario (1 a 5 o 1 a 9, solo de visualización; en 1 a 9 se cargan los impares) e historial. Guardar replanifica los ciclos no terminados. |
+| Escala 1 a 9 | Todas las pantallas que muestran o cargan CC (evaluaciones, sesiones, gráficos, velocímetro, rodeo, recomendaciones, ficha) convierten al mostrar; la base guarda siempre 1 a 5. |
+| Bajas | "Refugo / descarte" reemplaza a "Descartado" (también como filtro). La baja guarda su fecha; una vaca dada de baja durante un servicio en curso queda como vacía con el motivo. |
+| Ficha e Inicio | Ficha de hembras: sección Ciclos (CC pre-parto, CC pre-servicio y resultado por ciclo). Inicio: tarjeta del ciclo con la etapa actual, las que vienen y el aviso, junto a la última sesión. |
 | Landing | `/landing`, pública y accesible desde login; propuesta del proyecto, funciones, recorrido de tres pasos, evolución, tecnología y acceso. Con capturas de la demo; CC automática identificada como experimental. |
 
 ## Validación reproducible
+
+Ciclo reproductivo (10/12/2026): **824 pruebas de backend aprobadas** (2 omitidas; falla
+`test_filtrar_por_fecha_de_alta`, que depende de la fecha y ya fallaba antes), 38 de ellas nuevas en
+`tests/test_ciclo.py`; **71 de frontend**; lint, tipos y build aprobados. Migración
+`20261210_ciclo_reproductivo` aplicada y revertida en la base local. Recorrido en Chrome de Inicio, Ciclo
+(escritorio y 400 px), Configuración, detalle de sesión, ficha y cambio de escala, con aviso urgente.
 
 Última pasada: **730 pruebas de backend aprobadas (1 omitida)**,
 **56 de frontend**, **14 de recuperación de video** y **308 de IA**
@@ -48,6 +62,8 @@ alta en tabla/historial/movimientos comprobados en navegador, sin capturas.
 - Pendiente de Diego: edad/dentición, criterio definitivo de identificación, estados iniciales, reglas de reservicio sobre polígonos y valoración de NDVI/inundaciones. Se conservan las reglas existentes, con categoría heredada del lote para el alta mínima.
 - El lint de frontend heredó avisos/errores de los componentes existentes con las reglas nuevas de React sobre efectos y Fast Refresh. Build, tipos, tests y navegador se verifican por separado; no se desactivaron reglas para ocultarlos.
 - No se hicieron push, despliegue ni cambios sobre bases de datos reales. Las capturas usan únicamente la demo local.
+
+El modelo de negocio y el glosario están en [NEGOCIO.md](NEGOCIO.md).
 
 La matriz detallada de criterios y contradicciones está en [CIERRE_LISTA_VACCA.md](CIERRE_LISTA_VACCA.md).
 

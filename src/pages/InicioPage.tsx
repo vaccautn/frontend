@@ -1,4 +1,5 @@
 import { RecordatoriosDestete } from "@/features/animales/components/RecordatoriosDestete";
+import { CicloResumenInicio } from "@/features/ciclo/components/CicloResumenInicio";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Box, Button } from "@chakra-ui/react";
@@ -24,8 +25,8 @@ import "@/features/rodeo/rodeo.css";
 import "@/features/sesiones/components/sesiones.css";
 import "./inicio.css";
 
-/** Inicio: las estadísticas generales del rodeo y las de la última sesión
- * de evaluación cerrada. */
+/** Inicio: dónde está el ciclo reproductivo, las estadísticas generales del
+ * rodeo y las de la última sesión de evaluación cerrada. */
 export function InicioPage() {
   const user = getStoredUser();
   const navigate = useNavigate();
@@ -83,6 +84,8 @@ export function InicioPage() {
         <span className="inicio__fecha">{hoy}</span>
         <h1>{user ? `Hola, ${user.nombre}` : "Inicio"}</h1>
       </header>
+
+      <CicloResumenInicio />
 
       <section className="inicio__seccion" aria-labelledby="inicio-rodeo">
         <div className="inicio__seccion-header">

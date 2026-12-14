@@ -41,8 +41,9 @@ export function DibujoToolbar({
               type="button"
               className="mapa-lotes-popover__cerrar"
               onClick={onClose}
-              title="Cerrar">
-              <IconX size={16} stroke={1.75} />
+              title="Cerrar"
+              aria-label="Cerrar">
+              <IconX size={18} stroke={1.75} />
             </button>
           </div>
 

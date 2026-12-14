@@ -1,4 +1,4 @@
-import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, SesionesPage, CargarEvaluacionesPage, SesionDetailPage, ServiciosPage, ServicioDetailPage, CrearReservicioPage, ServicioNuevoPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, ActividadPage, CamposPage, CargaTablaPage, LoginPage } from "./LazyPages";
+import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, SesionesPage, CargarEvaluacionesPage, SesionDetailPage, ServiciosPage, ServicioDetailPage, CrearReservicioPage, ServicioNuevoPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, CamposPage, CargaTablaPage, LoginPage, CicloPage, ConfiguracionPage, VerificarEmailPage } from "./LazyPages";
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { ErrorPage } from "@/pages/ErrorPage";
@@ -20,6 +20,8 @@ export const router = createBrowserRouter([
     children: [
       // Landing publica: accesible con o sin sesion
       { path: "/landing", element: <LandingPage /> },
+      // Link del correo de confirmación: funciona con o sin sesión abierta
+      { path: "/verificar-email", element: <VerificarEmailPage /> },
 
       // Si ya estas logeado la ruta publica te lleva directo al dashboard
       {
@@ -37,7 +39,14 @@ export const router = createBrowserRouter([
             element: <AppLayout />,
             children: [
               { path: "/inicio", element: <InicioPage /> },
-              { path: "/actividad", element: <ActividadPage /> },
+              // El historial pasó a ser una sección de Configuración.
+              {
+                path: "/actividad",
+                element: <Navigate to="/configuracion?seccion=historial" replace />,
+              },
+              { path: "/ciclo", element: <CicloPage /> },
+              { path: "/ciclo/:id", element: <CicloPage /> },
+              { path: "/configuracion", element: <ConfiguracionPage /> },
               { path: "/campo", element: <CamposPage /> },
               { path: "/rodeo/carga-tabla", element: <CargaTablaPage /> },
               {
