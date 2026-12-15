@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Paginador } from "@/components/ui/Paginador";
 import { getResultadosServicio, getServicios } from "../../services/serviciosService";
 import { construirHistorialPorAnimal, calcularTendencia, labelTendencia, type HistorialPunto } from "../../utils/historialVaca";
 import { ESTADO_RESULTADO_SERVICIO_LABELS, TIPO_PRENEZ_LABELS } from "../../constants";
@@ -71,17 +72,28 @@ export function ServicioHistorialPorVaca({ participantes }: { participantes: Par
     [participantes, filtro],
   );
 
+  const [pagina, setPagina] = useState(0);
+  const filtroKey = `${filtro}|${agruparPorLote}|${filtrados.length}`;
+  const [prevFiltroKey, setPrevFiltroKey] = useState(filtroKey);
+  if (filtroKey !== prevFiltroKey) {
+    setPrevFiltroKey(filtroKey);
+    setPagina(0);
+  }
+
+  const paginaSegura = Math.min(pagina, Math.max(0, Math.ceil(filtrados.length / 50) - 1));
+  const paginaItems = filtrados.slice(paginaSegura * 50, (paginaSegura + 1) * 50);
+
   const grupos = useMemo(() => {
     if (!agruparPorLote) return null;
     const mapa = new Map<string, ParticipanteServicio[]>();
-    for (const p of filtrados) {
+    for (const p of paginaItems) {
       const key = p.lote_actual?.nombre ?? "Sin lote";
       const lista = mapa.get(key) ?? [];
       lista.push(p);
       mapa.set(key, lista);
     }
     return [...mapa.entries()];
-  }, [filtrados, agruparPorLote]);
+  }, [paginaItems, agruparPorLote]);
 
   const renderFila = (p: ParticipanteServicio) => {
     const historial = historialPorAnimal.get(p.animal.id) ?? [];
@@ -142,6 +154,8 @@ export function ServicioHistorialPorVaca({ participantes }: { participantes: Par
         </div>
       </div>
 
+      <Paginador pagina={paginaSegura} total={filtrados.length} onChange={setPagina} />
+
       <div className="servicio-historial__tabla">
         <div className="servicio-historial__header">
           <span>Caravana</span>
@@ -163,7 +177,7 @@ export function ServicioHistorialPorVaca({ participantes }: { participantes: Par
                 {participantesDelLote.map(renderFila)}
               </div>
             ))
-          : filtrados.map(renderFila)}
+          : paginaItems.map(renderFila)}
       </div>
     </section>
   );
