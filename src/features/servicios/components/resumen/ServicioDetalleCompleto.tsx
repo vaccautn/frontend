@@ -5,6 +5,7 @@ import {
   type ReactNode,
 } from "react";
 import { useNavigate } from "react-router-dom";
+import { Paginador } from "@/components/ui/Paginador";
 import {
   Badge,
   Button,
@@ -829,27 +830,14 @@ function VientresGrupo({
                   Este lote no aporta vacas al servicio.
                 </p>
               ) : (
-                <ul className="servicio-detail__vacas-lista">
-                  {grupo.participantes.map((participante) => (
-                    <VacaParticipante
-                      key={participante.resultado.id}
-                      participante={participante}
-                      reservicio={
-                        participante.reservicio_id !== null
-                          ? reservicioPorId.get(participante.reservicio_id)
-                          : undefined
-                      }
-                      diagnostico={diagnosticos?.get(participante.resultado.id)}
-                      mostrarErrorTipo={
-                        mostrarErroresTipo && faltaTipo(diagnosticos?.get(participante.resultado.id))
-                      }
-                      onDiagnosticoChange={(cambio) =>
-                        onDiagnosticoChange(participante.resultado.id, cambio)
-                      }
-                      onVerServicio={onVerServicio}
-                    />
-                  ))}
-                </ul>
+                <ListaParticipantesGrupo
+                  participantes={grupo.participantes}
+                  reservicioPorId={reservicioPorId}
+                  diagnosticos={diagnosticos}
+                  mostrarErroresTipo={mostrarErroresTipo}
+                  onDiagnosticoChange={onDiagnosticoChange}
+                  onVerServicio={onVerServicio}
+                />
               )}
             </li>
           ))}
@@ -859,21 +847,90 @@ function VientresGrupo({
   );
 }
 
+type ListaParticipantesGrupoProps = {
+  participantes: ParticipanteServicio[];
+  reservicioPorId: Map<number, ServicioRead>;
+  diagnosticos: Map<number, Diagnostico> | null;
+  mostrarErroresTipo: boolean;
+  onDiagnosticoChange: (resultadoId: number, cambio: Partial<Diagnostico>) => void;
+  onVerServicio: (id: number) => void;
+};
+
+function ListaParticipantesGrupo({
+  participantes,
+  reservicioPorId,
+  diagnosticos,
+  mostrarErroresTipo,
+  onDiagnosticoChange,
+  onVerServicio,
+}: ListaParticipantesGrupoProps) {
+  const [pagina, setPagina] = useState(0);
+  const key = String(participantes.length);
+  const [prevKey, setPrevKey] = useState(key);
+  if (key !== prevKey) {
+    setPrevKey(key);
+    setPagina(0);
+  }
+  const paginaSegura = Math.min(pagina, Math.max(0, Math.ceil(participantes.length / 50) - 1));
+  const paginaItems = participantes.slice(paginaSegura * 50, (paginaSegura + 1) * 50);
+
+  return (
+    <>
+      <Paginador pagina={paginaSegura} total={participantes.length} onChange={setPagina} />
+      <ul className="servicio-detail__vacas-lista">
+        {paginaItems.map((participante) => (
+          <VacaParticipante
+            key={participante.resultado.id}
+            participante={participante}
+            reservicio={
+              participante.reservicio_id !== null
+                ? reservicioPorId.get(participante.reservicio_id)
+                : undefined
+            }
+            diagnostico={diagnosticos?.get(participante.resultado.id)}
+            mostrarErrorTipo={
+              mostrarErroresTipo && faltaTipo(diagnosticos?.get(participante.resultado.id))
+            }
+            onDiagnosticoChange={(cambio) =>
+              onDiagnosticoChange(participante.resultado.id, cambio)
+            }
+            onVerServicio={onVerServicio}
+          />
+        ))}
+      </ul>
+    </>
+  );
+}
+
 function VacasVistaPrevia({ vacas, loading }: { vacas: Animal[]; loading: boolean }) {
+  const [pagina, setPagina] = useState(0);
+  const key = String(vacas.length);
+  const [prevKey, setPrevKey] = useState(key);
+  if (key !== prevKey) {
+    setPrevKey(key);
+    setPagina(0);
+  }
+  const paginaSegura = Math.min(pagina, Math.max(0, Math.ceil(vacas.length / 50) - 1));
+
   if (loading) {
     return <p className="servicio-detail__vacas-vacio">Cargando vacas...</p>;
   }
   if (vacas.length === 0) {
     return <p className="servicio-detail__vacas-vacio">Este lote no tiene animales.</p>;
   }
+
+  const paginaItems = vacas.slice(paginaSegura * 50, (paginaSegura + 1) * 50);
   return (
-    <ul className="servicio-detail__vacas-lista">
-      {vacas.map((vaca) => (
-        <li key={vaca.id} className="servicio-detail__vaca-item">
-          <span>{vaca.caravana ?? `#${vaca.id}`}</span>
-        </li>
-      ))}
-    </ul>
+    <>
+      <Paginador pagina={paginaSegura} total={vacas.length} onChange={setPagina} />
+      <ul className="servicio-detail__vacas-lista">
+        {paginaItems.map((vaca) => (
+          <li key={vaca.id} className="servicio-detail__vaca-item">
+            <span>{vaca.caravana ?? `#${vaca.id}`}</span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
