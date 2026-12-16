@@ -1,52 +1,25 @@
-import { useMemo, useState } from "react";
-import { Button } from "@chakra-ui/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Button, NativeSelect } from "@chakra-ui/react";
 import {
   IconAlertTriangle,
   IconArrowsSplit,
-  IconLeaf,
-  IconPlant2,
-  IconCheck,
   IconCircleCheck,
   IconClockPause,
+  IconLeaf,
+  IconPlant2,
   IconVaccine,
-  IconX,
 } from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import { normalizeBackendDetail } from "@/features/auth";
 import { ApiError } from "@/services/httpClient";
 import { formatFecha } from "@/features/animales/utils/formatDate";
 import { nivelCC } from "@/features/animales/utils/ccColor";
-import { EvaluacionFoto } from "@/features/animales/components/EvaluacionFoto";
-import { decidirRecomendaciones } from "../services/recomendacionesService";
-import type {
-  AptitudVaca,
-  RecomendacionRead,
-  TipoRecomendacion,
-} from "../types";
-import { TIPO_RECOMENDACION_LABELS } from "../constants";
-import "./recomendaciones.css";
 import { formatCC } from "@/features/configuracion/escalaCC";
-
-/** Opciones del selector de cada tarjeta, en el orden en que se muestran.
- * Pre-servicio (destete y hormonal) o pre-parto (suplementación), según el
- * momento de la sesión que generó las recomendaciones. */
-const OPCIONES_PRESERVICIO: { tipo: TipoRecomendacion; label: string }[] = [
-  { tipo: "DESTETE_TEMPORARIO", label: "Temporario" },
-  { tipo: "DESTETE_PRECOZ", label: "Precoz" },
-  { tipo: "TRATAMIENTO_HORMONAL", label: "Hormonal" },
-];
-
-const OPCIONES_PREPARTO: { tipo: TipoRecomendacion; label: string }[] = [
-  { tipo: "SUPLEMENTACION", label: "Suplementar" },
-  { tipo: "SUPLEMENTACION_Y_SEPARACION", label: "Suplementar y separar" },
-];
-
-const opcionesPara = (recs: RecomendacionRead[]) =>
-  recs.some((r) => OPCIONES_PREPARTO.some((o) => o.tipo === r.tipo))
-    ? OPCIONES_PREPARTO
-    : OPCIONES_PRESERVICIO;
-
-const TIPO_LABELS = TIPO_RECOMENDACION_LABELS;
+import { decidirRecomendaciones } from "../services/recomendacionesService";
+import type { AptitudVaca, RecomendacionRead, TipoRecomendacion } from "../types";
+import { MEDIDAS, TIPO_RECOMENDACION_LABELS } from "../constants";
+import "@/features/ciclo/ciclo.css";
+import "./recomendaciones.css";
 
 const ICONOS_MEDIDA: Record<TipoRecomendacion, typeof IconVaccine> = {
   DESTETE_PRECOZ: IconArrowsSplit,
@@ -56,8 +29,8 @@ const ICONOS_MEDIDA: Record<TipoRecomendacion, typeof IconVaccine> = {
   SUPLEMENTACION_Y_SEPARACION: IconPlant2,
 };
 
-const caravanaDe = (vaca: AptitudVaca) =>
-  vaca.animal.caravana ?? `#${vaca.animal.id}`;
+const caravanaDe = (vaca: AptitudVaca) => vaca.animal.caravana ?? `#${vaca.animal.id}`;
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 type Pendiente = { vaca: AptitudVaca; recs: RecomendacionRead[] };
 
@@ -66,75 +39,66 @@ type Props = {
   loading: boolean;
   error: string;
   onDecidido: () => void;
+  titulo?: string;
 };
 
-export function RecomendacionesPanel({
-  vacas,
-  loading,
-  error,
-  onDecidido,
-}: Props) {
-  // Medida elegida por fila (animal_id -> tipo). Si una fila no tiene
-  // elección explícita, se usa la primera recomendación pendiente de esa
-  // vaca (orden alfabético, igual que devuelve el backend).
-  const [seleccion, setSeleccion] = useState<Record<number, TipoRecomendacion>>(
-    {},
-  );
+/** Recomendaciones sin decidir, agrupadas por medida. Todas empiezan
+ * marcadas: se desmarcan las que no se van a aplicar y se aceptan las
+ * marcadas de una vez. Las desmarcadas quedan sin decidir. */
+export function RecomendacionesPanel({ vacas, loading, error, onDecidido, titulo = "Recomendaciones" }: Props) {
+  // Medida elegida por vaca cuando tiene más de una posible.
+  const [medida, setMedida] = useState<Record<number, TipoRecomendacion>>({});
+  const [desmarcadas, setDesmarcadas] = useState<Set<number>>(new Set());
   const [decidiendo, setDecidiendo] = useState(false);
 
   const { pendientes, decididas } = useMemo(() => {
     const pend: Pendiente[] = [];
     const yaDecididas: { rec: RecomendacionRead; vaca: AptitudVaca }[] = [];
     for (const vaca of vacas) {
-      const recsPendientes = vaca.recomendaciones.filter(
-        (r) => r.estado === "PENDIENTE",
-      );
-      if (recsPendientes.length > 0) pend.push({ vaca, recs: recsPendientes });
+      const recs = vaca.recomendaciones.filter((r) => r.estado === "PENDIENTE");
+      if (recs.length > 0) pend.push({ vaca, recs });
       for (const rec of vaca.recomendaciones) {
         if (rec.estado !== "PENDIENTE") yaDecididas.push({ rec, vaca });
       }
     }
-    yaDecididas.sort((a, b) =>
-      (b.rec.fecha_decision ?? "").localeCompare(a.rec.fecha_decision ?? ""),
-    );
-    return {
-      pendientes: pend,
-      decididas: yaDecididas,
-    };
+    yaDecididas.sort((a, b) => (b.rec.fecha_decision ?? "").localeCompare(a.rec.fecha_decision ?? ""));
+    return { pendientes: pend, decididas: yaDecididas };
   }, [vacas]);
 
-  const medidaElegida = (vacaId: number, recs: RecomendacionRead[]) =>
-    seleccion[vacaId] ?? recs[0].tipo;
+  const elegida = ({ vaca, recs }: Pendiente) => medida[vaca.animal.id] ?? recs[0].tipo;
+  const grupos = MEDIDAS.map(({ tipo, label }) => ({
+    tipo,
+    label,
+    vacas: pendientes.filter((p) => elegida(p) === tipo),
+  })).filter((g) => g.vacas.length > 0);
 
-  const elegirMedida = (vacaId: number, tipo: TipoRecomendacion) =>
-    setSeleccion((current) => ({ ...current, [vacaId]: tipo }));
+  const marcadas = pendientes.filter((p) => !desmarcadas.has(p.vaca.animal.id));
+  const precoces = marcadas.filter((p) => elegida(p) === "DESTETE_PRECOZ").length;
 
-  const cantidadPrecoz = pendientes.filter(
-    ({ vaca, recs }) =>
-      medidaElegida(vaca.animal.id, recs) === "DESTETE_PRECOZ",
-  ).length;
-
-  const aceptarTodas = async () => {
-    if (pendientes.length === 0 || decidiendo) return;
-    const ids = pendientes.map(({ vaca, recs }) => {
-      const tipo = medidaElegida(vaca.animal.id, recs);
-      return (recs.find((r) => r.tipo === tipo) ?? recs[0]).id;
+  const alternar = (ids: number[], marcar: boolean) =>
+    setDesmarcadas((actual) => {
+      const siguiente = new Set(actual);
+      for (const id of ids) {
+        if (marcar) siguiente.delete(id);
+        else siguiente.add(id);
+      }
+      return siguiente;
     });
+
+  const aceptar = async () => {
+    if (marcadas.length === 0 || decidiendo) return;
+    const ids = marcadas.map((p) => (p.recs.find((r) => r.tipo === elegida(p)) ?? p.recs[0]).id);
     setDecidiendo(true);
     try {
       await decidirRecomendaciones({ ids, estado: "ACEPTADA" });
-      toast.success(
-        `${ids.length} recomendación${ids.length === 1 ? "" : "es"} aceptada${
-          ids.length === 1 ? "" : "s"
-        }.`,
-      );
-      setSeleccion({});
+      toast.success(`${plural(ids.length, "medida aceptada", "medidas aceptadas")}.`);
+      setMedida({});
+      setDesmarcadas(new Set());
       onDecidido();
     } catch (err) {
       toast.error(
         err instanceof ApiError
-          ? (normalizeBackendDetail(err.detail) ??
-              "No se pudieron guardar las decisiones.")
+          ? (normalizeBackendDetail(err.detail) ?? "No se pudieron guardar las decisiones.")
           : "No se pudieron guardar las decisiones.",
       );
     } finally {
@@ -142,206 +106,175 @@ export function RecomendacionesPanel({
     }
   };
 
-  // Con todo decidido alcanza con la sección de decididas, sin el título
-  // general de "Recomendaciones".
-  const soloDecididas =
-    !loading && !error && pendientes.length === 0 && decididas.length > 0;
-
   return (
-    <section className="sesion-seccion recomendaciones">
-      {!soloDecididas && (
-        <div className="sesion-seccion__titulo">
-          <h2>Recomendaciones</h2>
-          {!loading && !error && pendientes.length > 0 && (
-            <span>
-              {pendientes.length === 1
-                ? "1 animal"
-                : `${pendientes.length} animales`}{" "}
-              · valores sugeridos según su CC
-            </span>
-          )}
-        </div>
-      )}
+    <section className="recomendaciones" id="recomendaciones" aria-labelledby="recomendaciones-titulo">
+      <div className="recomendaciones__titulo">
+        <h2 id="recomendaciones-titulo">{titulo}</h2>
+        {!loading && !error && pendientes.length > 0 && (
+          <span>{plural(pendientes.length, "vaca sin decidir", "vacas sin decidir")} · desmarcá las que no se aplican</span>
+        )}
+      </div>
 
-      {loading && <p className="recomendaciones__vacio">Cargando...</p>}
+      {loading && <p className="recomendaciones__vacio">Cargando…</p>}
       {!loading && error && (
         <p className="status-message error" role="alert">
           {error}
         </p>
       )}
 
-      {!loading && !error && (
+      {!loading && !error && pendientes.length === 0 && decididas.length === 0 && (
+        <p className="recomendaciones__vacio">
+          <IconCircleCheck size={18} stroke={1.75} />
+          {vacas.length === 0
+            ? "Todavía no hay vacas evaluadas para analizar."
+            : "Ninguna vaca evaluada necesita una medida de manejo."}
+        </p>
+      )}
+
+      {!loading && !error && grupos.length > 0 && (
         <>
-          {pendientes.length === 0 ? (
-            // Con decisiones tomadas alcanza con el desplegable de abajo.
-            decididas.length === 0 && (
-              <div className="recomendaciones__sin-pendientes">
-                <IconCircleCheck size={28} stroke={1.5} />
-                <div>
-                  <strong>No hay recomendaciones para hacer</strong>
-                  <p>
-                    {vacas.length === 0
-                      ? "Todavía no hay vacas evaluadas para analizar."
-                      : "Ninguna vaca evaluada necesita una medida de manejo."}
-                  </p>
-                </div>
-              </div>
-            )
-          ) : (
-            <>
-              <ul className="sesion-tarjetas sesion-tarjetas--grandes">
-                {pendientes.map(({ vaca, recs }) => {
-                  const nivel = vaca.evaluacion
-                    ? nivelCC(vaca.evaluacion.valor_cc, vaca.evaluacion.fecha)
-                    : "normal";
-                  const elegida = medidaElegida(vaca.animal.id, recs);
-                  return (
-                    <li
-                      key={vaca.animal.id}
-                      className={`sesion-tarjeta sesion-tarjeta--${nivel}`}>
-                      <div className="sesion-tarjeta__media">
-                        <EvaluacionFoto
-                          evaluacionId={vaca.evaluacion?.id ?? null}
-                          caravana={caravanaDe(vaca)}
-                          ampliable
-                        />
-                        <span
-                          className={`sesion-tarjeta__cc sesion-tarjeta__cc--${nivel}`}>
-                          {formatCC(vaca.evaluacion?.valor_cc)}
-                        </span>
-                      </div>
-                      <div className="sesion-tarjeta__cuerpo">
-                        <strong className="sesion-tarjeta__caravana">
-                          {caravanaDe(vaca)}
-                        </strong>
-                        <span className="sesion-tarjeta__sub">
-                          {vaca.lote?.nombre ?? "Sin lote"}
-                        </span>
-                        <span className="sesion-tarjeta__label">Medida</span>
-                        <div
-                          className="sesion-tarjeta__opciones"
-                          role="radiogroup"
-                          aria-label={`Medida para ${caravanaDe(vaca)}`}>
-                          {opcionesPara(recs).map(({ tipo, label }) => {
-                            const disponible = recs.some(
-                              (r) => r.tipo === tipo,
-                            );
-                            return (
-                              <button
-                                key={tipo}
-                                type="button"
-                                role="radio"
-                                aria-checked={elegida === tipo}
-                                disabled={!disponible}
-                                title={
-                                  disponible
-                                    ? undefined
-                                    : "No aplica para esta CC"
-                                }
-                                className={`sesion-tarjeta__opcion${
-                                  elegida === tipo
-                                    ? " sesion-tarjeta__opcion--activa"
-                                    : ""
-                                }`}
-                                onClick={() =>
-                                  elegirMedida(vaca.animal.id, tipo)
+          <div className="recomendaciones__grupos">
+            {grupos.map((grupo) => {
+              const Icono = ICONOS_MEDIDA[grupo.tipo];
+              const ids = grupo.vacas.map((p) => p.vaca.animal.id);
+              const marcadasGrupo = ids.filter((id) => !desmarcadas.has(id)).length;
+              return (
+                <section key={grupo.tipo} className="rec-grupo">
+                  <header className="rec-grupo__header">
+                    <label>
+                      <CasillaTodas
+                        marcadas={marcadasGrupo}
+                        total={ids.length}
+                        onChange={(marcar) => alternar(ids, marcar)}
+                        etiqueta={`Todas las de ${grupo.label.toLowerCase()}`}
+                      />
+                      <Icono size={18} stroke={1.75} aria-hidden />
+                      <strong>{grupo.label}</strong>
+                    </label>
+                    <span>
+                      {marcadasGrupo} de {plural(ids.length, "vaca", "vacas")}
+                    </span>
+                  </header>
+                  <ul className="rec-grupo__vacas">
+                    {grupo.vacas.map((p) => {
+                      const id = p.vaca.animal.id;
+                      const nivel = p.vaca.evaluacion
+                        ? nivelCC(p.vaca.evaluacion.valor_cc, p.vaca.evaluacion.fecha)
+                        : "normal";
+                      return (
+                        <li key={id} className={desmarcadas.has(id) ? "rec-vaca rec-vaca--desmarcada" : "rec-vaca"}>
+                          <label className="rec-vaca__casilla">
+                            <input
+                              type="checkbox"
+                              checked={!desmarcadas.has(id)}
+                              onChange={(e) => alternar([id], e.target.checked)}
+                            />
+                            <strong>{caravanaDe(p.vaca)}</strong>
+                          </label>
+                          <span className={`cc-punto cc-punto--${nivel}`}>CC {formatCC(p.vaca.evaluacion?.valor_cc)}</span>
+                          <span className="rec-vaca__lote">{p.vaca.lote?.nombre ?? "Sin lote"}</span>
+                          {p.recs.length > 1 && (
+                            <NativeSelect.Root size="xs" width="auto">
+                              <NativeSelect.Field
+                                aria-label={`Medida para ${caravanaDe(p.vaca)}`}
+                                bg="var(--panel)"
+                                value={elegida(p)}
+                                onChange={(e) =>
+                                  setMedida((actual) => ({ ...actual, [id]: e.target.value as TipoRecomendacion }))
                                 }>
-                                {label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {elegida === "DESTETE_PRECOZ" && (
-                          <span className="sesion-tarjeta__aviso">
-                            <IconAlertTriangle size={14} stroke={1.75} />
-                            Pasa a "Vaca seca"
-                          </span>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <div className="recomendaciones__acciones">
-                <span className="recomendaciones__resumen">
-                  {pendientes.length === 1
-                    ? "1 recomendación"
-                    : `${pendientes.length} recomendaciones`}
-                  {cantidadPrecoz > 0 &&
-                    ` · ${
-                      cantidadPrecoz === 1
-                        ? "1 destete precoz pasa"
-                        : `${cantidadPrecoz} destetes precoces pasan`
-                    } a "Vaca seca"`}
-                </span>
-                <Button
-                  colorPalette="brand"
-                  variant="outline"
-                  bg="var(--panel)"
-                  loading={decidiendo}
-                  onClick={aceptarTodas}>
-                  Aceptar recomendaciones
-                </Button>
-              </div>
-            </>
-          )}
-
-          {decididas.length > 0 && (
-            <div className="recomendaciones__decididas">
-              <div className="sesion-seccion__titulo">
-                <h2 className="recomendaciones__decididas-titulo">
-                  <IconCircleCheck size={20} stroke={1.75} />
-                  Recomendaciones decididas
-                </h2>
-                <span>{resumenDecididas(decididas.map(({ rec }) => rec))}</span>
-              </div>
-              <ul className="sesion-tarjetas sesion-tarjetas--grandes">
-                {decididas.map(({ rec, vaca }) => {
-                  const nivel = vaca.evaluacion
-                    ? nivelCC(rec.valor_cc, vaca.evaluacion.fecha)
-                    : "normal";
-                  const IconoMedida = ICONOS_MEDIDA[rec.tipo];
-                  return (
-                    <li key={rec.id} className="sesion-tarjeta">
-                      <div className="sesion-tarjeta__media sesion-tarjeta__media--media">
-                        <EvaluacionFoto
-                          evaluacionId={rec.evaluacion_cc_id}
-                          caravana={caravanaDe(vaca)}
-                          ampliable
-                        />
-                        <span
-                          className={`sesion-tarjeta__cc sesion-tarjeta__cc--${nivel}`}>
-                          {formatCC(rec.valor_cc)}
-                        </span>
-                        <span
-                          className={`sesion-tarjeta__sello sesion-tarjeta__sello--${rec.estado}`}>
-                          {rec.estado === "ACEPTADA" ? (
-                            <IconCheck size={14} stroke={2.25} />
-                          ) : (
-                            <IconX size={14} stroke={2.25} />
+                                {p.recs.map((r) => (
+                                  <option key={r.tipo} value={r.tipo}>
+                                    {TIPO_RECOMENDACION_LABELS[r.tipo]}
+                                  </option>
+                                ))}
+                              </NativeSelect.Field>
+                              <NativeSelect.Indicator />
+                            </NativeSelect.Root>
                           )}
-                          {rec.estado === "ACEPTADA" ? "Aceptada" : "Rechazada"}
-                        </span>
-                      </div>
-                      <div className="sesion-tarjeta__cuerpo">
-                        <strong className="sesion-tarjeta__caravana">
-                          {caravanaDe(vaca)}
-                        </strong>
-                        <span className="sesion-tarjeta__chip">
-                          <IconoMedida size={14} stroke={1.75} />
-                          {TIPO_LABELS[rec.tipo]}
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
+
+          <div className="recomendaciones__acciones">
+            <span className="recomendaciones__resumen">
+              {marcadas.length < pendientes.length &&
+                `${plural(pendientes.length - marcadas.length, "queda", "quedan")} sin decidir. `}
+              {precoces > 0 && (
+                <>
+                  <IconAlertTriangle size={14} stroke={1.75} />{" "}
+                  {precoces === 1 ? "1 vaca con destete precoz pasa" : `${precoces} vacas con destete precoz pasan`} a
+                  "Vaca seca".
+                </>
+              )}
+            </span>
+            <Button colorPalette="brand" loading={decidiendo} disabled={marcadas.length === 0} onClick={aceptar}>
+              {marcadas.length === pendientes.length && pendientes.length > 1
+                ? `Aceptar las ${marcadas.length}`
+                : `Aceptar ${plural(marcadas.length, "medida", "medidas")}`}
+            </Button>
+          </div>
         </>
       )}
+
+      {!loading && !error && decididas.length > 0 && (
+        <details className="recomendaciones__decididas" open={pendientes.length === 0}>
+          <summary>
+            <IconCircleCheck size={18} stroke={1.75} />
+            Decididas · {resumenDecididas(decididas.map(({ rec }) => rec))}
+          </summary>
+          <ul>
+            {decididas.map(({ rec, vaca }) => {
+              const Icono = ICONOS_MEDIDA[rec.tipo];
+              return (
+                <li key={rec.id}>
+                  <strong>{caravanaDe(vaca)}</strong>
+                  <span>CC {formatCC(rec.valor_cc)}</span>
+                  <span className="recomendaciones__medida">
+                    <Icono size={14} stroke={1.75} aria-hidden />
+                    {TIPO_RECOMENDACION_LABELS[rec.tipo]}
+                  </span>
+                  <span className={`recomendaciones__estado recomendaciones__estado--${rec.estado}`}>
+                    {rec.estado === "ACEPTADA" ? "Aceptada" : "Rechazada"}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
     </section>
+  );
+}
+
+/** Casilla "todas": marcada, desmarcada o a medias. */
+function CasillaTodas({
+  marcadas,
+  total,
+  onChange,
+  etiqueta,
+}: {
+  marcadas: number;
+  total: number;
+  onChange: (marcar: boolean) => void;
+  etiqueta: string;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = marcadas > 0 && marcadas < total;
+  }, [marcadas, total]);
+  return (
+    <input
+      ref={ref}
+      type="checkbox"
+      aria-label={etiqueta}
+      checked={marcadas === total}
+      onChange={() => onChange(marcadas < total)}
+    />
   );
 }
 
@@ -354,10 +287,7 @@ function resumenDecididas(recs: RecomendacionRead[]): string {
     aceptadas > 0 && `${aceptadas} aceptada${aceptadas === 1 ? "" : "s"}`,
     rechazadas > 0 && `${rechazadas} rechazada${rechazadas === 1 ? "" : "s"}`,
   ].filter(Boolean);
-  const dias = new Set(
-    recs.map((r) => r.fecha_decision?.slice(0, 10)).filter(Boolean),
-  );
-  const fecha =
-    dias.size === 1 ? ` el ${formatFecha([...dias][0] as string)}` : "";
+  const dias = new Set(recs.map((r) => r.fecha_decision?.slice(0, 10)).filter(Boolean));
+  const fecha = dias.size === 1 ? ` el ${formatFecha([...dias][0] as string)}` : "";
   return partes.join(" · ") + fecha;
 }

@@ -58,12 +58,16 @@ export type SesionCiclo = {
   cc_promedio: number | null;
   /** Cantidad por CC guardada ("1" a "5"). */
   distribucion: Record<string, number>;
+  /** Vacas con alguna recomendación sin aceptar ni rechazar. */
+  sin_decidir: number;
 };
 
 export type ServicioCiclo = {
   servicio: ServicioRead;
   participantes: number;
   prenadas: number;
+  /** Preñadas en el primer tercio del servicio. */
+  cabeza: number;
   vacias: number;
   pendientes: number;
 };
@@ -72,6 +76,7 @@ export type CCMomento = { promedio: number | null; evaluaciones: number };
 
 export type Prenez = {
   prenadas: number;
+  cabeza: number;
   vacias: number;
   pendientes: number;
   porcentaje: number | null;
@@ -105,6 +110,8 @@ export type CicloAnimal = {
   cc_preservicio: number | null;
   resultado: "PENDIENTE" | "PRENADA" | "VACIA" | "ABORTO" | "PARIDA" | null;
   tipo_prenez: "CABEZA" | "CUERPO" | "COLA" | null;
+  fecha_parto: string | null;
+  resultado_parto: "VIVO" | "MUERTO" | "ABORTO" | null;
 };
 
 export type ConfiguracionCiclo = {
@@ -134,8 +141,7 @@ export function nombreCiclo(anio: number) {
   return `Ciclo ${anio}-${String(anio + 1).slice(2)}`;
 }
 
-/** Ruta del alta de servicio con el ciclo y las fechas sugeridas. */
-export function rutaDefinirServicio(cicloId: number, inicio: string, fin: string) {
-  const query = new URLSearchParams({ ciclo: String(cicloId), inicio, fin });
-  return `/servicios/nuevo?${query}`;
+/** Pestaña de servicio del ciclo con el formulario para definirlo abierto. */
+export function rutaDefinirServicio(cicloId: number) {
+  return `/ciclo/${cicloId}/servicio?definir=1`;
 }

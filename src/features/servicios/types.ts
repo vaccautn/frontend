@@ -100,6 +100,12 @@ export type ResultadoServicioRead = {
   estado: EstadoResultadoServicio;
   tipo_prenez: TipoPrenez | null;
   fecha_diagnostico: string | null;
+  /** Días de preñez que estimó el veterinario en el tacto. */
+  edad_gestacional_dias?: number | null;
+  /** Parto: hecho distinto del diagnóstico (ver features/reproduccion). */
+  fecha_parto?: string | null;
+  resultado_parto?: "VIVO" | "MUERTO" | "ABORTO" | null;
+  sexo_cria?: "MACHO" | "HEMBRA" | null;
   cria_id: number | null;
   observaciones: string;
   creado_en: string;
@@ -136,6 +142,7 @@ export type CargaResultadosPayload = {
     resultado_id: number;
     estado: EstadoResultadoCargable;
     tipo_prenez?: TipoPrenez;
+    edad_gestacional_dias?: number;
   }[];
 };
 

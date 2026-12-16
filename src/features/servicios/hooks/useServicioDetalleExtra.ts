@@ -22,11 +22,10 @@ const VACIO: Omit<ServicioDetalleExtra, "status"> = {
   todosLosLotes: [],
 };
 
-/** Datos que solo hacen falta cuando el panel de servicio está expandido
- * (ver ServicioDetalleCompleto): reservicios hijos, servicio origen y el
- * listado completo de lotes. Son complementarios, no esenciales — una falla
- * puntual en cualquiera de los tres degrada a lista vacía en vez de tirar
- * abajo todo el panel expandido. */
+/** Datos complementarios del servicio (ver ServicioDelCiclo): reservicios
+ * hijos, servicio origen y el listado completo de lotes. No son esenciales:
+ * una falla en cualquiera de los tres degrada a lista vacía en vez de tirar
+ * abajo la pestaña. */
 export function useServicioDetalleExtra(
   servicioId: number | null,
   servicioOrigenId: number | null,

@@ -86,7 +86,9 @@ export function ActividadPage() {
                   ? "Importación de planilla"
                   : t.tipo === "MOVIMIENTO"
                     ? "Movimiento entre lotes"
-                    : "Alta de animales"}{" "}
+                    : t.tipo === "PARTO"
+                      ? "Parto"
+                      : "Alta de animales"}{" "}
                 · #{t.id}
               </h2>
               <p>

@@ -1,4 +1,4 @@
-import { NativeSelect } from "@chakra-ui/react";
+import { Input, NativeSelect } from "@chakra-ui/react";
 import { TIPOS_PRENEZ } from "@/features/servicios/constants";
 import type {
   EstadoResultadoCargable,
@@ -77,6 +77,22 @@ export function DiagnosticoControles({
             </NativeSelect.Field>
             <NativeSelect.Indicator />
           </NativeSelect.Root>
+        )}
+        {diagnostico.estado === "PRENADA" && (
+          <Input
+            size="sm"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={283}
+            width="88px"
+            bg="var(--panel)"
+            placeholder="Días"
+            title="Días de preñez que estimó el veterinario (opcional). Con este dato la fecha probable de parto es exacta."
+            aria-label={`Días de preñez de la vaca ${caravana} (opcional)`}
+            value={diagnostico.dias}
+            onChange={(event) => onChange({ dias: event.target.value })}
+          />
         )}
       </div>
     </div>

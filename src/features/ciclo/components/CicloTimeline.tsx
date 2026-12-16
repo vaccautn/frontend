@@ -28,7 +28,7 @@ const ESTADO_LABEL = { pasada: "Hecha", actual: "Ahora", proxima: "Próxima" };
 /** La campaña como el calendario colgado en el galpón: una fila por etapa
  * sobre los meses reales del ciclo, con las sesiones y servicios cargados
  * encima de lo planificado y la marca de hoy. */
-export function CicloTimeline({ detalle }: { detalle: CicloDetalle }) {
+export function CicloTimeline({ detalle, base }: { detalle: CicloDetalle; base: string }) {
   const { ciclo, etapas, hoy, sesiones, servicios } = detalle;
   const inicio = diaDe(ciclo.fecha_inicio);
   const largo = diaDe(ciclo.fecha_tacto) + 1 - inicio;
@@ -95,7 +95,7 @@ export function CicloTimeline({ detalle }: { detalle: CicloDetalle }) {
                     serviciosVigentes.map(({ servicio }) => (
                       <Link
                         key={servicio.id}
-                        to={`/servicios/${servicio.id}`}
+                        to={`${base}/servicio?servicio=${servicio.id}`}
                         className={`ciclo-linea__banda ciclo-linea__banda--real${
                           servicio.servicio_origen_id ? " ciclo-linea__banda--reservicio" : ""
                         }`}

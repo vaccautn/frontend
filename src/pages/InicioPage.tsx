@@ -147,7 +147,7 @@ export function InicioPage() {
             <Button
               variant="outline"
               bg="var(--panel)"
-              onClick={() => navigate(`/sesiones?sesion=${ultimaSesion.id}`)}
+              onClick={() => navigate(`/sesiones/${ultimaSesion.id}`)}
             >
               Ver sesión
               <IconArrowRight size={16} stroke={1.75} />

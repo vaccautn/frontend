@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NativeSelect } from "@chakra-ui/react";
+import { Menu, Portal } from "@chakra-ui/react";
 import { toast } from "react-toastify";
 import { MOMENTO_LABELS, type MomentoSesion } from "@/features/ciclo/types";
 import { actualizarSesion } from "../services/sesionesService";
@@ -7,7 +7,7 @@ import type { SesionCapturaRead } from "../types";
 
 const MOMENTOS = Object.keys(MOMENTO_LABELS) as MomentoSesion[];
 
-/** Momento de la sesión dentro del ciclo. Se sugiere solo por la fecha; acá
+/** "Sesión pre-servicio · Cambiar": el momento se sugiere por la fecha y acá
  * se corrige. Cambiarlo recalcula las recomendaciones pendientes. */
 export function MomentoSesionSelect({
   sesion,
@@ -17,8 +17,10 @@ export function MomentoSesionSelect({
   onCambio: (sesion: SesionCapturaRead) => void;
 }) {
   const [guardando, setGuardando] = useState(false);
+  const actual = sesion.momento ?? "OTRO";
 
   const cambiar = async (momento: MomentoSesion) => {
+    if (momento === actual) return;
     setGuardando(true);
     try {
       onCambio(await actualizarSesion(sesion.id, { momento }));
@@ -31,20 +33,29 @@ export function MomentoSesionSelect({
   };
 
   return (
-    <label className="sesion-momento">
-      <span>Momento</span>
-      <NativeSelect.Root size="sm" width="auto" disabled={guardando || sesion.estado === "CANCELADA"}>
-        <NativeSelect.Field
-          value={sesion.momento ?? "OTRO"}
-          onChange={(e) => cambiar(e.target.value as MomentoSesion)}>
-          {MOMENTOS.map((m) => (
-            <option key={m} value={m}>
-              {MOMENTO_LABELS[m]}
-            </option>
-          ))}
-        </NativeSelect.Field>
-        <NativeSelect.Indicator />
-      </NativeSelect.Root>
-    </label>
+    <span className="ciclo__eyebrow">
+      Sesión {actual === "OTRO" ? "de otro momento" : MOMENTO_LABELS[actual].toLowerCase()}
+      {sesion.estado !== "CANCELADA" && (
+        <Menu.Root>
+          <Menu.Trigger asChild>
+            <button type="button" disabled={guardando}>
+              Cambiar
+            </button>
+          </Menu.Trigger>
+          <Portal>
+            <Menu.Positioner>
+              <Menu.Content>
+                {MOMENTOS.map((m) => (
+                  <Menu.Item key={m} value={m} onSelect={() => cambiar(m)}>
+                    {MOMENTO_LABELS[m]}
+                    {m === actual ? " ✓" : ""}
+                  </Menu.Item>
+                ))}
+              </Menu.Content>
+            </Menu.Positioner>
+          </Portal>
+        </Menu.Root>
+      )}
+    </span>
   );
 }

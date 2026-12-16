@@ -16,6 +16,18 @@ export function formatDiaMes(fecha: string): string {
   return DIA_MES.format(new Date(diaDe(fecha) * 86_400_000)).replace(".", "");
 }
 
+const FECHA_LARGA = new Intl.DateTimeFormat("es-AR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** "23 de agosto de 2026" */
+export function formatFechaLarga(fecha: string): string {
+  return FECHA_LARGA.format(new Date(diaDe(fecha) * 86_400_000));
+}
+
 /** "17 mar 2026 – 16 mar 2027": para rangos de un año, donde el día y el
  * mes solos se repiten. */
 export function formatRangoConAnio(desde: string, hasta: string): string {

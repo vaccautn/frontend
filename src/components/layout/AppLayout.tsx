@@ -99,7 +99,7 @@ export default function AppLayout() {
           {/* Inicio y Ciclo ya muestran el aviso en su propia tarjeta. */}
           {aviso &&
             visibleEnBanda &&
-            !["/inicio", "/ciclo", "/servicios/nuevo"].some((ruta) =>
+            !["/inicio", "/ciclo"].some((ruta) =>
               pathname.startsWith(ruta),
             ) && (
               <AvisoServicio

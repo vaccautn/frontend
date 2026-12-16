@@ -1,26 +1,27 @@
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { getServicio } from "@/features/servicios/services/serviciosService";
 
-/** El detalle de servicio ya no es una pantalla aparte: vive embebido en
- * ServiciosPage (ver ServicioResumenPanel / ServicioDetalleCompleto). Esta
- * ruta se mantiene solo por compatibilidad con links existentes
- * (CrearReservicioPage, ServicioNuevoPage navegan acá tras crear un
- * servicio) — redirige a /servicios con ese servicio preseleccionado y
- * expandido. `replace: true` para que "atrás" no quede pegado acá. */
+/** El servicio vive en la pestaña "Servicio y tacto" de su ciclo. Esta ruta
+ * queda para los links existentes: lleva al ciclo del servicio con ese
+ * servicio elegido. */
 export function ServicioDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
   useEffect(() => {
-    const seleccionarId = id ? Number(id) : null;
-    navigate("/servicios", {
-      replace: true,
-      state: {
-        seleccionarId: Number.isInteger(seleccionarId) ? seleccionarId : null,
-        expandir: true,
-      },
-    });
+    let activo = true;
+    getServicio(Number(id))
+      .then((servicio) => {
+        if (!activo) return;
+        const ciclo = servicio.ciclo_id ? `/ciclo/${servicio.ciclo_id}` : "/ciclo";
+        navigate(`${ciclo}/servicio?servicio=${servicio.id}`, { replace: true });
+      })
+      .catch(() => activo && navigate("/ciclo/servicio", { replace: true }));
+    return () => {
+      activo = false;
+    };
   }, [id, navigate]);
 
-  return null;
+  return <p role="status">Cargando servicio…</p>;
 }

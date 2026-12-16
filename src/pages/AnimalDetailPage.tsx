@@ -5,6 +5,7 @@ import {
   getUltimaEvaluacionConfirmada,
 } from "@/features/animales/services/animalesService";
 import { AnimalReproduccion } from "@/features/animales/components/AnimalReproduccion";
+import { EstadoHembra } from "@/features/reproduccion/components/EstadoHembra";
 import { AnimalCiclos } from "@/features/ciclo/components/AnimalCiclos";
 import { EvaluacionFoto } from "@/features/animales/components/EvaluacionFoto";
 import {
@@ -115,6 +116,7 @@ function DetalleAnimal() {
   const [totalEvaluaciones, setTotalEvaluaciones] = useState(0);
   const [portadaId, setPortadaId] = useState<number | null>(null);
   const [revisionPortada, setRevisionPortada] = useState(0);
+  const [revisionReproduccion, setRevisionReproduccion] = useState(0);
 
   const [evaluacionSeleccionada, setEvaluacionSeleccionada] =
     useState<EvaluacionCC | null>(null);
@@ -382,6 +384,9 @@ function DetalleAnimal() {
                   {labelEstado(animal.estado)}
                 </span>
               </div>
+              {animal.sexo === "HEMBRA" && (
+                <EstadoHembra animalId={animal.id} revision={revisionReproduccion} />
+              )}
             </div>
           </div>
 
@@ -759,7 +764,13 @@ function DetalleAnimal() {
       {animal && animal.sexo === "HEMBRA" && (
         <AnimalCiclos key={`ciclos-${animal.id}`} animalId={animal.id} />
       )}
-      {animal && <AnimalReproduccion key={animal.id} animalId={animal.id} />}
+      {animal && (
+        <AnimalReproduccion
+          key={animal.id}
+          animalId={animal.id}
+          onCambio={() => setRevisionReproduccion((v) => v + 1)}
+        />
+      )}
       {evaluacionSeleccionada && (
         <AnimalEvaluacionCCDialog
           key={evaluacionSeleccionada.id}

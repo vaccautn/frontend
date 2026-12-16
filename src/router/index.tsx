@@ -1,4 +1,4 @@
-import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, SesionesPage, CargarEvaluacionesPage, SesionDetailPage, ServiciosPage, ServicioDetailPage, CrearReservicioPage, ServicioNuevoPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, CamposPage, CargaTablaPage, LoginPage, CicloPage, ConfiguracionPage, VerificarEmailPage } from "./LazyPages";
+import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, CamposPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage } from "./LazyPages";
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { ErrorPage } from "@/pages/ErrorPage";
@@ -8,6 +8,15 @@ import { PublicRoute } from "./PublicRoute";
 import AppLayout from "@/components/layout/AppLayout";
 
 import { RedirectAnimalDetail } from "./RedirectAnimalDetail";
+import { RedirectSesiones } from "./RedirectSesiones";
+
+// Sesiones y servicios viven dentro de un ciclo: son pestañas de Ciclo.
+const cicloHijos = [
+  { index: true, element: <CicloResumen /> },
+  { path: "sesiones", element: <CicloSesiones /> },
+  { path: "paricion", element: <CicloParicion /> },
+  { path: "servicio", element: <CicloServicio /> },
+];
 
 export const router = createBrowserRouter([
   {
@@ -44,8 +53,8 @@ export const router = createBrowserRouter([
                 path: "/actividad",
                 element: <Navigate to="/configuracion?seccion=historial" replace />,
               },
-              { path: "/ciclo", element: <CicloPage /> },
-              { path: "/ciclo/:id", element: <CicloPage /> },
+              { path: "/ciclo", element: <CicloPage />, children: cicloHijos },
+              { path: "/ciclo/:id", element: <CicloPage />, children: cicloHijos },
               { path: "/configuracion", element: <ConfiguracionPage /> },
               { path: "/campo", element: <CamposPage /> },
               { path: "/rodeo/carga-tabla", element: <CargaTablaPage /> },
@@ -63,22 +72,17 @@ export const router = createBrowserRouter([
               },
               { path: "/animales/:id", element: <RedirectAnimalDetail /> },
               { path: "/mapa", element: <Navigate to="/rodeo" replace /> },
-              {
-                path: "/sesiones",
-                element: <SesionesPage />,
-                // children: [{ path: "nuevo", element: <AnimalesNuevoPage /> }],
-              },
-
+              { path: "/sesiones", element: <RedirectSesiones /> },
               { path: "/sesiones/:id", element: <SesionDetailPage /> },
               {
                 path: "/sesiones/:id/cargar",
                 element: <CargarEvaluacionesPage />,
               },
 
+              { path: "/servicios", element: <Navigate to="/ciclo/servicio" replace /> },
               {
-                path: "/servicios",
-                element: <ServiciosPage />,
-                children: [{ path: "nuevo", element: <ServicioNuevoPage /> }],
+                path: "/servicios/nuevo",
+                element: <Navigate to="/ciclo/servicio?definir=1" replace />,
               },
               { path: "/servicios/:id", element: <ServicioDetailPage /> },
               {

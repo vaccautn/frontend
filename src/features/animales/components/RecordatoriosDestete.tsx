@@ -49,7 +49,7 @@ export function RecordatoriosDestete() {
               : "Próxima reevaluación"}
             : {new Date(r.vencimiento).toLocaleDateString("es-AR")}
           </p>
-          <Link to="/sesiones">Registrar nueva evaluación de CC</Link> ·{" "}
+          <Link to="/ciclo/sesiones">Registrar nueva evaluación de CC</Link> ·{" "}
           <Button
             colorPalette="brand"
             variant="outline"

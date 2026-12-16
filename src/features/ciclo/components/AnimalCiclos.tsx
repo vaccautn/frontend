@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getCiclosAnimal } from "../cicloService";
+import { formatDiaMes } from "../fechas";
 import { nombreCiclo, type CicloAnimal } from "../types";
 import { formatCC } from "@/features/configuracion/escalaCC";
 import { ESTADO_RESULTADO_SERVICIO_LABELS } from "@/features/servicios/constants";
@@ -53,7 +54,13 @@ export function AnimalCiclos({ animalId }: { animalId: number }) {
                   </th>
                   <td>{formatCC(f.cc_preparto)}</td>
                   <td>{formatCC(f.cc_preservicio)}</td>
-                  <td>{f.resultado ? (ESTADO_RESULTADO_SERVICIO_LABELS[f.resultado] ?? f.resultado) : "—"}</td>
+                  <td>
+                    {f.resultado ? (ESTADO_RESULTADO_SERVICIO_LABELS[f.resultado] ?? f.resultado) : "—"}
+                    {f.resultado_parto &&
+                      ` · ${f.resultado_parto === "ABORTO" ? "abortó" : f.resultado_parto === "MUERTO" ? "parió (ternero muerto)" : "parió"}${
+                        f.fecha_parto ? ` el ${formatDiaMes(f.fecha_parto)}` : ""
+                      }`}
+                  </td>
                 </tr>
               ))}
             </tbody>

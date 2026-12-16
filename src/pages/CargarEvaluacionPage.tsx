@@ -359,7 +359,7 @@ export function CargarEvaluacionesPage() {
         );
       } else if (error instanceof ApiError && error.status === 404) {
         toast.error("La sesión ya no está disponible. Volviendo al listado.");
-        navigate("/sesiones");
+        navigate("/ciclo/sesiones");
       } else {
         toast.error(
           "Ocurrió un error al cerrar la sesión. Revisá tu conexión e intentá finalizar de nuevo.",
@@ -370,7 +370,7 @@ export function CargarEvaluacionesPage() {
 
     setIsFinalizando(false);
     toast.success("Sesión finalizada correctamente.");
-    navigate("/sesiones");
+    navigate(`/sesiones/${sesionId}`);
   }, [sesionId, navigate]);
 
   const handleDeleteSesion = async () => {
@@ -378,7 +378,7 @@ export function CargarEvaluacionesPage() {
     try {
       await eliminarSesion(sesionId);
       toast.success("Sesión eliminada correctamente.");
-      navigate("/sesiones");
+      navigate("/ciclo/sesiones");
     } catch (error) {
       toast.error(error instanceof ApiError ? normalizeBackendDetail(error.detail) : "No se pudo eliminar la sesión.");
       setIsDeletingSesion(false);

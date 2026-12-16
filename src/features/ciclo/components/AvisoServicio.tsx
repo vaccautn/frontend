@@ -51,15 +51,7 @@ export function AvisoServicio({ aviso, variante = "tarjeta", onCerrar }: Props) 
       <Button
         size="sm"
         colorPalette={aviso.nivel === "URGENTE" ? "red" : "brand"}
-        onClick={() =>
-          navigate(
-            rutaDefinirServicio(
-              aviso.ciclo_id,
-              aviso.fecha_inicio_sugerida,
-              aviso.fecha_fin_sugerida,
-            ),
-          )
-        }>
+        onClick={() => navigate(rutaDefinirServicio(aviso.ciclo_id))}>
         Definir servicio
       </Button>
       {onCerrar && (

@@ -17,7 +17,7 @@ VACCA ordena ese año en un **ciclo reproductivo** con cinco etapas:
 | Etapa | Cuándo (por defecto) | Qué se hace |
 |---|---|---|
 | CC pre-parto | 60 días antes de la parición | Evaluar la condición; suplementar o separar las flacas |
-| Parición | 283 días después del servicio anterior, mientras dura ese servicio | Nacen los terneros; se registran las crías |
+| Parición | 283 días después del servicio anterior, mientras dura ese servicio | Nacen los terneros; se cargan los partos |
 | CC pre-servicio | 30 días antes del servicio | Evaluar la condición; destetar o tratar a las que no llegan |
 | Servicio | 1 de noviembre, 75 días | Los toros están con los vientres |
 | Tacto y destete | 60 días después del fin del servicio | Diagnóstico de preñez; cierre del ciclo |
@@ -71,18 +71,23 @@ Cada sesión tiene un **momento** en el ciclo, que decide qué recomendaciones s
 - **Otro momento:** fuera de esas ventanas (por ejemplo, durante o después del servicio).
 
 El sistema lo sugiere por la fecha y el productor lo cambia en el detalle de la sesión. Las ventanas se
-configuran.
+configuran. Las sesiones de un ciclo se ven en la pestaña **Sesiones** de Ciclo, agrupadas por momento y
+comparadas con el mismo momento del ciclo anterior.
 
 ## Recomendaciones de manejo
 
-Al cerrar una sesión, cada hembra evaluada recibe a lo sumo una medida según su CC y el momento:
+Al cerrar una sesión, cada hembra evaluada recibe a lo sumo una medida según su CC y el momento. El
+momento sale del **estado de la vaca** el día de la evaluación: preñada y sin parir es pre-parto; parida
+con ternero vivo es pre-servicio. Si no se sabe (sin tacto ni parto cargados, o después de una pérdida),
+vale el momento de la sesión. La carga de la CC no cambia.
 
 | Momento | CC 1 | CC 2 | CC 3 | CC 4–5 |
 |---|---|---|---|---|
 | Pre-parto | Suplementar y separar | Suplementar | — | — |
 | Pre-servicio y otros | Tratamiento hormonal | Destete precoz | Destete temporario | — |
 
-El productor acepta o rechaza cada una. Las reglas son las mismas para todos los productores y se
+El productor las revisa agrupadas por medida: todas vienen marcadas, desmarca las que no se aplican y
+acepta el resto de una vez. Las desmarcadas quedan sin decidir. Las reglas son las mismas para todos los productores y se
 ajustan en la base. Aceptar un destete genera un **seguimiento**: a los 30 días (precoz) o 14 días
 (temporario), Inicio propone reevaluar a la vaca. El seguimiento se completa con una evaluación
 confirmada posterior a la medida.
@@ -93,6 +98,9 @@ El **servicio** es la temporada en que los toros están con las vacas. Se define
 vientres y de toros**. Participan **los animales que están en esos lotes cuando el servicio arranca**: si
 después una vaca se mueve de lote, sigue en el servicio. Nada se reutiliza del año anterior; cada
 servicio se define de nuevo.
+
+El servicio se define, se sigue y se cierra desde la pestaña **Servicio y tacto** de su ciclo. Ahí también
+se carga el tacto, vaca por vaca, en la tabla de vientres.
 
 **Aviso:** si el servicio del ciclo no está definido, VACCA avisa con urgencia creciente:
 
@@ -108,6 +116,43 @@ y cancelado. Avanzan solos con las fechas.
 **Tacto:** el diagnóstico de cada vaca es preñada, vacía, aborto o parida. Una preñada se clasifica por
 el momento del servicio en que quedó: **cabeza** (principio), **cuerpo** (mitad) o **cola** (final). Una
 preñez cabeza pare antes y le da al ternero más tiempo para crecer.
+
+**Preñez y parto son dos hechos distintos.** La preñez se conoce en el tacto (marzo o abril) y el parto
+ocurre meses después (agosto a octubre). Una preñada puede no parir, y una vaca sin tacto puede parir.
+Los dos pertenecen al **servicio que originó la preñez**, aunque el parto se cargue en el ciclo siguiente.
+El tacto es opcional: muchos campos no lo hacen, y un parto sin preñez registrada antes se acepta igual
+(prueba que estuvo preñada).
+
+**Fecha probable de parto (FPP):** 283 días de gestación. Si el veterinario estimó la edad gestacional
+en el tacto, es la fecha del tacto más lo que falta para 283 días. Si solo se sabe cabeza, cuerpo o cola,
+es un rango: el tercio del servicio más 283 días. Sin tacto, es todo el servicio más 283 días.
+
+**Parto:** se carga desde el celular en la recorrida (pestaña Parición del ciclo) con la caravana de la
+madre, la fecha y el resultado: ternero vivo, ternero muerto o aborto. El sexo del ternero es opcional.
+El sistema busca el servicio que lo originó. También se carga o corrige desde la ficha de la vaca. Una
+preñada que pasa 30 días su FPP sin parir se marca como **parto pendiente o posible pérdida**; su estado
+no cambia solo.
+
+**Estado de cada hembra.** Tiene dos atributos independientes, que se ven en su ficha:
+
+| Evento | Estado reproductivo | Estado de cría |
+|---|---|---|
+| Inicio del servicio | En servicio | Sin cambio |
+| Tacto positivo | Preñada (con FPP) | Sin cambio |
+| Tacto negativo | Vacía | Sin cambio |
+| Parto con ternero vivo | Parida | Con cría al pie (vaca lactando) |
+| Parto con ternero muerto | Parida, con pérdida | Sin cambio |
+| Aborto | Vacía, con pérdida | Sin cambio |
+| Destete precoz aceptado | Sin cambio | Seca (vaca seca) |
+
+Una vaca puede estar preñada y con cría al pie a la vez: en marzo amamanta al ternero del año anterior.
+El estado de cría es la categoría (vaca lactando o vaca seca). Una vaquilla que pare pasa a vaca lactando.
+
+**Parición del ciclo:** vacas por parir (ordenadas por FPP), paridas, vencidas y pérdidas, con estos
+indicadores: % de parición (paridas sobre vacas en servicio), % de pérdida (preñadas que no parieron un
+ternero vivo, sobre preñadas), partos por semana y días posparto al inicio del servicio siguiente. El %
+de preñez sigue siendo sobre las vacas con tacto: lo ideal es que pasen por el tacto todas las servidas.
+Cabeza, cuerpo y cola son los tercios del servicio, también para la FPP.
 
 **Reservicio:** las vacas vacías pueden volver a servicio en un lote nuevo, con los mismos toros. El
 reservicio pertenece al mismo ciclo que el servicio original.
@@ -131,11 +176,20 @@ Cambiar la configuración replanifica el ciclo en curso y los siguientes; los ci
 sus fechas. El **historial** (quién cargó, movió o dio de alta qué y cuándo) está en Configuración porque
 es una función del sistema, no del negocio.
 
+## Pendientes
+
+- **Categoría "primera cría" (a consultar).** No existe en el sistema: una vaquilla que pare pasa a vaca
+  lactando. Falta consultar si se agrega la categoría y cómo se comporta en lotes, importación y reglas.
+- **Servicio fuera del ciclo.** Las sesiones y los servicios viven dentro de un ciclo, así que son
+  pestañas de Ciclo y el servicio se define solo desde su ciclo. Ya no hay pantalla de servicios ni
+  "Planificar servicio" suelto. Queda por decidir si hace falta crear un servicio por fuera del ciclo, y
+  cómo.
+
 ## Glosario
 
 | Término | Significado en VACCA |
 |---|---|
-| Aborto | Diagnóstico de una vaca que estuvo preñada y perdió la gestación. Cuenta como no preñada. |
+| Aborto | Pérdida de la gestación. Se carga como resultado del parto; deja a la vaca vacía, con pérdida. |
 | Aviso de servicio | Recordatorio para definir el servicio del ciclo: tarea, advertencia o urgente. |
 | Baja | Salida de un animal del rodeo: vendido, muerto o refugo. Guarda fecha y nota. |
 | Cabeza, cuerpo, cola | Tercio del servicio en que quedó preñada una vaca. |
@@ -145,6 +199,9 @@ es una función del sistema, no del negocio.
 | CC (condición corporal) | Reservas del animal, de 1 a 5 (o de 1 a 9 para mostrar). |
 | Ciclo reproductivo | Año productivo: CC pre-parto, parición, CC pre-servicio, servicio, tacto y destete. Se genera solo. |
 | Cría | Ternero o ternera nacido de una vaca del rodeo, registrado desde la ficha de la madre. |
+| Cría al pie | Ternero que está mamando. La vaca con cría al pie es vaca lactando; sin ternero, seca. |
+| Días posparto | Días desde el parto. Se miden al inicio del servicio siguiente. |
+| FPP | Fecha probable de parto: 283 días de gestación desde la preñez. Puede ser un rango. |
 | Destete precoz | Separar al ternero de la madre antes de lo habitual para que ella recupere condición. Seguimiento a 30 días. |
 | Destete temporario | Separar al ternero unos días (tablilla o corral). Requiere ternero de 70 días y 60 kg. Seguimiento a 14 días. |
 | Etapa | Cada tramo del ciclo, con fechas planificadas o reales. |
@@ -152,10 +209,11 @@ es una función del sistema, no del negocio.
 | Gestación | 283 días entre servicio y parto. Con ella se estima la parición. |
 | Lote | Grupo de animales que comparten potrero y manejo. Su categoría define su rol en un servicio. |
 | Momento | Ubicación de una sesión en el ciclo: pre-parto, pre-servicio u otro. |
-| Parida | Diagnóstico de una vaca preñada que ya parió. Cuenta como preñada. |
-| Parición | Época de partos del ciclo, estimada desde el servicio anterior. |
+| Parida | Vaca que ya parió en este ciclo. El parto se guarda aparte del diagnóstico de preñez. |
+| Parición | Época de partos del ciclo, estimada desde el servicio anterior. El parto es el evento de cada vaca. |
 | Participante | Vaca que forma parte de un servicio: la que estaba en un lote de vientres cuando arrancó. |
-| Preñez (%) | Preñadas sobre diagnosticadas en el ciclo. |
+| Pérdida | Preñada que no parió un ternero vivo: aborto o ternero muerto al nacer. |
+| Preñez (%) | Preñadas sobre diagnosticadas en el ciclo. Un parto sin tacto cuenta como preñez. |
 | Productor | Dueño del campo y de los datos. |
 | Recomendación | Medida sugerida para una hembra según su CC y el momento de la sesión. Se acepta o rechaza. |
 | Refugo / descarte | Animal que sale del rodeo por decisión de manejo (edad, problemas, no preñez). |
