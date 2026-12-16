@@ -284,13 +284,14 @@ export function armarConfirmacion(
 }
 
 /** Filas para el Excel de errores: las que ya tenían errores en el análisis
- * y las que el backend rechazó al confirmar, con sus celdas originales. */
+ * y las que el backend rechazó al confirmar, con sus celdas originales. Sin
+ * resultado (antes de importar), solo las del análisis. */
 export function armarArchivoErrores(
   analisis: AnalisisImportacion,
-  resultado: ResultadoImportacion,
+  resultado?: ResultadoImportacion,
 ): ArchivoErroresPayload {
   const rechazadas = new Map(
-    resultado.filas
+    (resultado?.filas ?? [])
       .filter((f) => f.estado === "ERROR")
       .map((f) => [f.numero, f.errores]),
   );

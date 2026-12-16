@@ -187,4 +187,18 @@ describe("armarArchivoErrores", () => {
     ]);
     expect(payload.filas[0].celdas).toEqual(datos.filas[1].celdas);
   });
+
+  it("sin resultado (antes de importar) junta solo las filas con errores del análisis", () => {
+    const datos = analisis([
+      fila(2, { estado: "ERROR", errores: [{ campo: "caravana", mensaje: "Falta la caravana." }] }),
+      fila(3, { estado: "CONSULTA", consultas: ["vacio:raza"] }),
+      fila(4, { estado: "ERROR", errores: [{ campo: "lote", mensaje: "Falta el lote." }] }),
+    ]);
+    const payload = armarArchivoErrores(datos);
+    expect(payload.filas.map((f) => [f.numero, f.errores[0].mensaje])).toEqual([
+      [2, "Falta la caravana."],
+      [4, "Falta el lote."],
+    ]);
+    expect(payload.encabezados).toEqual(datos.encabezados);
+  });
 });
