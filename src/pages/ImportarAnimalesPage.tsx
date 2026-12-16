@@ -7,6 +7,7 @@ import {
   IconCircleCheck,
   IconCircleX,
   IconCloudUpload,
+  IconDownload,
   IconFileSpreadsheet,
   IconX,
 } from "@tabler/icons-react";
@@ -122,6 +123,9 @@ export function ImportarAnimalesPage() {
   const pendientes = analisis ? consultasPendientes(analisis.consultas, decisiones).length : 0;
   const conFilas = !!analisis && analisis.filas.length > 0;
   const aImportar = confirmacion ? confirmacion.payload.filas.length - confirmacion.sinResolver.length : 0;
+  // Sin nada para importar no se llega al resultado, que es donde se descargan los
+  // errores: se ofrece descargarlos desde la revisión.
+  const soloErrores = aImportar === 0 && (analisis?.resumen.con_errores ?? 0) > 0;
   const pasoActual = !archivo ? 0 : conFilas || fase === "resultado" ? 2 : 1;
 
   const importar = async () => {
@@ -147,11 +151,13 @@ export function ImportarAnimalesPage() {
     }
   };
 
+  /** Después de importar suma las filas que el backend rechazó; antes, solo las
+   * que el análisis marcó con error. */
   const descargarErrores = async () => {
-    if (!analisis || !resultado) return;
+    if (!analisis) return;
     setDescargando(true);
     try {
-      await descargarArchivoErrores(armarArchivoErrores(analisis, resultado));
+      await descargarArchivoErrores(armarArchivoErrores(analisis, resultado ?? undefined));
     } catch (error) {
       toast.error(mensajeDeError(error, "No se pudo generar el archivo con errores."));
     } finally {
@@ -352,13 +358,26 @@ export function ImportarAnimalesPage() {
           <span className="importar__acciones-nota">
             {pendientes > 0
               ? `Faltan ${pendientes} ${pendientes === 1 ? "decisión" : "decisiones"}: esas filas no se importan hasta que decidas.`
-              : analisis.resumen.con_errores > 0
-                ? "Las filas con errores no se importan: al terminar vas a poder descargarlas para corregirlas."
-                : "Todo listo para importar."}
+              : soloErrores
+                ? "Ninguna fila se puede importar. Descargá el archivo con los errores, corregilo y volvé a subirlo."
+                : analisis.resumen.con_errores > 0
+                  ? "Las filas con errores no se importan: al terminar vas a poder descargarlas para corregirlas."
+                  : "Todo listo para importar."}
           </span>
           <Button variant="outline" disabled={fase === "importando"} onClick={() => navigate("/rodeo")}>
             Cancelar
           </Button>
+          {soloErrores && (
+            <Button
+              variant="outline"
+              loading={descargando}
+              loadingText="Generando..."
+              disabled={fase === "importando"}
+              onClick={descargarErrores}>
+              <IconDownload size={16} stroke={1.75} />
+              Descargar errores
+            </Button>
+          )}
           <Button colorPalette="brand" disabled={aImportar <= 0 || fase === "importando"} onClick={() => setDialogoAbierto(true)}>
             Importar {aImportar} {aImportar === 1 ? "animal" : "animales"}
           </Button>
