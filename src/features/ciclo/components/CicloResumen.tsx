@@ -1,26 +1,21 @@
-import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@chakra-ui/react";
-import { formatCC } from "@/features/configuracion/escalaCC";
-import { ESTADO_SERVICIO_LABELS } from "@/features/servicios/constants";
-import { FilaSesion } from "./CicloSesiones";
-import { CicloTimeline } from "./CicloTimeline";
+import { IconChevronRight } from "@tabler/icons-react";
 import { Indicador, IndicadorCC } from "./Indicador";
 import { delta, useCiclo } from "../indicadores";
-import { estadoEtapa, formatDiaMes, formatRango, relativoA } from "../fechas";
-import { MOMENTO_LABELS, type CicloDetalle, type Etapa, type MomentoSesion } from "../types";
+import { diaDe, formatDiaMes, formatRango, relativoA } from "../fechas";
+import { PASOS, estadoPaso, pasoDeMomento, rangoPaso } from "../pasos";
+import { useIniciarSesion } from "../useIniciarSesion";
 
-/** Resumen: la línea del ciclo, los indicadores, una tarjeta por etapa y
- * las sesiones de otro momento, que no caen en ningún paso. */
+/** Resumen, debajo del Gantt: lo que toca hacer ahora y los indicadores del ciclo. */
 export function CicloResumen() {
-  const { detalle, base } = useCiclo();
+  const { detalle } = useCiclo();
   const { anterior, indicadores } = detalle;
   const { prenez } = indicadores;
-  const otras = detalle.sesiones.filter((s) => s.estado !== "ABIERTA" && (s.momento ?? "OTRO") === "OTRO");
 
   return (
     <>
-      <CicloTimeline detalle={detalle} base={base} />
+      <AhoraEnElCiclo />
 
       <div className="ciclo__indicadores">
         <Indicador titulo="Vientres en el rodeo" valor={String(detalle.vientres_activos)} pie="Vaquillas y vacas activas" />
@@ -34,7 +29,7 @@ export function CicloResumen() {
               ? prenez.pendientes > 0
                 ? `${prenez.pendientes} sin diagnóstico`
                 : "Sin diagnósticos"
-              : `${prenez.prenadas} preñadas (${prenez.cabeza} cabeza) · ${prenez.vacias} vacías${
+              : `${prenez.prenadas} preñadas${prenez.cabeza ? ` (${prenez.cabeza} de cabeza)` : ""} · ${prenez.vacias} vacías${
                   prenez.pendientes ? ` · ${prenez.pendientes} sin diagnóstico` : ""
                 }`
           }
@@ -46,128 +41,151 @@ export function CicloResumen() {
         />
       </div>
 
-      <div className="ciclo__etapas">
-        {detalle.etapas.map((etapa) => (
-          <TarjetaEtapa key={etapa.clave} etapa={etapa} detalle={detalle} />
-        ))}
-      </div>
-
-      {otras.length > 0 && (
-        <section className="ciclo-grupo" aria-labelledby="grupo-otras">
-          <header className="ciclo-grupo__header">
-            <h2 id="grupo-otras">
-              <span className="ley ley--otro" aria-hidden />
-              Sesiones de otro momento
-            </h2>
-          </header>
-          <ul className="ciclo-sesiones">
-            {otras.map((sesion) => (
-              <FilaSesion key={sesion.id} sesion={sesion} />
-            ))}
-          </ul>
-        </section>
-      )}
     </>
   );
 }
 
-const ESTADO_CHIP = { pasada: "Hecha", actual: "En curso", proxima: "Próxima" };
-
-const MOMENTO_DE_ETAPA: Partial<Record<Etapa["clave"], MomentoSesion>> = {
-  CC_PREPARTO: "PRE_PARTO",
-  CC_PRESERVICIO: "PRE_SERVICIO",
+type Accion = {
+  /** Etapa a la que pertenece: su nombre lleva a la pestaña. */
+  etapa: { nombre: string; ruta: string };
+  titulo: string;
+  detalle: string;
+  boton: string;
+  /** Ruta a la que lleva el botón; si no, `hacer`. */
+  ir?: string;
+  hacer?: () => void;
+  principal: boolean;
 };
 
-function TarjetaEtapa({ etapa, detalle }: { etapa: Etapa; detalle: CicloDetalle }) {
+/** Llamado a la acción del Resumen: lo que se carga en la etapa en curso,
+ * con un botón que lleva directo a hacerlo. Si no hay ninguna en curso, la
+ * próxima. */
+function AhoraEnElCiclo() {
+  const { detalle, base } = useCiclo();
   const navigate = useNavigate();
-  const { base } = useCiclo();
-  const { hoy } = detalle;
-  const estado = estadoEtapa(etapa.desde, etapa.hasta, hoy);
-  const momento = MOMENTO_DE_ETAPA[etapa.clave];
-  let cuerpo: ReactNode;
+  const { iniciar, iniciando, dialogo } = useIniciarSesion();
+  const { hoy, sesiones, servicios } = detalle;
+  const enCarga = sesiones.find((s) => s.estado === "ABIERTA");
+  const enCurso = PASOS.filter((p) => estadoPaso(p, detalle) === "actual");
+  const acciones: Accion[] = [];
+  // Una sesión en carga va primero, sea del momento que sea.
+  if (enCarga) {
+    acciones.push({
+      etapa: pasoDeMomento(enCarga.momento) ?? { nombre: "Sesión de CC", ruta: "" },
+      titulo: `Sesión del ${formatDiaMes(enCarga.fecha_inicio)} en carga`,
+      detalle: `${enCarga.evaluaciones} ${enCarga.evaluaciones === 1 ? "evaluación confirmada" : "evaluaciones confirmadas"}.`,
+      boton: "Continuar carga",
+      ir: `/sesiones/${enCarga.id}/cargar`,
+      principal: true,
+    });
+  }
 
-  if (momento) {
-    const sesiones = detalle.sesiones.filter((s) => s.momento === momento);
-    cuerpo = sesiones.length ? (
-      <ul className="ciclo-etapa__lista">
-        {sesiones.map((s) => (
-          <li key={s.id}>
-            <Link to={`${base}/sesiones/${s.id}`}>Sesión del {formatDiaMes(s.fecha_inicio)}</Link>
-            <span>
-              {s.evaluaciones} {s.evaluaciones === 1 ? "evaluación" : "evaluaciones"}
-              {s.cc_promedio !== null && ` · CC ${formatCC(s.cc_promedio, 1)}`}
-            </span>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p className="ciclo-etapa__vacio">
-        {estado === "pasada"
-          ? `No hubo sesión ${MOMENTO_LABELS[momento].toLowerCase()}.`
-          : `Planificada para el ${formatDiaMes(etapa.desde)}. Las sesiones de esas fechas se suman solas.`}
-      </p>
-    );
-  } else if (etapa.clave === "PARICION") {
-    cuerpo = (
-      <p className="ciclo-etapa__vacio">
-        Estimada desde el servicio anterior (283 días de gestación). Los partos se cargan en{" "}
-        <Link to={`${base}/paricion`}>Parición</Link>.
-      </p>
-    );
-  } else if (etapa.clave === "SERVICIO") {
-    const vigentes = detalle.servicios.filter((s) => s.servicio.estado !== "CANCELADO");
-    cuerpo = vigentes.length ? (
-      <ul className="ciclo-etapa__lista">
-        {vigentes.map(({ servicio, participantes, pendientes }) => (
-          <li key={servicio.id}>
-            <Link to={`${base}/servicio?servicio=${servicio.id}`}>
-              {servicio.nombre || (servicio.servicio_origen_id ? "Reservicio" : "Servicio")}
-            </Link>
-            <span>
-              {ESTADO_SERVICIO_LABELS[servicio.estado]} · {participantes} vientres
-              {pendientes ? ` · ${pendientes} sin diagnóstico` : ""}
-            </span>
-          </li>
-        ))}
-      </ul>
-    ) : estado === "pasada" ? (
-      <p className="ciclo-etapa__vacio">No se registró servicio en este ciclo.</p>
-    ) : (
-      <div className="ciclo-etapa__accion">
-        <p className="ciclo-etapa__vacio">
-          Sin definir. Elegí qué lotes van; entran los animales que estén en ellos cuando arranque.
-        </p>
-        <Button size="sm" variant="outline" bg="var(--panel)" onClick={() => navigate(`${base}/servicio?definir=1`)}>
-          Definir servicio
-        </Button>
-      </div>
-    );
-  } else {
-    const { prenez } = detalle.indicadores;
-    cuerpo =
-      prenez.prenadas + prenez.vacias + prenez.pendientes > 0 ? (
-        <p className="ciclo-etapa__vacio">
-          {prenez.prenadas} preñadas · {prenez.vacias} vacías
-          {prenez.pendientes ? ` · ${prenez.pendientes} sin diagnóstico` : ""}
-        </p>
-      ) : (
-        <p className="ciclo-etapa__vacio">
-          El tacto se carga en la pestaña <Link to={`${base}/servicio`}>Servicio y tacto</Link>.
-        </p>
+  for (const paso of enCurso) {
+    const rango = rangoPaso(paso, detalle)!;
+    if (paso.momento) {
+      if (!enCarga) {
+        const hechas = sesiones.filter((s) => s.momento === paso.momento && s.estado !== "ABIERTA").length;
+        acciones.push({
+          etapa: paso,
+          titulo: `Cargar la ${paso.nombre}`,
+          detalle: hechas ? `${hechas} ${hechas === 1 ? "sesión cerrada" : "sesiones cerradas"} en este ciclo.` : "Todavía no hay sesiones de este momento.",
+          boton: "Iniciar sesión",
+          hacer: iniciar,
+          principal: true,
+        });
+      }
+    } else if (paso.etapas.includes("PARICION")) {
+      acciones.push({
+        etapa: paso,
+        titulo: "Cargar los partos",
+        detalle: `Parición estimada ${formatRango(rango.desde, rango.hasta)}.`,
+        boton: "Registrar parto",
+        ir: `${base}${paso.ruta}?registrar=1`,
+        principal: true,
+      });
+    } else {
+      const vigentes = servicios.filter((s) => s.servicio.estado !== "CANCELADO");
+      const servicio = detalle.etapas.find((e) => e.clave === "SERVICIO");
+      const tactoPendiente = vigentes.find(
+        (s) => s.pendientes > 0 && (s.servicio.estado === "FINALIZADO" || (servicio && diaDe(hoy) > diaDe(servicio.hasta))),
       );
+      if (!vigentes.length) {
+        acciones.push({
+          etapa: paso,
+          titulo: "Falta definir el servicio",
+          detalle: "Elegí qué lotes van: entran los animales que estén en ellos cuando arranque.",
+          boton: "Definir servicio",
+          ir: `${base}${paso.ruta}?definir=1`,
+          principal: true,
+        });
+      } else if (tactoPendiente) {
+        acciones.push({
+          etapa: paso,
+          titulo: "Cargar el tacto",
+          detalle: `${tactoPendiente.pendientes} ${tactoPendiente.pendientes === 1 ? "vaca" : "vacas"} sin diagnóstico en ${tactoPendiente.servicio.nombre || "el servicio"}.`,
+          boton: "Cargar tacto",
+          ir: `${base}${paso.ruta}?servicio=${tactoPendiente.servicio.id}&tacto=1`,
+          principal: true,
+        });
+      } else {
+        const tacto = detalle.etapas.find((e) => e.clave === "TACTO");
+        const enServicio = vigentes.filter((s) => s.servicio.estado === "EN_CURSO");
+        acciones.push({
+          etapa: paso,
+          titulo: enServicio.length
+            ? `${enServicio.length === 1 ? "Servicio en curso" : `${enServicio.length} servicios en curso`}`
+            : "Servicio sin tacto pendiente",
+          detalle: tacto ? `El tacto queda planificado para el ${formatDiaMes(tacto.desde)} (${relativoA(tacto.desde, hoy)}).` : "",
+          boton: "Ver servicio",
+          ir: `${base}${paso.ruta}`,
+          principal: false,
+        });
+      }
+    }
+  }
+
+  if (!acciones.length) {
+    const proximo = PASOS.find((p) => estadoPaso(p, detalle) === "proxima");
+    if (!proximo) return null;
+    const rango = rangoPaso(proximo, detalle)!;
+    acciones.push({
+      etapa: proximo,
+      titulo: `Sigue ${proximo.nombre}`,
+      detalle: `Arranca el ${formatDiaMes(rango.desde)} (${relativoA(rango.desde, hoy)}).`,
+      boton: "Ver etapa",
+      ir: `${base}${proximo.ruta}`,
+      principal: false,
+    });
   }
 
   return (
-    <article className={`ciclo-etapa ciclo-etapa--${estado}`}>
-      <header>
-        <h2>{etapa.nombre}</h2>
-        <span className={`ciclo-etapa__chip ciclo-etapa__chip--${estado}`}>{ESTADO_CHIP[estado]}</span>
-      </header>
-      <p className="ciclo-etapa__fecha">
-        {formatRango(etapa.desde, etapa.hasta)}
-        {estado !== "pasada" && ` · ${relativoA(etapa.desde, hoy)}`}
-      </p>
-      {cuerpo}
-    </article>
+    <section className="ciclo-ahora" aria-labelledby="ciclo-ahora">
+      <h2 id="ciclo-ahora" className="ciclo__eyebrow">
+        {enCurso.length ? "Ahora en el ciclo" : "Lo que viene"}
+      </h2>
+      {acciones.map((accion) => (
+        <div key={accion.etapa.ruta + accion.titulo} className="ciclo-ahora__fila">
+          <Link to={base + accion.etapa.ruta} className="ciclo-ahora__etapa">
+            {enCurso.length > 0 && <span className="ciclo-tabs__punto" aria-hidden />}
+            {accion.etapa.nombre}
+            <IconChevronRight size={14} stroke={2.25} aria-hidden />
+          </Link>
+          <div className="ciclo-paso__texto">
+            <strong>{accion.titulo}</strong>
+            {accion.detalle && <span>{accion.detalle}</span>}
+          </div>
+          <Button
+            size="md"
+            colorPalette={accion.principal ? "brand" : undefined}
+            variant={accion.principal ? "solid" : "outline"}
+            bg={accion.principal ? undefined : "var(--panel)"}
+            loading={!accion.ir && iniciando}
+            onClick={() => (accion.ir ? navigate(accion.ir) : accion.hacer?.())}>
+            {accion.boton}
+          </Button>
+        </div>
+      ))}
+      {dialogo}
+    </section>
   );
 }

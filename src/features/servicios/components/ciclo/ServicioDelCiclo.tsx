@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import { CATEGORIA_ANIMAL_LABELS } from "@/features/animales/constants";
 import { normalizeBackendDetail } from "@/features/auth";
 import { Indicador, IndicadorCC } from "@/features/ciclo/components/Indicador";
+import { ProximoPaso, type TonoPaso } from "@/features/ciclo/components/ProximoPaso";
 import { delta, useCiclo } from "@/features/ciclo/indicadores";
 import { diaDe, formatDiaMes } from "@/features/ciclo/fechas";
 import { RecomendacionesPanel } from "@/features/recomendaciones/components/RecomendacionesPanel";
@@ -24,7 +25,6 @@ import {
 import type { ParticipanteServicio, ServicioRead } from "../../types";
 import { esPrenada, esVacia } from "../../utils/diagnostico";
 import { calcularFaseServicio, labelFase } from "../../utils/faseServicio";
-import { ServicioTorosTabla } from "../detail/ServicioTorosTabla";
 import { ServicioDatosDialog } from "./ServicioDatosDialog";
 import { VientresTabla } from "./VientresTabla";
 
@@ -36,13 +36,15 @@ const porcentaje = (parte: number, total: number) => Math.round((100 * parte) / 
 
 type Props = {
   servicioId: number;
+  /** Llega con la carga del tacto abierta (desde el Resumen). */
+  tactoInicial?: boolean;
   onAgregarServicio: () => void;
   onEliminado: () => void;
 };
 
 /** Un servicio del ciclo: próximo paso, indicadores, línea con cabeza,
- * cuerpo y cola, medidas pre-servicio, vientres (con el tacto) y toros. */
-export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }: Props) {
+ * cuerpo y cola, medidas pre-servicio y vientres (con el tacto). */
+export function ServicioDelCiclo({ servicioId, tactoInicial = false, onAgregarServicio, onEliminado }: Props) {
   const navigate = useNavigate();
   const { detalle, recargar } = useCiclo();
   const resumen = useServicioResumen(servicioId);
@@ -51,7 +53,7 @@ export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }:
   const [aptitudes, setAptitudes] = useState<AptitudVaca[]>([]);
   const [aptitudesCargando, setAptitudesCargando] = useState(true);
   const [aptitudesError, setAptitudesError] = useState("");
-  const [tacto, setTacto] = useState(false);
+  const [tacto, setTacto] = useState(tactoInicial);
   const [editandoDatos, setEditandoDatos] = useState(false);
   const [editandoLotes, setEditandoLotes] = useState(false);
   const [eliminando, setEliminando] = useState<"pregunta" | "borrando" | null>(null);
@@ -161,7 +163,7 @@ export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }:
     prenez === null ? "" : `Preñez ${prenez}%${prenadas.length ? `, ${porcentaje(cabeza, prenadas.length)}% cabeza` : ""}.`;
 
   // Próximo paso: lo que toca hacer con el servicio en su estado.
-  let paso: { chip: string; tono: "tarea" | "ok" | "neutro"; titulo: string; detalle: string; acciones: ReactNode };
+  let paso: { chip: string; tono: TonoPaso; titulo: string; detalle: string; acciones?: ReactNode };
   if (planificado) {
     paso = lotesVientres.length
       ? {
@@ -170,7 +172,7 @@ export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }:
           titulo: `Arranca el ${formatDiaMes(servicio.fecha_inicio)} con ${nombresLotes}`,
           detalle: "Entran los animales que estén en esos lotes ese día.",
           acciones: (
-            <Button size="sm" variant="outline" bg="var(--panel)" onClick={() => setEditandoLotes(true)}>
+            <Button size="md" variant="outline" bg="var(--panel)" onClick={() => setEditandoLotes(true)}>
               Editar lotes
             </Button>
           ),
@@ -181,7 +183,7 @@ export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }:
           titulo: "Falta elegir los lotes de vientres",
           detalle: `Arranca el ${formatDiaMes(servicio.fecha_inicio)}. Entran los animales que estén en los lotes ese día.`,
           acciones: (
-            <Button size="sm" colorPalette="brand" onClick={() => setEditandoLotes(true)}>
+            <Button size="md" colorPalette="brand" onClick={() => setEditandoLotes(true)}>
               Elegir lotes
             </Button>
           ),
@@ -191,12 +193,7 @@ export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }:
       chip: "En curso",
       tono: "ok",
       titulo: fase ? `Día ${fase.diaActual} de ${fase.totalDias} · fase ${labelFase(fase.fase).toLowerCase()}` : "En curso",
-      detalle: `Termina el ${servicio.fecha_fin ? formatDiaMes(servicio.fecha_fin) : "—"}. El tacto queda planificado para el ${formatDiaMes(detalle.ciclo.fecha_tacto)}.`,
-      acciones: (
-        <Button size="sm" variant="outline" bg="var(--panel)" asChild>
-          <a href="#toros">Ver toros</a>
-        </Button>
-      ),
+      detalle: `${servicio.fecha_fin ? `Termina el ${formatDiaMes(servicio.fecha_fin)}` : "Sin fecha de fin"}. El tacto queda planificado para el ${formatDiaMes(detalle.ciclo.fecha_tacto)}.`,
     };
   } else if (servicio.estado === "FINALIZADO" && sinTacto > 0) {
     paso = {
@@ -205,7 +202,7 @@ export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }:
       titulo: `${plural(sinTacto, "vaca", "vacas")} sin tacto`,
       detalle: `El tacto estaba planificado para el ${formatDiaMes(detalle.ciclo.fecha_tacto)}.`,
       acciones: !tacto && (
-        <Button size="sm" colorPalette="brand" onClick={() => setTacto(true)}>
+        <Button size="md" colorPalette="brand" onClick={() => setTacto(true)}>
           Cargar tacto
         </Button>
       ),
@@ -219,17 +216,17 @@ export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }:
       acciones: (
         <>
           {!tacto && (
-            <Button size="sm" variant="ghost" onClick={() => setTacto(true)}>
-              Corregir tacto
+            <Button size="md" variant="ghost" onClick={() => setTacto(true)}>
+              Editar tacto
             </Button>
           )}
           {puedeReservicio && (
-            <Button size="sm" colorPalette="brand" onClick={() => navigate(`/servicios/${servicio.id}/reservicio`)}>
+            <Button size="md" colorPalette="brand" onClick={() => navigate(`/servicios/${servicio.id}/reservicio`)}>
               Iniciar reservicio
             </Button>
           )}
           <Button
-            size="sm"
+            size="md"
             colorPalette={puedeReservicio ? undefined : "brand"}
             variant={puedeReservicio ? "outline" : "solid"}
             bg={puedeReservicio ? "var(--panel)" : undefined}
@@ -247,20 +244,39 @@ export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }:
       titulo: "Servicio cerrado",
       detalle: resumenPrenez,
       acciones: servicio.estado === "CERRADO" && (
-        <Button size="sm" variant="outline" bg="var(--panel)" loading={cambiandoEstado} onClick={() => cambiarEstado("FINALIZADO")}>
+        <Button size="md" variant="outline" bg="var(--panel)" loading={cambiandoEstado} onClick={() => cambiarEstado("FINALIZADO")}>
           Reabrir
         </Button>
       ),
     };
   }
 
+  const vientresTabla = (
+    <VientresTabla
+      servicio={servicio}
+      participantes={participantes}
+      vistaPrevia={vistaPrevia}
+      aptitudes={aptitudPorAnimal}
+      reservicios={reservicioPorId}
+      tacto={tacto}
+      onTactoTerminado={terminarTacto}
+    />
+  );
+
   return (
     <>
+      <ProximoPaso {...paso} />
+
+      {/* Cargando el tacto, la tabla sube debajo de la tarjeta: se carga sin bajar. */}
+      {tacto && vientresTabla}
+
       <div className="ciclo-barra">
         <p className="ciclo-barra__texto">
           <strong>{servicio.nombre || `Servicio #${servicio.id}`}</strong>
           {extra.origen && ` · reservicio de ${extra.origen.nombre || `#${extra.origen.id}`}`} ·{" "}
-          {formatDiaMes(servicio.fecha_inicio)} – {servicio.fecha_fin ? formatDiaMes(servicio.fecha_fin) : "—"}
+          {servicio.fecha_fin
+            ? `${formatDiaMes(servicio.fecha_inicio)} – ${formatDiaMes(servicio.fecha_fin)}`
+            : `desde el ${formatDiaMes(servicio.fecha_inicio)}, sin fecha de fin`}
           {servicio.observaciones && ` · ${servicio.observaciones}`}
         </p>
         <Menu.Root>
@@ -291,17 +307,6 @@ export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }:
             </Menu.Positioner>
           </Portal>
         </Menu.Root>
-      </div>
-
-      <div className={`ciclo-paso ciclo-paso--${paso.tono}`}>
-        <span className={`ciclo-etapa__chip ${paso.tono === "tarea" ? "ciclo-etapa__chip--tarea" : paso.tono === "ok" ? "ciclo-etapa__chip--actual" : "ciclo-etapa__chip--pasada"}`}>
-          {paso.chip}
-        </span>
-        <div className="ciclo-paso__texto">
-          <strong>{paso.titulo}</strong>
-          {paso.detalle && <span>{paso.detalle}</span>}
-        </div>
-        <div className="ciclo-barra__acciones">{paso.acciones}</div>
       </div>
 
       {editandoLotes && (
@@ -340,7 +345,7 @@ export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }:
           <Indicador
             titulo="Preñez"
             valor={`${prenez}%`}
-            pie={`${plural(prenadas.length, "preñada", "preñadas")} (${cabeza} cabeza) · ${plural(vacias, "vacía", "vacías")}${sinTacto ? ` · ${sinTacto} sin tacto` : ""}`}
+            pie={`${plural(prenadas.length, "preñada", "preñadas")}${cabeza ? ` (${cabeza} de cabeza)` : ""} · ${plural(vacias, "vacía", "vacías")}${sinTacto ? ` · ${sinTacto} sin tacto` : ""}`}
             delta={
               anterior?.prenez.porcentaje != null
                 ? delta(prenez - anterior.prenez.porcentaje, " pts", 0, anterior.anio)
@@ -372,25 +377,7 @@ export function ServicioDelCiclo({ servicioId, onAgregarServicio, onEliminado }:
         />
       )}
 
-      <VientresTabla
-        servicio={servicio}
-        participantes={participantes}
-        vistaPrevia={vistaPrevia}
-        aptitudes={aptitudPorAnimal}
-        reservicios={reservicioPorId}
-        tacto={tacto}
-        onTactoTerminado={terminarTacto}
-      />
-
-      <div id="toros">
-        <ServicioTorosTabla
-          servicioId={servicio.id}
-          estado={servicio.estado}
-          toros={toros}
-          loading={false}
-          onChanged={resumen.setToros}
-        />
-      </div>
+      {!tacto && vientresTabla}
 
       {editandoDatos && (
         <ServicioDatosDialog

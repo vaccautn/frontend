@@ -1,17 +1,16 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Button, Dialog, Portal } from "@chakra-ui/react";
+import { Button } from "@chakra-ui/react";
 import { IconPlus } from "@tabler/icons-react";
-import { toast } from "react-toastify";
 import { formatCC } from "@/features/configuracion/escalaCC";
-import { crearSesion, eliminarSesion } from "@/features/sesiones/services/sesionesService";
-import { ApiError } from "@/services/httpClient";
-import { localNaiveNow } from "@/utils/localDateTime";
 import { Indicador, IndicadorCC } from "./Indicador";
+import { ProximoPaso } from "./ProximoPaso";
+import { SeccionLista } from "./SeccionLista";
 import { BarraSemaforo } from "./Semaforo";
 import { anioCorto, porNivel, useCiclo } from "../indicadores";
 import { estadoEtapa, formatDiaMes, relativoA } from "../fechas";
 import { MOMENTO_LABELS, type SesionCiclo } from "../types";
+import { useIniciarSesion } from "../useIniciarSesion";
 
 type MomentoCC = "PRE_PARTO" | "PRE_SERVICIO";
 
@@ -22,72 +21,67 @@ const DEL_MOMENTO = {
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
-/** Paso CC pre-parto o CC pre-servicio: las sesiones de ese momento, cada
- * una con lo que importa sin abrirla. Una sesión en carga aparece en los dos
- * pasos hasta que se cierra y toma su momento. */
+/** Pestaña CC pre-parto o CC pre-servicio, con la estructura de todas las
+ * etapas: próximo paso, indicadores y la lista (acá, las sesiones del
+ * momento). Una sesión en carga aparece en las dos CC hasta que se cierra y
+ * toma su momento. */
 export function CicloSesiones({ momento }: { momento: MomentoCC }) {
   const { detalle } = useCiclo();
   const navigate = useNavigate();
   const { indicadores, anterior, sesiones, hoy } = detalle;
-  const [iniciando, setIniciando] = useState(false);
-  const [sesionAbierta, setSesionAbierta] = useState<number | null>(null);
+  const { iniciar, iniciando, dialogo } = useIniciarSesion();
   const { etapa: clave, indicador, titulo } = DEL_MOMENTO[momento];
   const etapa = detalle.etapas.find((e) => e.clave === clave);
+  const estado = etapa ? estadoEtapa(etapa.desde, etapa.hasta, hoy) : "proxima";
   const previo = anterior?.[indicador];
+  const nombre = MOMENTO_LABELS[momento].toLowerCase();
 
-  const enCarga = sesiones.filter((s) => s.estado === "ABIERTA");
+  const enCarga = sesiones.find((s) => s.estado === "ABIERTA");
   const cerradas = sesiones.filter((s) => s.estado !== "ABIERTA" && s.momento === momento);
   const sinDecidir = cerradas.reduce((total, s) => total + s.sin_decidir, 0);
   const evaluaciones = cerradas.reduce((total, s) => total + s.evaluaciones, 0);
 
-  const iniciar = async (descartar?: number) => {
-    setIniciando(true);
-    try {
-      if (descartar !== undefined) await eliminarSesion(descartar);
-      const nueva = await crearSesion({ fecha_inicio: localNaiveNow() });
-      navigate(`/sesiones/${nueva.id}/cargar`);
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 409 && error.data?.sesion_id) {
-        setSesionAbierta(error.data.sesion_id);
-      } else {
-        toast.error(error instanceof ApiError ? error.detail : "No se pudo iniciar la sesión de evaluación.");
-      }
-    } finally {
-      setIniciando(false);
-    }
-  };
-
   return (
     <>
-      <div className="ciclo-barra">
-        <p className="ciclo-barra__texto">
-          {cerradas.length + enCarga.length === 0
-            ? `Todavía no hay sesiones ${MOMENTO_LABELS[momento].toLowerCase()} en este ciclo.`
-            : `${plural(cerradas.length, "sesión cerrada", "sesiones cerradas")}${
-                enCarga.length ? ` · ${plural(enCarga.length, "en carga", "en carga")}` : ""
-              }`}
-        </p>
-        <Button colorPalette="brand" size="sm" onClick={() => iniciar()} loading={iniciando}>
-          <IconPlus size={16} stroke={2.25} />
-          Iniciar sesión
-        </Button>
-      </div>
-
-      {enCarga.map((sesion) => (
-        <div key={sesion.id} className="ciclo-paso ciclo-paso--tarea">
-          <span className="ciclo-etapa__chip ciclo-etapa__chip--tarea">En carga</span>
-          <div className="ciclo-paso__texto">
-            <strong>Sesión del {formatDiaMes(sesion.fecha_inicio)}</strong>
-            <span>
-              {plural(sesion.evaluaciones, "evaluación confirmada", "evaluaciones confirmadas")}
-              {sesion.momento ? ` · ${MOMENTO_LABELS[sesion.momento].toLowerCase()}` : ""}
-            </span>
-          </div>
-          <Button size="sm" colorPalette="brand" onClick={() => navigate(`/sesiones/${sesion.id}/cargar`)}>
-            Continuar carga
-          </Button>
-        </div>
-      ))}
+      {enCarga ? (
+        <ProximoPaso
+          chip="En carga"
+          tono="tarea"
+          titulo={`Sesión del ${formatDiaMes(enCarga.fecha_inicio)} en carga`}
+          detalle={`${plural(enCarga.evaluaciones, "evaluación confirmada", "evaluaciones confirmadas")}${
+            enCarga.momento ? ` · ${MOMENTO_LABELS[enCarga.momento].toLowerCase()}` : ""
+          }`}
+          acciones={
+            <Button size="md" colorPalette="brand" onClick={() => navigate(`/sesiones/${enCarga.id}/cargar`)}>
+              Continuar carga
+            </Button>
+          }
+        />
+      ) : (
+        <ProximoPaso
+          chip={estado === "actual" ? "Ahora" : estado === "proxima" ? "Próxima" : "Hecha"}
+          tono={estado === "actual" ? "ok" : "neutro"}
+          titulo={`Cargar la CC ${nombre}`}
+          detalle={
+            (cerradas.length
+              ? `${plural(cerradas.length, "sesión cerrada", "sesiones cerradas")} en este ciclo.`
+              : `Todavía no hay sesiones ${nombre} en este ciclo.`) +
+            (etapa ? ` Planificada para el ${formatDiaMes(etapa.desde)}.` : "")
+          }
+          acciones={
+            <Button
+              size="md"
+              colorPalette={estado === "pasada" ? undefined : "brand"}
+              variant={estado === "pasada" ? "outline" : "solid"}
+              bg={estado === "pasada" ? "var(--panel)" : undefined}
+              onClick={iniciar}
+              loading={iniciando}>
+              <IconPlus size={18} stroke={2.25} />
+              Iniciar sesión
+            </Button>
+          }
+        />
+      )}
 
       <div className="ciclo__indicadores">
         <IndicadorCC titulo={titulo} actual={indicadores[indicador]} anterior={previo} anio={anterior?.anio} />
@@ -104,88 +98,114 @@ export function CicloSesiones({ momento }: { momento: MomentoCC }) {
         />
       </div>
 
-      <section className="ciclo-grupo" aria-labelledby={`grupo-${momento}`}>
-        <header className="ciclo-grupo__header">
-          <h2 id={`grupo-${momento}`}>
-            <span className={`ley ley--${momento.toLowerCase()}`} aria-hidden />
-            Sesiones {MOMENTO_LABELS[momento].toLowerCase()}
-          </h2>
-          {previo?.promedio != null && anterior && (
-            <span>
+      <ListaSesiones
+        id={`sesiones-${momento}`}
+        sesiones={cerradas}
+        derecha={
+          previo?.promedio != null &&
+          anterior && (
+            <span className="vientres__nada">
               {anioCorto(anterior.anio)}: CC {formatCC(previo.promedio, 1)}
             </span>
-          )}
-        </header>
-        {cerradas.length === 0 ? (
-          <p className="ciclo-etapa__vacio">
-            {etapa && estadoEtapa(etapa.desde, etapa.hasta, hoy) === "pasada"
-              ? `No hubo sesión ${MOMENTO_LABELS[momento].toLowerCase()}.`
-              : "Las sesiones de esas fechas se suman solas."}
-          </p>
-        ) : (
-          <ul className="ciclo-sesiones">
-            {cerradas.map((sesion) => (
-              <FilaSesion key={sesion.id} sesion={sesion} />
-            ))}
-          </ul>
-        )}
-      </section>
+          )
+        }
+        vacio={estado === "pasada" ? `No hubo sesión ${nombre}.` : "Las sesiones de esas fechas se suman solas."}
+      />
 
-      <Dialog.Root open={sesionAbierta !== null} onOpenChange={(details) => !details.open && setSesionAbierta(null)}>
-        <Portal>
-          <Dialog.Backdrop />
-          <Dialog.Positioner>
-            <Dialog.Content>
-              <Dialog.Header>
-                <Dialog.Title>Hay una sesión abierta</Dialog.Title>
-              </Dialog.Header>
-              <Dialog.Body>¿Querés continuar cargándola o descartarla para iniciar una nueva?</Dialog.Body>
-              <Dialog.Footer>
-                <Button colorPalette="brand" onClick={() => sesionAbierta !== null && navigate(`/sesiones/${sesionAbierta}/cargar`)}>
-                  Continuar cargando
-                </Button>
-                <Button
-                  colorPalette="red"
-                  loading={iniciando}
-                  onClick={() => {
-                    const id = sesionAbierta;
-                    setSesionAbierta(null);
-                    if (id !== null) void iniciar(id);
-                  }}>
-                  Descartar e iniciar nueva
-                </Button>
-              </Dialog.Footer>
-            </Dialog.Content>
-          </Dialog.Positioner>
-        </Portal>
-      </Dialog.Root>
+      {dialogo}
     </>
   );
 }
 
-export function FilaSesion({ sesion }: { sesion: SesionCiclo }) {
+type FiltroSesion = "TODAS" | "CRITICAS" | "SIN_DECIDIR";
+
+/** Sesiones de un momento en tabla, con filtros: la lista de las pestañas de CC. */
+function ListaSesiones({
+  id,
+  sesiones,
+  derecha,
+  vacio,
+}: {
+  id: string;
+  sesiones: SesionCiclo[];
+  derecha?: ReactNode;
+  vacio: string;
+}) {
   const { base } = useCiclo();
-  const conteo = porNivel(sesion.distribucion, sesion.fecha_inicio);
+  const [filtro, setFiltro] = useState<FiltroSesion>("TODAS");
+  const filas = sesiones.map((sesion) => ({ sesion, conteo: porNivel(sesion.distribucion, sesion.fecha_inicio) }));
+  const pasa = (f: FiltroSesion, fila: (typeof filas)[number]) =>
+    f === "TODAS" || (f === "CRITICAS" ? fila.conteo.critico > 0 : fila.sesion.sin_decidir > 0);
+  const visibles = filas.filter((fila) => pasa(filtro, fila));
+  const filtros = (
+    [
+      ["TODAS", "Todas"],
+      ["CRITICAS", "Con críticas"],
+      ["SIN_DECIDIR", "Sin decidir"],
+    ] as const
+  ).map(([valor, label]) => ({ valor, label, cuenta: filas.filter((fila) => pasa(valor, fila)).length }));
+
   return (
-    <li className="ciclo-sesion">
-      <Link to={`${base}/sesiones/${sesion.id}`} className="ciclo-sesion__fecha">
-        {formatDiaMes(sesion.fecha_inicio)}
-      </Link>
-      <span className="ciclo-sesion__dato">{plural(sesion.evaluaciones, "evaluación", "evaluaciones")}</span>
-      <span className="ciclo-sesion__dato">
-        CC <strong>{formatCC(sesion.cc_promedio, 1)}</strong>
-      </span>
-      <span className="ciclo-sesion__semaforo">
-        <BarraSemaforo conteo={conteo} />
-        <span>{conteo.critico ? plural(conteo.critico, "crítica", "críticas") : "Ninguna crítica"}</span>
-      </span>
-      {sesion.sin_decidir > 0 ? (
-        <Link to={`${base}/sesiones/${sesion.id}#recomendaciones`} className="ciclo-etapa__chip ciclo-etapa__chip--tarea">
-          {sesion.sin_decidir} sin decidir
-        </Link>
+    <SeccionLista
+      id={id}
+      titulo="Sesiones"
+      cantidad={sesiones.length}
+      derecha={derecha}
+      filtros={sesiones.length ? filtros : undefined}
+      filtro={filtro}
+      onFiltro={setFiltro}>
+      {visibles.length === 0 ? (
+        <p className="ciclo-etapa__vacio">{sesiones.length ? "No hay sesiones con ese filtro." : vacio}</p>
       ) : (
-        <span />
+        <div className="vientres__scroll">
+          <table className="vientres__tabla">
+            <thead>
+              <tr>
+                <th scope="col">Sesión</th>
+                <th scope="col">Evaluaciones</th>
+                <th scope="col">CC</th>
+                <th scope="col">Semáforo</th>
+                <th scope="col">Recomendaciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibles.map(({ sesion, conteo }) => (
+                <tr key={sesion.id} className="vientres__fila--link">
+                  <th scope="row">
+                    <Link to={`${base}/sesiones/${sesion.id}`}>{formatDiaMes(sesion.fecha_inicio)}</Link>
+                    {sesion.estado === "CANCELADA" && <small>Cancelada</small>}
+                  </th>
+                  <td data-label="Evaluaciones">{sesion.evaluaciones}</td>
+                  <td data-label="CC">
+                    {sesion.cc_promedio === null ? (
+                      <span className="vientres__nada">—</span>
+                    ) : (
+                      <strong>{formatCC(sesion.cc_promedio, 1)}</strong>
+                    )}
+                  </td>
+                  <td data-label="Semáforo">
+                    <span className="ciclo-sesion__semaforo">
+                      <BarraSemaforo conteo={conteo} />
+                      <span>{conteo.critico ? plural(conteo.critico, "crítica", "críticas") : "Ninguna crítica"}</span>
+                    </span>
+                  </td>
+                  <td data-label="Recomendaciones">
+                    {sesion.sin_decidir > 0 ? (
+                      <Link
+                        to={`${base}/sesiones/${sesion.id}#recomendaciones`}
+                        className="ciclo-etapa__chip ciclo-etapa__chip--tarea">
+                        {sesion.sin_decidir} sin decidir
+                      </Link>
+                    ) : (
+                      <span className="vientres__nada">Decididas</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-    </li>
+    </SeccionLista>
   );
 }
