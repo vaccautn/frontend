@@ -1,6 +1,6 @@
 import { usePageState } from "@/hooks/usePageState";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { MapaLotes } from "@/features/mapa/components/MapaLotes";
 import { useMapaLotes } from "@/features/mapa/hooks/useMapaLotes";
 import { useRecomendaciones } from "@/features/mapa/hooks/useRecomendaciones";
@@ -27,6 +27,21 @@ export function RodeoPage() {
     number | null
   >("rodeo.lote", null);
   const [loteHoverId, setLoteHoverId] = useState<number | null>(null);
+
+  // /rodeo?lote=N (por ejemplo, desde el historial) abre ese lote.
+  const [params, setParams] = useSearchParams();
+  const loteDelLink = params.get("lote");
+  useEffect(() => {
+    if (!loteDelLink) return;
+    setLoteSeleccionadoId(Number(loteDelLink));
+    setParams(
+      (actual) => {
+        actual.delete("lote");
+        return actual;
+      },
+      { replace: true },
+    );
+  }, [loteDelLink, setLoteSeleccionadoId, setParams]);
 
   const [busquedaCaravana, setBusquedaCaravana] = usePageState(
     "rodeo.busqueda",

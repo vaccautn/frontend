@@ -51,11 +51,6 @@ export const ActividadPage = lazy(() =>
     default: module.ActividadPage,
   })),
 );
-export const CamposPage = lazy(() =>
-  import("@/pages/CamposPage").then((module) => ({
-    default: module.CamposPage,
-  })),
-);
 export const CargaTablaPage = lazy(() =>
   import("@/pages/CargaTablaPage").then((module) => ({
     default: module.CargaTablaPage,
