@@ -6,7 +6,8 @@ import { BottomNav } from "./BottomNav";
 import { BuscadorAnimales } from "@/features/animales/components/BuscadorAnimales";
 import { AvisoServicio } from "@/features/ciclo/components/AvisoServicio";
 import { useAvisoServicio } from "@/features/ciclo/useAvisoServicio";
-import { BotonLector, LectorProvider } from "@/features/lector";
+import { LectorProvider } from "@/features/lector";
+import { CampoActivoProvider, CampoActual } from "@/features/campo/CampoActivo";
 import { ToastContainer, type IconProps } from "react-toastify";
 import {
   IconAlertTriangle,
@@ -84,50 +85,52 @@ export default function AppLayout() {
     pathname === "/rodeo" || pathname.startsWith("/rodeo/nuevo");
 
   return (
-    <LectorProvider>
-      <div className="app-shell">
-        <Sidebar
-          cicloConAviso={cicloConAviso}
-          isOpen={isSidebarOpen}
-          onToggle={() => setIsSidebarOpen((open) => !open)}
-        />
-        <div className="app-shell__main">
-          <header className="app-shell__topbar">
-            <BuscadorAnimales />
-            <BotonLector />
-          </header>
-          {/* Inicio y Ciclo ya muestran el aviso en su propia tarjeta. */}
-          {aviso &&
-            visibleEnBanda &&
-            !["/inicio", "/ciclo"].some((ruta) =>
-              pathname.startsWith(ruta),
-            ) && (
-              <AvisoServicio
-                aviso={aviso}
-                variante="banda"
-                onCerrar={aviso.nivel === "URGENTE" ? undefined : ocultar}
-              />
-            )}
-          <div className="app-shell__card">
-            <main
-              ref={contentRef}
-              className={`app-shell__content${isFullBleed ? " app-shell__content--full" : ""}`}
-            >
-              <div
-                className={`app-shell__content-inner${isFullBleed ? " app-shell__content-inner--full" : ""}`}
+    <CampoActivoProvider>
+      <LectorProvider>
+        <div className="app-shell">
+          <Sidebar
+            cicloConAviso={cicloConAviso}
+            isOpen={isSidebarOpen}
+            onToggle={() => setIsSidebarOpen((open) => !open)}
+          />
+          <div className="app-shell__main">
+            <header className="app-shell__topbar">
+              <CampoActual />
+              <BuscadorAnimales />
+            </header>
+            {/* Inicio y Ciclo ya muestran el aviso en su propia tarjeta. */}
+            {aviso &&
+              visibleEnBanda &&
+              !["/inicio", "/ciclo"].some((ruta) =>
+                pathname.startsWith(ruta),
+              ) && (
+                <AvisoServicio
+                  aviso={aviso}
+                  variante="banda"
+                  onCerrar={aviso.nivel === "URGENTE" ? undefined : ocultar}
+                />
+              )}
+            <div className="app-shell__card">
+              <main
+                ref={contentRef}
+                className={`app-shell__content${isFullBleed ? " app-shell__content--full" : ""}`}
               >
-                <Outlet />
-              </div>
-            </main>
+                <div
+                  className={`app-shell__content-inner${isFullBleed ? " app-shell__content-inner--full" : ""}`}
+                >
+                  <Outlet />
+                </div>
+              </main>
+            </div>
+            <BottomNav cicloConAviso={cicloConAviso} />
           </div>
-          <BottomNav cicloConAviso={cicloConAviso} />
+          <ToastContainer
+            position="bottom-right"
+            autoClose={3000}
+            icon={ToastIcono}
+          />
         </div>
-        <ToastContainer
-          position="bottom-right"
-          autoClose={3000}
-          icon={ToastIcono}
-        />
-      </div>
-    </LectorProvider>
+      </LectorProvider>
+    </CampoActivoProvider>
   );
 }

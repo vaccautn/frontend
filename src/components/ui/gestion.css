@@ -120,3 +120,120 @@
     transition: none;
   }
 }
+/* Campos y colaboradores: lista de campos con editar y eliminar. */
+.campos-lista {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+  padding: 0;
+}
+/* Solo las filas de campo: las de colaboradores tienen su propio estilo. */
+.campos-lista > li {
+  padding: 14px 12px 14px 18px;
+  background: var(--tile-bg);
+  border-radius: var(--radius-md);
+}
+.campos-lista__fila {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.campos-lista__detalle {
+  padding: 16px 4px 4px 0;
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.campos-lista__texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.campos-lista__texto strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-h);
+  font-size: 1.05rem;
+}
+.campos-lista__texto strong span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.campos-lista__texto strong svg {
+  flex-shrink: 0;
+  color: var(--accent-strong);
+}
+.campos-lista__texto > span {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+/* Campo de texto con su botón al lado, del ancho justo. */
+.campos-inline {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+}
+.campos-inline .chakra-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--input-bg);
+}
+.gestion-page .campos-inline .chakra-button {
+  min-height: 40px;
+  padding-inline: 20px;
+}
+.campos-colaboradores__titulo {
+  margin-bottom: 8px;
+  color: var(--text-h);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.campos-colaboradores {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+}
+.campos-colaboradores li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 52px;
+  padding: 6px 12px;
+}
+.campos-colaboradores li + li {
+  border-top: 1px solid var(--border);
+}
+.campos-colaboradores__persona {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.campos-colaboradores__persona strong {
+  margin-right: 6px;
+  color: var(--text-h);
+}
+.campos-colaboradores__rol {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+.campos-dialog header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.campos-dialog .gestion-form {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.campos-dialog .chakra-button {
+  min-height: 44px;
+  border-radius: var(--radius-full);
+}

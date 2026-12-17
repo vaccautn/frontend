@@ -9,14 +9,18 @@ import {
   Tooltip,
 } from "@chakra-ui/react";
 import {
+  IconCheck,
   IconFence,
+  IconHistory,
   IconMenu2,
   IconSelector,
   IconSettings,
   IconLogout,
+  IconMail,
   IconTimelineEvent,
 } from "@tabler/icons-react";
 import { getStoredUser, useAuth } from "@/features/auth";
+import { cambiarCampo, useCampoActivo } from "@/features/campo/contexto";
 import { VaccaIsotipo } from "@/components/ui/VaccaIsotipo";
 import { VacaIcon } from "@/utils/icons";
 
@@ -53,10 +57,17 @@ function getInitials(nombre: string, apellido: string) {
   return `${nombre.charAt(0)}${apellido.charAt(0)}`.toUpperCase();
 }
 
-export function Sidebar({ cicloConAviso = false, isOpen, onToggle }: SidebarProps) {
+export function Sidebar({
+  cicloConAviso = false,
+  isOpen,
+  onToggle,
+}: SidebarProps) {
   const user = getStoredUser();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { campos, activo, invitaciones, responderInvitacion } =
+    useCampoActivo();
+  const [respondiendo, setRespondiendo] = useState(false);
   const { logout } = useAuth();
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -128,7 +139,10 @@ export function Sidebar({ cicloConAviso = false, isOpen, onToggle }: SidebarProp
                   <span className="sidebar__icon">
                     {icon}
                     {conAviso && (
-                      <span className="sidebar__aviso" aria-label="Falta definir el servicio" />
+                      <span
+                        className="sidebar__aviso"
+                        aria-label="Falta definir el servicio"
+                      />
                     )}
                   </span>
                   {isOpen && label}
@@ -148,6 +162,57 @@ export function Sidebar({ cicloConAviso = false, isOpen, onToggle }: SidebarProp
 
       {user && (
         <div className="sidebar__footer">
+          {/* Invitaciones a campos: abierta, se responden acá; colapsada, un
+              aviso lleva a Configuración, donde están las mismas tarjetas. */}
+          {isOpen
+            ? invitaciones.map((inv) => (
+                <div className="sidebar__invitacion" key={inv.id}>
+                  <p>
+                    <strong>{inv.invitado_por}</strong> te invitó a{" "}
+                    <strong>{inv.campo}</strong>
+                  </p>
+                  <div>
+                    <button
+                      type="button"
+                      className="sidebar__invitacion-aceptar"
+                      disabled={respondiendo}
+                      onClick={() => {
+                        setRespondiendo(true);
+                        void responderInvitacion(inv.id, "aceptar").finally(
+                          () => setRespondiendo(false),
+                        );
+                      }}
+                    >
+                      Aceptar
+                    </button>
+                    <button
+                      type="button"
+                      disabled={respondiendo}
+                      onClick={() => {
+                        setRespondiendo(true);
+                        void responderInvitacion(inv.id, "rechazar").finally(
+                          () => setRespondiendo(false),
+                        );
+                      }}
+                    >
+                      Rechazar
+                    </button>
+                  </div>
+                </div>
+              ))
+            : invitaciones.length > 0 && (
+                <NavLink
+                  to="/configuracion?seccion=campos"
+                  className="sidebar__link"
+                  aria-label="Tenés invitaciones a campos"
+                  title="Tenés invitaciones a campos"
+                >
+                  <span className="sidebar__icon">
+                    <IconMail size={20} stroke={1.5} />
+                    <span className="sidebar__aviso" />
+                  </span>
+                </NavLink>
+              )}
           <Menu.Root
             positioning={{
               // Abierta: el menú sube y toma el ancho del botón. Colapsada: sale
@@ -164,16 +229,18 @@ export function Sidebar({ cicloConAviso = false, isOpen, onToggle }: SidebarProp
                 aria-label={`Cuenta de ${user.nombre} ${user.apellido}`}
                 title={isOpen ? undefined : `${user.nombre} ${user.apellido}`}
               >
-                <Avatar.Root
-                  size="sm"
-                  variant="solid"
-                  colorPalette="brand"
-                  className="sidebar__avatar"
-                >
-                  <Avatar.Fallback>
-                    {getInitials(user.nombre, user.apellido)}
-                  </Avatar.Fallback>
-                </Avatar.Root>
+                <span className="sidebar__icon">
+                  <Avatar.Root
+                    size="sm"
+                    variant="solid"
+                    colorPalette="brand"
+                    className="sidebar__avatar"
+                  >
+                    <Avatar.Fallback>
+                      {getInitials(user.nombre, user.apellido)}
+                    </Avatar.Fallback>
+                  </Avatar.Root>
+                </span>
                 {isOpen && (
                   <>
                     <div className="sidebar__user-info">
@@ -196,12 +263,6 @@ export function Sidebar({ cicloConAviso = false, isOpen, onToggle }: SidebarProp
             <Portal>
               <Menu.Positioner>
                 <Menu.Content className="sidebar__user-menu">
-                  <div className="sidebar__user-menu-header">
-                    <strong>
-                      {user.nombre} {user.apellido}
-                    </strong>
-                    <span>{formatRol(user.rol)}</span>
-                  </div>
                   {/* <Menu.Item
                     value="editar-perfil"
                     onSelect={() => {
@@ -210,12 +271,49 @@ export function Sidebar({ cicloConAviso = false, isOpen, onToggle }: SidebarProp
                     <IconUserEdit stroke={1.5} size={18} />
                     Editar perfil
                   </Menu.Item> */}
+                  <Menu.ItemGroup>
+                    <Menu.ItemGroupLabel className="sidebar__user-menu-label">
+                      Campo
+                    </Menu.ItemGroupLabel>
+                    <div className="sidebar__user-menu-campos">
+                      {campos.map((campo) => (
+                        <Menu.Item
+                          key={campo.id}
+                          value={`campo-${campo.id}`}
+                          aria-current={
+                            campo.id === activo?.id ? "true" : undefined
+                          }
+                          onSelect={() =>
+                            campo.id !== activo?.id && cambiarCampo(campo.id)
+                          }
+                        >
+                          <IconFence stroke={1.5} size={18} />
+                          <span className="sidebar__user-menu-campo">
+                            {campo.nombre}
+                          </span>
+                          {campo.id === activo?.id && (
+                            <IconCheck
+                              stroke={2}
+                              size={16}
+                              aria-label="Campo actual"
+                            />
+                          )}
+                        </Menu.Item>
+                      ))}
+                    </div>
+                  </Menu.ItemGroup>
                   <Menu.Separator />
-                  <Menu.Item value="campo" onSelect={() => navigate("/campo")}>
-                    <IconFence stroke={1.5} size={18} />
-                    Campo y colaboradores
+                  <Menu.Item
+                    value="historial"
+                    onSelect={() => navigate("/historial")}
+                  >
+                    <IconHistory stroke={1.5} size={18} />
+                    Historial
                   </Menu.Item>
-                  <Menu.Item value="configuracion" onSelect={() => navigate("/configuracion")}>
+                  <Menu.Item
+                    value="configuracion"
+                    onSelect={() => navigate("/configuracion")}
+                  >
                     <IconSettings stroke={1.5} size={18} />
                     Configuración
                   </Menu.Item>
