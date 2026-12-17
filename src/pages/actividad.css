@@ -1,0 +1,60 @@
+.historial__dia + .historial__dia {
+  margin-top: 24px;
+}
+.historial__dia h2 {
+  color: var(--text-h);
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.historial__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+.historial__item {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 12px;
+  padding: 12px 16px;
+  line-height: 1.5;
+}
+.historial__item + .historial__item {
+  border-top: 1px solid var(--border);
+}
+.historial__item time {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.historial__item strong {
+  color: var(--text-h);
+}
+.historial__item details summary {
+  min-height: 32px;
+  font-size: 0.875rem;
+}
+.historial__caravanas {
+  color: var(--text);
+  font-size: 0.875rem;
+}
+.historial__entidad {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--accent-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.historial__entidad:hover,
+.historial__caravanas a:hover {
+  text-decoration: underline;
+}
+.historial__caravanas a {
+  color: var(--accent-strong);
+}

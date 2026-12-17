@@ -71,7 +71,7 @@ export function CargaTablaPage() {
       toast.success(
         `${result.creados} animales cargados. La tanda quedó en el historial.`,
       );
-      navigate("/actividad");
+      navigate("/historial");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "No se pudo guardar la tanda",
