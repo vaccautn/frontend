@@ -1,4 +1,4 @@
-import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, CamposPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage } from "./LazyPages";
+import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage, ActividadPage } from "./LazyPages";
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { ErrorPage } from "@/pages/ErrorPage";
@@ -48,15 +48,12 @@ export const router = createBrowserRouter([
             element: <AppLayout />,
             children: [
               { path: "/inicio", element: <InicioPage /> },
-              // El historial pasó a ser una sección de Configuración.
-              {
-                path: "/actividad",
-                element: <Navigate to="/configuracion?seccion=historial" replace />,
-              },
+              { path: "/historial", element: <ActividadPage /> },
+              { path: "/actividad", element: <Navigate to="/historial" replace /> },
               { path: "/ciclo", element: <CicloPage />, children: cicloHijos },
               { path: "/ciclo/:id", element: <CicloPage />, children: cicloHijos },
               { path: "/configuracion", element: <ConfiguracionPage /> },
-              { path: "/campo", element: <CamposPage /> },
+              { path: "/campo", element: <Navigate to="/configuracion?seccion=campos" replace /> },
               { path: "/rodeo/carga-tabla", element: <CargaTablaPage /> },
               {
                 path: "/rodeo",

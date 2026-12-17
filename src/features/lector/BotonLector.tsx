@@ -24,8 +24,8 @@ const TEXTOS: Record<EstadoConexion, { etiqueta: string; accion: string }> = {
 };
 
 /**
- * Botón de la barra superior para conectar el VaccaWho, con el estado de la
- * conexión. Web Serial necesita un gesto del usuario para elegir el puerto, por
+ * Botón de Configuración para conectar el VaccaWho, con el estado de la
+ * conexión. La conexión vive en el layout y sigue activa al navegar. Web Serial necesita un gesto del usuario para elegir el puerto, por
  * eso la conexión arranca acá. Si el navegador no lo soporta, el botón queda
  * deshabilitado y al tocarlo explica por qué.
  */

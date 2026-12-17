@@ -83,20 +83,3 @@
   cursor: not-allowed;
   box-shadow: 0 0 0 1px rgba(23, 38, 28, 0.07);
 }
-
-@media (max-width: 800px) {
-  .boton-lector {
-    width: 48px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .boton-lector__texto {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
