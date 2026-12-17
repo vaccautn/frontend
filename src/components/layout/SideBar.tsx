@@ -12,6 +12,7 @@ import {
   IconCheck,
   IconFence,
   IconHistory,
+  IconHome,
   IconMenu2,
   IconSelector,
   IconSettings,
@@ -28,10 +29,15 @@ import { VacaIcon } from "@/utils/icons";
 const formatRol = (rol: string) =>
   rol.charAt(0).toUpperCase() + rol.slice(1).toLowerCase();
 
-// Inicio no está en la lista: se llega con el logo de arriba. Sesiones y
-// servicios se recorren desde el ciclo reproductivo; Campo, Configuración e
-// Historial (dentro de Configuración) están en el menú de la cuenta.
+// A Inicio también se llega con el logo de arriba. Sesiones y servicios se
+// recorren desde el ciclo reproductivo; Campo, Historial y Configuración están
+// en el menú de la cuenta.
 const navItems = [
+  {
+    label: "Inicio",
+    to: "/inicio",
+    icon: <IconHome size={20} stroke={1.5} />,
+  },
   {
     label: "Rodeo",
     to: "/rodeo",
