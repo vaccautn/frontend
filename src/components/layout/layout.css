@@ -278,7 +278,7 @@
 }
 
 .sidebar__user-menu [data-part="item"][data-highlighted] {
-  background: var(--verde-pastel);
+  background: var(--piedra);
 }
 
 .sidebar__user-menu-item--danger[data-part="item"] {

@@ -27,7 +27,7 @@
       rgba(74, 120, 86, 0.22),
       transparent 55%
     ),
-    var(--verde-pastel);
+    var(--piedra);
   box-shadow: inset 0 0 0 1px rgba(74, 120, 86, 0.12);
   overflow: hidden;
 }
@@ -446,7 +446,7 @@
   width: 46px;
   height: 46px;
   border-radius: var(--radius-md);
-  background: var(--verde-pastel);
+  background: var(--piedra);
   color: var(--accent-strong);
 }
 

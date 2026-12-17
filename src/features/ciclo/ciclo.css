@@ -536,7 +536,7 @@
 /* ── Pestañas del ciclo ──────────────────────────────────────────────── */
 
 .ciclo-indicador__delta--bien {
-  background: var(--verde-pastel);
+  background: var(--piedra);
   color: var(--verde-bosque);
 }
 
@@ -560,7 +560,7 @@
   flex-wrap: wrap;
   padding: 18px 22px;
   border-radius: var(--radius-md);
-  background: var(--verde-pastel);
+  background: var(--piedra);
 }
 
 .ciclo-banda__nombre {
@@ -1224,7 +1224,7 @@
 }
 
 .linea-servicio__tramo:nth-child(3) {
-  background: var(--verde-pastel);
+  background: var(--piedra);
   color: var(--verde-bosque);
 }
 

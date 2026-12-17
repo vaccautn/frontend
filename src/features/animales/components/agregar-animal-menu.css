@@ -82,7 +82,7 @@
 }
 
 .agregar-animal__menu [data-part="item"][data-highlighted] {
-  background: rgba(74, 120, 86, 0.08);
+  background: color-mix(in srgb, var(--piedra) 80%, transparent);
 }
 
 .agregar-animal__icono {
@@ -93,7 +93,7 @@
   width: 38px;
   height: 38px;
   border-radius: var(--radius-sm);
-  background: var(--verde-pastel);
+  background: var(--piedra);
   color: var(--accent-strong);
 }
 

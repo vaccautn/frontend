@@ -710,7 +710,7 @@
 }
 
 .rodeo-lote-selector__item[data-activo="true"] {
-  background: var(--verde-pastel, #eef4ee);
+  background: var(--piedra);
 }
 
 .rodeo-lote-selector__item-label {

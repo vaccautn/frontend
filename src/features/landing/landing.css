@@ -138,7 +138,7 @@
   background: var(--panel);
 }
 .landing-btn-ghost:hover {
-  background: var(--verde-pastel);
+  background: var(--piedra);
 }
 .landing-btn-sm {
   min-height: 42px;
@@ -206,7 +206,7 @@
   z-index: 0;
   inset: -35px -20px 15px 35px;
   border-radius: 45% 45% 18% 20%;
-  background: var(--verde-pastel);
+  background: var(--piedra);
 }
 .landing-hero-product .landing-product-frame {
   position: relative;
@@ -340,7 +340,7 @@
     background 160ms;
 }
 .landing-capture-options button:hover {
-  background: var(--verde-pastel);
+  background: var(--piedra);
   color: var(--text-h);
 }
 .landing-capture-options button[aria-pressed="true"] {
@@ -430,7 +430,7 @@
   width: 48px;
   height: 48px;
   border-radius: var(--radius-md);
-  background: var(--verde-pastel);
+  background: var(--piedra);
   color: var(--accent-strong);
   display: grid;
   place-items: center;
@@ -500,7 +500,7 @@
 }
 .landing-ia {
   background: var(--verde-bosque);
-  color: var(--verde-pastel);
+  color: var(--piedra);
 }
 .landing-ia-inner {
   display: grid;
@@ -521,7 +521,7 @@
   max-width: 25ch;
 }
 .landing-ia .landing-eyebrow {
-  color: var(--verde-pastel);
+  color: var(--piedra);
 }
 .landing-ia p:not(.landing-eyebrow) {
   max-width: 80ch;
@@ -555,7 +555,7 @@
 .landing-stack span {
   border-radius: var(--radius-full);
   padding: 6px 12px;
-  background: var(--verde-pastel);
+  background: var(--piedra);
   color: var(--accent-strong);
   font-size: 0.7rem;
   font-weight: 650;
@@ -610,7 +610,7 @@
   margin-top: 8px !important;
 }
 .landing-cta {
-  background: var(--verde-pastel);
+  background: var(--piedra);
   padding: 62px 0;
 }
 .landing-cta-inner {
