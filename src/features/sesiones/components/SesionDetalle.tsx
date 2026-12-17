@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Dialog, Menu, Portal, Spinner } from "@chakra-ui/react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import { IconChevronLeft, IconDots, IconTrash } from "@tabler/icons-react";
+import { IconDots, IconTrash } from "@tabler/icons-react";
 import { deltaCC } from "@/features/ciclo/indicadores";
 import { formatFechaLarga } from "@/features/ciclo/fechas";
 import type { CicloDetalle } from "@/features/ciclo/types";
@@ -37,8 +37,6 @@ type Props = {
   sesionId: number;
   /** Ciclo de la sesión, para comparar con el mismo momento del anterior. */
   ciclo?: CicloDetalle["ciclo"] & { anterior: CicloDetalle["anterior"] };
-  /** Dentro del ciclo: a qué paso vuelve. El título pasa a ser h2. */
-  volver?: { to: string; label: string };
   /** Se llama después de eliminar la sesión. */
   onEliminada: () => void;
   /** Se llama cuando cambia el momento (la sesión se muda de paso). */
@@ -48,7 +46,7 @@ type Props = {
 /** Detalle de una sesión cerrada o cancelada: dashboard, recomendaciones y
  * evaluaciones. Se usa debajo de la línea de tiempo del listado y en la ruta
  * /sesiones/:id. */
-export function SesionDetalle({ sesionId, ciclo, volver, onEliminada, onCambio }: Props) {
+export function SesionDetalle({ sesionId, ciclo, onEliminada, onCambio }: Props) {
   const requestGenerationRef = useRef(0);
   const activeSesionIdRef = useRef(sesionId);
   const [retryGeneration, setRetryGeneration] = useState(0);
@@ -292,7 +290,6 @@ export function SesionDetalle({ sesionId, ciclo, volver, onEliminada, onCambio }
       : sesion?.momento === "PRE_SERVICIO"
         ? ciclo?.anterior?.cc_preservicio
         : undefined;
-  const Titulo = volver ? "h2" : "h1";
   const deltaMomento = deltaCC(dashboard.data?.promedio ?? null, previo?.promedio, ciclo?.anterior?.anio);
 
   return (
@@ -337,12 +334,6 @@ export function SesionDetalle({ sesionId, ciclo, volver, onEliminada, onCambio }
 
       {status === "ready" && sesion && (
         <>
-          {volver && (
-            <Link to={volver.to} className="ciclo-volver">
-              <IconChevronLeft size={16} stroke={2.25} aria-hidden />
-              {volver.label}
-            </Link>
-          )}
           <header className="ciclo__header">
             <div>
               <MomentoSesionSelect
@@ -356,7 +347,7 @@ export function SesionDetalle({ sesionId, ciclo, volver, onEliminada, onCambio }
                   }
                 }}
               />
-              <Titulo id="sesion-detail-title">{formatFechaLarga(sesion.fecha_inicio)}</Titulo>
+              <h1 id="sesion-detail-title">{formatFechaLarga(sesion.fecha_inicio)}</h1>
               <p className="ciclo__meta">
                 {sesion.estado === "CANCELADA" ? "Cancelada" : "Cerrada"} ·{" "}
                 {evaluaciones.length} evaluación{evaluaciones.length === 1 ? "" : "es"} · empezó a las{" "}
