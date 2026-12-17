@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Button, CloseButton, Popover, Portal } from "@chakra-ui/react";
+import { useSyncExternalStore, type ReactNode } from "react";
+import { Button, CloseButton, Drawer, Popover, Portal } from "@chakra-ui/react";
 import { IconId } from "@tabler/icons-react";
 import "./ficha.css";
 
@@ -13,8 +13,18 @@ type FichaProps = {
   children: ReactNode;
 };
 
+// Mismo corte que el layout para celular.
+const CELULAR = "(max-width: 800px)";
+const suscribir = (aviso: () => void) => {
+  const consulta = window.matchMedia(CELULAR);
+  consulta.addEventListener("change", aviso);
+  return () => consulta.removeEventListener("change", aviso);
+};
+const esCelular = () => window.matchMedia(CELULAR).matches;
+
 /** Ficha de datos: un botón que abre un panel flotante sobre el contenido
- * (no lo desplaza), con título, filas etiqueta–valor y acciones. */
+ * (no lo desplaza), con título, filas etiqueta–valor y acciones. Editando en
+ * el celular, el formulario no entra en el panel: se abre desde abajo. */
 export function Ficha({
   titulo,
   abierta,
@@ -22,6 +32,40 @@ export function Ficha({
   editando = false,
   children,
 }: FichaProps) {
+  const celular = useSyncExternalStore(suscribir, esCelular);
+  const trigger = (
+    <Button variant="outline" bg="var(--panel)" className="ficha__trigger">
+      <IconId size={18} stroke={1.5} />
+      {abierta ? "Ocultar ficha" : "Ver ficha"}
+    </Button>
+  );
+
+  if (celular && editando && abierta) {
+    return (
+      <Drawer.Root
+        open
+        placement="bottom"
+        onOpenChange={(details) => onAbiertaChange(details.open)}
+      >
+        <Drawer.Trigger asChild>{trigger}</Drawer.Trigger>
+        <Portal>
+          <Drawer.Backdrop className="sesion-edit__backdrop" />
+          <Drawer.Positioner>
+            <Drawer.Content className="ficha ficha--editando ficha--panel">
+              <div className="ficha__header">
+                <Drawer.Title className="ficha__titulo">{titulo}</Drawer.Title>
+                <Drawer.CloseTrigger asChild>
+                  <CloseButton size="sm" aria-label="Cerrar ficha" />
+                </Drawer.CloseTrigger>
+              </div>
+              {children}
+            </Drawer.Content>
+          </Drawer.Positioner>
+        </Portal>
+      </Drawer.Root>
+    );
+  }
+
   return (
     <Popover.Root
       open={abierta}
@@ -29,17 +73,14 @@ export function Ficha({
       closeOnInteractOutside={!editando}
       positioning={{ placement: "bottom-start", gutter: 8 }}
       lazyMount
-      unmountOnExit>
-      <Popover.Trigger asChild>
-        <Button variant="outline" bg="var(--panel)" className="ficha__trigger">
-          <IconId size={18} stroke={1.5} />
-          {abierta ? "Ocultar ficha" : "Ver ficha"}
-        </Button>
-      </Popover.Trigger>
+      unmountOnExit
+    >
+      <Popover.Trigger asChild>{trigger}</Popover.Trigger>
       <Portal>
         <Popover.Positioner>
           <Popover.Content
-            className={`ficha${editando ? " ficha--editando" : ""}`}>
+            className={`ficha${editando ? " ficha--editando" : ""}`}
+          >
             <div className="ficha__header">
               <Popover.Title className="ficha__titulo">{titulo}</Popover.Title>
               <Popover.CloseTrigger asChild>
