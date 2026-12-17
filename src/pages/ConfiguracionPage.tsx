@@ -1,19 +1,20 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { Button, Field, Input, NativeSelect } from "@chakra-ui/react";
-import { IconArrowRight, IconFence } from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import { normalizeBackendDetail, updateStoredUser, useAuth } from "@/features/auth";
 import { actualizarConfiguracion, getConfiguracion } from "@/features/ciclo/cicloService";
 import type { Configuracion, ConfiguracionCiclo } from "@/features/ciclo/types";
 import { ApiError } from "@/services/httpClient";
-import { ActividadPage } from "./ActividadPage";
+import { CamposPage } from "./CamposPage";
+import { BotonLector } from "@/features/lector";
 import "@/features/configuracion/configuracion.css";
 
 const SECCIONES = [
   { id: "ciclo", label: "Ciclo reproductivo" },
   { id: "visualizacion", label: "Visualización" },
-  { id: "historial", label: "Historial" },
+  { id: "campos", label: "Campos y colaboradores" },
+  { id: "lector", label: "Lector" },
 ] as const;
 
 type SeccionId = (typeof SECCIONES)[number]["id"];
@@ -38,13 +39,14 @@ const CAMPOS_VENTANA: { campo: CampoDias; label: string; ayuda: string }[] = [
 ];
 
 /** Configuración: lo del ciclo es del campo (lo comparten sus miembros); la
- * escala, de cada usuario. El historial de actividad vive acá porque es una
- * función del sistema, no del negocio. Campo y miembros se gestionan en
- * /campo. */
+ * escala, de cada usuario. Campos y colaboradores también viven
+ * acá (/campo redirige); cambiar de campo se hace desde el menú de la cuenta. */
 export function ConfiguracionPage() {
   const [params, setParams] = useSearchParams();
   const seccion: SeccionId =
     SECCIONES.find((s) => s.id === params.get("seccion"))?.id ?? "ciclo";
+  // El historial era una sección de Configuración; ahora tiene su página.
+  if (params.get("seccion") === "historial") return <Navigate to="/historial" replace />;
 
   return (
     <section className="configuracion">
@@ -64,20 +66,34 @@ export function ConfiguracionPage() {
               {label}
             </button>
           ))}
-          <Link to="/campo" className="configuracion__tab configuracion__tab--link">
-            <IconFence size={16} stroke={1.75} />
-            Campo y colaboradores
-            <IconArrowRight size={14} stroke={1.75} />
-          </Link>
         </nav>
 
         <div className="configuracion__contenido">
-          {seccion === "historial" ? (
-            <ActividadPage />
+          {seccion === "campos" ? (
+            <CamposPage />
+          ) : seccion === "lector" ? (
+            <SeccionLector />
           ) : (
             <SeccionesConDatos seccion={seccion} />
           )}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function SeccionLector() {
+  return (
+    <section className="gestion-page">
+      <div className="section-header">
+        <h1>Lector</h1>
+      </div>
+      <p className="gestion-page__intro">
+        Conectá el lector de caravanas VaccaWho para buscar animales y cargar evaluaciones leyendo el tag. La
+        conexión sigue activa mientras navegás por la aplicación. Funciona en Chrome o Edge de escritorio.
+      </p>
+      <div>
+        <BotonLector />
       </div>
     </section>
   );

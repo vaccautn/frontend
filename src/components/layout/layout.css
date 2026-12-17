@@ -241,23 +241,6 @@
   color: var(--nav-text);
 }
 
-.sidebar__user-menu-header {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0.45rem 0.7rem 0.55rem;
-}
-
-.sidebar__user-menu-header strong {
-  color: var(--text-h);
-  font-size: 0.88rem;
-}
-
-.sidebar__user-menu-header span {
-  color: var(--text);
-  font-size: 0.78rem;
-}
-
 .sidebar__user-menu {
   min-width: 190px;
   background: var(--panel);
@@ -290,6 +273,66 @@
   color: var(--danger);
 }
 
+.sidebar__user-menu-label {
+  padding: 0.35rem 0.7rem 0.2rem;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Invitación a un campo, con la respuesta ahí mismo. */
+.sidebar__invitacion {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 0.5rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--verde-pastel);
+  color: var(--text-h);
+  font-size: 0.85rem;
+}
+
+.sidebar__invitacion div {
+  display: flex;
+  gap: 6px;
+}
+
+.sidebar__invitacion button {
+  flex: 1;
+  min-height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--panel);
+  color: var(--text-h);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sidebar__invitacion button.sidebar__invitacion-aceptar {
+  border-color: transparent;
+  background: var(--accent-strong);
+  color: #fff;
+}
+
+.sidebar__invitacion button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Muchos campos: la lista scrollea y el resto del menú queda a la vista. */
+.sidebar__user-menu-campos {
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.sidebar__user-menu-campo {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sidebar__user-menu [data-part="separator"] {
   margin: 0.3rem 0;
   border-color: var(--border);
@@ -307,13 +350,19 @@
 }
 
 /* El buscador va centrado sobre la tarjeta del contenido. */
+/* Nombre del campo a la izquierda y buscador centrado. */
 .app-shell__topbar {
   flex: 0 0 72px;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px) minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
   gap: 12px;
   padding: 0 8px;
+}
+
+.app-shell__topbar > :not(.campo-actual) {
+  grid-column: 2;
+  justify-self: center;
 }
 
 /* Contenido: solo la esquina superior izquierda redondeada; sombra en capas
@@ -460,6 +509,7 @@
 
   .app-shell__topbar {
     flex-basis: 64px;
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
     padding: 0 1rem;
   }
 
