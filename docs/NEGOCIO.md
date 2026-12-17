@@ -71,8 +71,14 @@ Cada sesión tiene un **momento** en el ciclo, que decide qué recomendaciones s
 - **Otro momento:** fuera de esas ventanas (por ejemplo, durante o después del servicio).
 
 El sistema lo sugiere por la fecha y el productor lo cambia en el detalle de la sesión. Las ventanas se
-configuran. Las sesiones de un ciclo se ven en la pestaña **Sesiones** de Ciclo, agrupadas por momento y
-comparadas con el mismo momento del ciclo anterior.
+configuran. Las sesiones de un ciclo se ven en su paso del ciclo (**CC pre-parto** o **CC pre-servicio**),
+comparadas con el mismo momento del ciclo anterior; las de otro momento, en el Resumen. El detalle de una
+sesión se abre dentro del ciclo, con su paso marcado.
+
+**Cómo se recorre un ciclo.** La pantalla de Ciclo tiene tres niveles: arriba la banda del ciclo (en qué
+año estás, con el anterior y el siguiente), después los pasos del ciclo en el orden del año (Resumen, CC
+pre-parto, Parición, CC pre-servicio, Servicio y tacto; cada uno dice si está hecho, si es hoy o si viene)
+y abajo el contenido del paso elegido, unido a su pestaña. El Resumen conserva la línea de tiempo.
 
 ## Recomendaciones de manejo
 

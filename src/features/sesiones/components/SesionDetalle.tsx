@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Dialog, Menu, Portal, Spinner } from "@chakra-ui/react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import { IconDots, IconTrash } from "@tabler/icons-react";
+import { IconChevronLeft, IconDots, IconTrash } from "@tabler/icons-react";
 import { deltaCC } from "@/features/ciclo/indicadores";
-import { formatDiaMes, formatFechaLarga } from "@/features/ciclo/fechas";
-import { nombreCiclo, type CicloDetalle } from "@/features/ciclo/types";
+import { formatFechaLarga } from "@/features/ciclo/fechas";
+import type { CicloDetalle } from "@/features/ciclo/types";
 import { normalizeBackendDetail } from "@/features/auth";
 import {
   anularEvaluacionCcEnSesion,
@@ -35,16 +35,20 @@ type DetailStatus = "loading" | "ready" | "error" | "stale" | "ineligible";
 
 type Props = {
   sesionId: number;
-  /** Ciclo de la sesión, para las migas y la comparación con el anterior. */
+  /** Ciclo de la sesión, para comparar con el mismo momento del anterior. */
   ciclo?: CicloDetalle["ciclo"] & { anterior: CicloDetalle["anterior"] };
+  /** Dentro del ciclo: a qué paso vuelve. El título pasa a ser h2. */
+  volver?: { to: string; label: string };
   /** Se llama después de eliminar la sesión. */
   onEliminada: () => void;
+  /** Se llama cuando cambia el momento (la sesión se muda de paso). */
+  onCambio?: () => void;
 };
 
 /** Detalle de una sesión cerrada o cancelada: dashboard, recomendaciones y
  * evaluaciones. Se usa debajo de la línea de tiempo del listado y en la ruta
  * /sesiones/:id. */
-export function SesionDetalle({ sesionId, ciclo, onEliminada }: Props) {
+export function SesionDetalle({ sesionId, ciclo, volver, onEliminada, onCambio }: Props) {
   const requestGenerationRef = useRef(0);
   const activeSesionIdRef = useRef(sesionId);
   const [retryGeneration, setRetryGeneration] = useState(0);
@@ -288,6 +292,7 @@ export function SesionDetalle({ sesionId, ciclo, onEliminada }: Props) {
       : sesion?.momento === "PRE_SERVICIO"
         ? ciclo?.anterior?.cc_preservicio
         : undefined;
+  const Titulo = volver ? "h2" : "h1";
   const deltaMomento = deltaCC(dashboard.data?.promedio ?? null, previo?.promedio, ciclo?.anterior?.anio);
 
   return (
@@ -332,12 +337,11 @@ export function SesionDetalle({ sesionId, ciclo, onEliminada }: Props) {
 
       {status === "ready" && sesion && (
         <>
-          {ciclo && (
-            <nav className="migas" aria-label="Ubicación">
-              <Link to={`/ciclo/${ciclo.id}`}>{nombreCiclo(ciclo.anio)}</Link>›
-              <Link to={`/ciclo/${ciclo.id}/sesiones`}>Sesiones</Link>›
-              <span>{formatDiaMes(sesion.fecha_inicio)}</span>
-            </nav>
+          {volver && (
+            <Link to={volver.to} className="ciclo-volver">
+              <IconChevronLeft size={16} stroke={2.25} aria-hidden />
+              {volver.label}
+            </Link>
           )}
           <header className="ciclo__header">
             <div>
@@ -345,13 +349,14 @@ export function SesionDetalle({ sesionId, ciclo, onEliminada }: Props) {
                 sesion={sesion}
                 onCambio={(actualizada) => {
                   setSesion(actualizada);
+                  onCambio?.();
                   if (actualizada.estado === "CERRADA") {
                     setRecLoading(true);
                     cargarRecomendaciones();
                   }
                 }}
               />
-              <h1 id="sesion-detail-title">{formatFechaLarga(sesion.fecha_inicio)}</h1>
+              <Titulo id="sesion-detail-title">{formatFechaLarga(sesion.fecha_inicio)}</Titulo>
               <p className="ciclo__meta">
                 {sesion.estado === "CANCELADA" ? "Cancelada" : "Cerrada"} ·{" "}
                 {evaluaciones.length} evaluación{evaluaciones.length === 1 ? "" : "es"} · empezó a las{" "}

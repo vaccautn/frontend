@@ -3,17 +3,20 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@chakra-ui/react";
 import { formatCC } from "@/features/configuracion/escalaCC";
 import { ESTADO_SERVICIO_LABELS } from "@/features/servicios/constants";
+import { FilaSesion } from "./CicloSesiones";
 import { CicloTimeline } from "./CicloTimeline";
 import { Indicador, IndicadorCC } from "./Indicador";
 import { delta, useCiclo } from "../indicadores";
 import { estadoEtapa, formatDiaMes, formatRango, relativoA } from "../fechas";
 import { MOMENTO_LABELS, type CicloDetalle, type Etapa, type MomentoSesion } from "../types";
 
-/** Pestaña Resumen: la línea del ciclo, los indicadores y una tarjeta por etapa. */
+/** Resumen: la línea del ciclo, los indicadores, una tarjeta por etapa y
+ * las sesiones de otro momento, que no caen en ningún paso. */
 export function CicloResumen() {
   const { detalle, base } = useCiclo();
   const { anterior, indicadores } = detalle;
   const { prenez } = indicadores;
+  const otras = detalle.sesiones.filter((s) => s.estado !== "ABIERTA" && (s.momento ?? "OTRO") === "OTRO");
 
   return (
     <>
@@ -48,6 +51,22 @@ export function CicloResumen() {
           <TarjetaEtapa key={etapa.clave} etapa={etapa} detalle={detalle} />
         ))}
       </div>
+
+      {otras.length > 0 && (
+        <section className="ciclo-grupo" aria-labelledby="grupo-otras">
+          <header className="ciclo-grupo__header">
+            <h2 id="grupo-otras">
+              <span className="ley ley--otro" aria-hidden />
+              Sesiones de otro momento
+            </h2>
+          </header>
+          <ul className="ciclo-sesiones">
+            {otras.map((sesion) => (
+              <FilaSesion key={sesion.id} sesion={sesion} />
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }
@@ -73,7 +92,7 @@ function TarjetaEtapa({ etapa, detalle }: { etapa: Etapa; detalle: CicloDetalle 
       <ul className="ciclo-etapa__lista">
         {sesiones.map((s) => (
           <li key={s.id}>
-            <Link to={`/sesiones/${s.id}`}>Sesión del {formatDiaMes(s.fecha_inicio)}</Link>
+            <Link to={`${base}/sesiones/${s.id}`}>Sesión del {formatDiaMes(s.fecha_inicio)}</Link>
             <span>
               {s.evaluaciones} {s.evaluaciones === 1 ? "evaluación" : "evaluaciones"}
               {s.cc_promedio !== null && ` · CC ${formatCC(s.cc_promedio, 1)}`}

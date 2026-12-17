@@ -1,4 +1,4 @@
-import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, CamposPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage } from "./LazyPages";
+import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, CamposPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloSesion, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage } from "./LazyPages";
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { ErrorPage } from "@/pages/ErrorPage";
@@ -9,13 +9,18 @@ import AppLayout from "@/components/layout/AppLayout";
 
 import { RedirectAnimalDetail } from "./RedirectAnimalDetail";
 import { RedirectSesiones } from "./RedirectSesiones";
+import { RedirectSesionesDelCiclo } from "@/features/ciclo/components/RedirectSesionesDelCiclo";
 
-// Sesiones y servicios viven dentro de un ciclo: son pestañas de Ciclo.
+// Todo vive dentro de un ciclo: el resumen y un paso por etapa, en el orden
+// del año. Las sesiones de CC se abren dentro del ciclo.
 const cicloHijos = [
   { index: true, element: <CicloResumen /> },
-  { path: "sesiones", element: <CicloSesiones /> },
+  { path: "preparto", element: <CicloSesiones momento="PRE_PARTO" /> },
   { path: "paricion", element: <CicloParicion /> },
+  { path: "preservicio", element: <CicloSesiones momento="PRE_SERVICIO" /> },
   { path: "servicio", element: <CicloServicio /> },
+  { path: "sesiones", element: <RedirectSesionesDelCiclo /> },
+  { path: "sesiones/:sesionId", element: <CicloSesion /> },
 ];
 
 export const router = createBrowserRouter([

@@ -55,7 +55,7 @@ export function CicloTimeline({ detalle, base }: { detalle: CicloDetalle; base: 
   const puntoSesion = (sesion: SesionCiclo) => (
     <Link
       key={sesion.id}
-      to={`/sesiones/${sesion.id}`}
+      to={`${base}/sesiones/${sesion.id}`}
       className={`ciclo-linea__sesion ciclo-linea__sesion--${(sesion.momento ?? "OTRO").toLowerCase()}`}
       style={{ left: `${pos(sesion.fecha_inicio)}%` }}
       title={`Sesión del ${formatDiaMes(sesion.fecha_inicio)} · ${sesion.evaluaciones} evaluaciones${

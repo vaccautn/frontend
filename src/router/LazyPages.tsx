@@ -75,6 +75,12 @@ export const CicloResumen = lazy(() =>
     default: module.CicloResumen,
   })),
 );
+export const CicloSesion = lazy(() =>
+  import("@/features/ciclo/components/CicloSesion").then((module) => ({
+    default: module.CicloSesion,
+  })),
+);
+
 export const CicloSesiones = lazy(() =>
   import("@/features/ciclo/components/CicloSesiones").then((module) => ({
     default: module.CicloSesiones,
