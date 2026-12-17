@@ -1,40 +1,34 @@
-import { useEffect, useState, type ComponentProps } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { getCiclo, getCiclos } from "@/features/ciclo/cicloService";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { getCiclos } from "@/features/ciclo/cicloService";
 import { diaDe } from "@/features/ciclo/fechas";
 import { SesionDetalle } from "@/features/sesiones/components/SesionDetalle";
 import { getSesion } from "@/features/sesiones/services/sesionesService";
-import "@/features/sesiones/components/sesiones.css";
 
-type CicloDeSesion = ComponentProps<typeof SesionDetalle>["ciclo"];
-
-/** Detalle de una sesión, colgado de su ciclo (migas y comparación con el
- * mismo momento del ciclo anterior). */
+/** /sesiones/:id: la sesión vive dentro de su ciclo, así que lleva ahí
+ * (/ciclo/:ciclo/sesiones/:id). Si no cae en ningún ciclo, se muestra sola. */
 export function SesionDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { hash } = useLocation();
   const navigate = useNavigate();
-  const [ciclo, setCiclo] = useState<CicloDeSesion>();
+  const [sinCiclo, setSinCiclo] = useState(false);
 
   useEffect(() => {
     let activo = true;
     Promise.all([getSesion(Number(id)), getCiclos()])
       .then(([sesion, ciclos]) => {
+        if (!activo) return;
         const dia = diaDe(sesion.fecha_inicio);
         const delCiclo = ciclos.find((c) => diaDe(c.fecha_inicio) <= dia && dia <= diaDe(c.fecha_tacto));
-        return delCiclo ? getCiclo(delCiclo.id) : null;
+        if (delCiclo) navigate(`/ciclo/${delCiclo.id}/sesiones/${id}${hash}`, { replace: true });
+        else setSinCiclo(true);
       })
-      .then((detalle) => activo && detalle && setCiclo({ ...detalle.ciclo, anterior: detalle.anterior }))
-      .catch(() => undefined); // Sin ciclo la sesión se ve igual, sin migas.
+      .catch(() => activo && setSinCiclo(true)); // SesionDetalle muestra el error.
     return () => {
       activo = false;
     };
-  }, [id]);
+  }, [id, hash, navigate]);
 
-  return (
-    <SesionDetalle
-      sesionId={Number(id)}
-      ciclo={ciclo}
-      onEliminada={() => navigate(ciclo ? `/ciclo/${ciclo.id}/sesiones` : "/ciclo/sesiones")}
-    />
-  );
+  if (!sinCiclo) return <p role="status">Cargando sesión…</p>;
+  return <SesionDetalle sesionId={Number(id)} onEliminada={() => navigate("/ciclo")} />;
 }

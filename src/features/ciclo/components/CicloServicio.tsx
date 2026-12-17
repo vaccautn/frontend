@@ -60,7 +60,7 @@ export function CicloServicio() {
             estén en ellos cuando arranque.
           </span>
         </div>
-        <Button size="sm" colorPalette="brand" onClick={() => setParams({ definir: "1" }, { replace: true })}>
+        <Button size="md" colorPalette="brand" onClick={() => setParams({ definir: "1" }, { replace: true })}>
           Definir servicio
         </Button>
       </div>
@@ -87,6 +87,7 @@ export function CicloServicio() {
       <ServicioDelCiclo
         key={elegido.id}
         servicioId={elegido.id}
+        tactoInicial={params.get("tacto") === "1"}
         onAgregarServicio={() => setParams({ definir: "1" }, { replace: true })}
         onEliminado={() => navigate(`${base}/servicio`, { replace: true })}
       />

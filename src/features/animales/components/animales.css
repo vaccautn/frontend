@@ -102,7 +102,7 @@
 }
 
 .animales-table__row:hover {
-  background: rgba(74, 120, 86, 0.06);
+  background: color-mix(in srgb, var(--piedra) 70%, transparent);
 }
 
 .animales-table__group-row td {
@@ -318,7 +318,7 @@
 
 .animal-detail__action:hover {
   color: var(--accent-strong);
-  background: var(--verde-pastel);
+  background: var(--piedra);
   opacity: 1;
 }
 
@@ -495,7 +495,7 @@
 }
 
 .animal-imagenes__add-thumb:hover {
-  background: var(--verde-pastel);
+  background: var(--piedra);
   border-color: var(--accent);
   color: var(--accent-strong);
 }
@@ -754,7 +754,7 @@
 }
 
 .animal-evaluacion__valor-menu [data-part="item"][data-highlighted] {
-  background: var(--verde-pastel);
+  background: var(--piedra);
 }
 
 .animal-evaluacion__footer {
@@ -1101,7 +1101,7 @@
 }
 
 .animales-filtros__dropdown-menu [data-part="item"][data-highlighted] {
-  background: var(--verde-pastel);
+  background: var(--piedra);
 }
 
 .animales-filtros__dropdown-menu [data-part="separator"] {
@@ -1397,7 +1397,7 @@
 }
 
 .animal-evaluaciones-table__row--expanded {
-  background: rgba(74, 120, 86, 0.06);
+  background: color-mix(in srgb, var(--piedra) 70%, transparent);
 }
 
 .animal-evaluaciones-table__col-toggle {
@@ -1419,7 +1419,7 @@
 .animal-evaluaciones-table__expand-row td {
   padding: 0;
   border-bottom: 1px solid var(--border);
-  background: rgba(74, 120, 86, 0.03);
+  background: color-mix(in srgb, var(--piedra) 40%, transparent);
   cursor: default;
 }
 
@@ -1855,7 +1855,7 @@
 }
 
 .animales-table__row:has(.vacca-checkbox:checked) {
-  background: var(--verde-pastel);
+  background: var(--piedra);
 }
 
 /* Recarga por cambio de filtro o página: se atenúa sin desmontar la tabla. */

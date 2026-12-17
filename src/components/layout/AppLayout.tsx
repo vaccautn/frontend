@@ -43,10 +43,13 @@ export default function AppLayout() {
   const cicloConAviso =
     aviso?.nivel === "ADVERTENCIA" || aviso?.nivel === "URGENTE";
   const contentRef = useRef<HTMLElement>(null);
+  // Las pestañas del ciclo son una sola pantalla: al cambiar de pestaña el
+  // scroll no se restaura, solo cambia el contenido del panel.
+  const scrollKey = pathname.replace(/^(\/ciclo(?:\/\d+)?)\/.*$/, "$1");
   useLayoutEffect(() => {
     const main = contentRef.current;
     if (!main) return;
-    const key = `vacca.scroll.${pathname}`;
+    const key = `vacca.scroll.${scrollKey}`;
     const saved = Number(sessionStorage.getItem(key)) || 0;
     let restaurando = true;
     let ultimaPosicion = saved;
@@ -78,7 +81,7 @@ export default function AppLayout() {
       main.removeEventListener("pointerdown", userInteraction);
       main.removeEventListener("scroll", guardarScroll);
     };
-  }, [pathname]);
+  }, [scrollKey]);
   // Full-bleed solo para la pantalla de Rodeo en sí (y su drawer hijo "nuevo") — NO para
   // /rodeo/:id (detalle de animal), que es una página hermana con layout normal.
   const isFullBleed =

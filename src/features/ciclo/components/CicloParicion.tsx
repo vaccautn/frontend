@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { Button } from "@chakra-ui/react";
+import { IconPlus } from "@tabler/icons-react";
 import { Paginador } from "@/components/ui/Paginador";
 import { toast } from "react-toastify";
 import { PartoForm } from "@/features/reproduccion/components/PartoForm";
@@ -7,9 +9,11 @@ import { getParicion, registrarParto } from "@/features/reproduccion/reproduccio
 import { RESULTADO_PARTO_LABELS } from "@/features/reproduccion/textos";
 import type { GrupoParicion, Paricion, VacaParicion } from "@/features/reproduccion/types";
 import { TIPO_PRENEZ_LABELS } from "@/features/servicios/constants";
-import { formatDiaMes, formatRango } from "../fechas";
+import { estadoEtapa, formatDiaMes, formatRango } from "../fechas";
 import { anioCorto, useCiclo } from "../indicadores";
 import { Indicador } from "./Indicador";
+import { ProximoPaso } from "./ProximoPaso";
+import { SeccionLista } from "./SeccionLista";
 import "@/features/servicios/components/servicios.css";
 import "@/features/reproduccion/reproduccion.css";
 
@@ -35,8 +39,10 @@ const POR_PAGINA = 50;
 const porcentaje = (valor: number | null) => (valor === null ? "—" : `${valor}%`);
 
 /** Parición del ciclo: los partos de las vacas servidas en el ciclo anterior.
- * Carga rápida del parto, indicadores, partos por semana y las vacas por
- * parir (por FPP), vencidas, paridas y pérdidas. */
+ * Con la estructura de todas las etapas: próximo paso (registrar un parto se
+ * abre adentro), indicadores, partos por semana y la lista de vacas por parir
+ * (por FPP), vencidas, paridas y pérdidas. ?registrar=1 llega con el
+ * formulario abierto. */
 export function CicloParicion() {
   const { detalle, recargar } = useCiclo();
   const cicloId = detalle.ciclo.id;
@@ -46,6 +52,8 @@ export function CicloParicion() {
   const [filtro, setFiltro] = useState<Filtro>("TODAS");
   const [pagina, setPagina] = useState(0);
   const [madre, setMadre] = useState({ caravana: "", clave: 0 });
+  const [params, setParams] = useSearchParams();
+  const [registrando, setRegistrando] = useState(params.get("registrar") === "1");
   const formulario = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -83,8 +91,16 @@ export function CicloParicion() {
 
   const parir = (vaca: VacaParicion) => {
     setMadre({ caravana: vaca.caravana ?? "", clave: madre.clave + 1 });
-    formulario.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setRegistrando(true);
+    requestAnimationFrame(() => formulario.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
+  const cerrarFormulario = () => {
+    setRegistrando(false);
+    if (params.has("registrar")) setParams({}, { replace: true });
+  };
+  const etapa = detalle.etapas.find((e) => e.clave === "PARICION");
+  const estado = etapa ? estadoEtapa(etapa.desde, etapa.hasta, detalle.hoy) : "proxima";
+  const pendientes = ind.por_parir + ind.vencidas;
   const filtradas = paricion.vacas.filter((v) => filtro === "TODAS" || v.grupo === filtro);
   const actual = Math.min(pagina, Math.max(0, Math.ceil(filtradas.length / POR_PAGINA) - 1));
   const visibles = filtradas.slice(actual * POR_PAGINA, (actual + 1) * POR_PAGINA);
@@ -94,27 +110,51 @@ export function CicloParicion() {
 
   return (
     <>
+      <div ref={formulario}>
+        <ProximoPaso
+          chip={ind.vencidas ? "Pendiente" : estado === "actual" ? "Ahora" : estado === "proxima" ? "Próxima" : "Hecha"}
+          tono={ind.vencidas ? "tarea" : estado === "actual" ? "ok" : "neutro"}
+          titulo={pendientes ? `${pendientes} ${pendientes === 1 ? "vaca por parir" : "vacas por parir"}` : "Sin vacas por parir"}
+          detalle={
+            ind.vencidas
+              ? `${ind.vencidas} ${ind.vencidas === 1 ? "pasó" : "pasaron"} de la FPP: cargá el parto o la pérdida.`
+              : `Parición estimada ${formatRango(paricion.desde, paricion.hasta)}.`
+          }
+          acciones={
+            registrando ? (
+              <Button size="md" variant="ghost" onClick={cerrarFormulario}>
+                Cerrar
+              </Button>
+            ) : (
+              <Button size="md" colorPalette="brand" onClick={() => setRegistrando(true)}>
+                <IconPlus size={18} stroke={2.25} />
+                Registrar parto
+              </Button>
+            )
+          }>
+          {registrando && (
+            <PartoForm
+              key={madre.clave}
+              titulo="Registrar parto"
+              conCaravana
+              caravanaInicial={madre.caravana}
+              onGuardar={async (parto) => {
+                const registrado = await registrarParto(parto);
+                toast.success(`Parto de ${registrado.caravana} registrado.`);
+                setMadre({ caravana: "", clave: madre.clave + 1 });
+                setRevision((v) => v + 1);
+                recargar();
+              }}
+            />
+          )}
+        </ProximoPaso>
+      </div>
+
       <div className="ciclo-barra">
         <p className="ciclo-barra__texto">
           <strong>Preñeces del servicio {anioCorto(paricion.ciclo_servicio.anio)}</strong> · parición estimada{" "}
           {formatRango(paricion.desde, paricion.hasta)}
         </p>
-      </div>
-
-      <div className="ciclo-paso" ref={formulario}>
-        <PartoForm
-          key={madre.clave}
-          titulo="Registrar parto"
-          conCaravana
-          caravanaInicial={madre.caravana}
-          onGuardar={async (parto) => {
-            const registrado = await registrarParto(parto);
-            toast.success(`Parto de ${registrado.caravana} registrado.`);
-            setMadre({ caravana: "", clave: madre.clave + 1 });
-            setRevision((v) => v + 1);
-            recargar();
-          }}
-        />
       </div>
 
       <div className="ciclo__indicadores">
@@ -170,27 +210,16 @@ export function CicloParicion() {
         </section>
       )}
 
-      <section className="vientres" aria-labelledby="vacas-paricion">
-        <div className="vientres__barra">
-          <h2 id="vacas-paricion">
-            Vacas <span>· {paricion.vacas.length}</span>
-          </h2>
-        </div>
-        <div className="vientres__filtros" role="group" aria-label="Filtrar vacas">
-          {FILTROS.map(({ valor, label }) => (
-            <button
-              key={valor}
-              type="button"
-              aria-pressed={filtro === valor}
-              className={`vientres__filtro${filtro === valor ? " vientres__filtro--activo" : ""}`}
-              onClick={() => {
-                setFiltro(valor);
-                setPagina(0);
-              }}>
-              {label} <span>{cuenta(valor)}</span>
-            </button>
-          ))}
-        </div>
+      <SeccionLista
+        id="vacas-paricion"
+        titulo="Vacas"
+        cantidad={paricion.vacas.length}
+        filtros={FILTROS.map(({ valor, label }) => ({ valor, label, cuenta: cuenta(valor) }))}
+        filtro={filtro}
+        onFiltro={(valor) => {
+          setFiltro(valor);
+          setPagina(0);
+        }}>
         {visibles.length === 0 ? (
           <p className="ciclo-etapa__vacio">No hay vacas con ese filtro.</p>
         ) : (
@@ -242,7 +271,7 @@ export function CicloParicion() {
             </table>
           </div>
         )}
-      </section>
+      </SeccionLista>
     </>
   );
 }
