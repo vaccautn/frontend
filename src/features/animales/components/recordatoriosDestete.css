@@ -10,7 +10,7 @@
 
 .seguimientos__fila {
   display: grid;
-  grid-template-columns: minmax(9rem, auto) auto 1fr auto;
+  grid-template-columns: minmax(9rem, auto) auto 1fr auto auto;
   align-items: center;
   gap: 0.75rem 1rem;
   padding: 12px 20px;
@@ -65,7 +65,8 @@
     grid-template-columns: auto 1fr auto;
     grid-template-areas:
       "caravana caravana ver"
-      "tipo cuando cuando";
+      "tipo cuando cuando"
+      "cc cc cc";
     gap: 6px 10px;
     padding: 12px 16px;
   }
@@ -84,5 +85,9 @@
 
   .seguimientos__ver {
     grid-area: ver;
+  }
+
+  .seguimientos__fila .cc-rapida {
+    grid-area: cc;
   }
 }

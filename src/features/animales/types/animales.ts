@@ -119,7 +119,8 @@ export type EvaluacionCC = {
 };
 
 export type RegisterEvaluacionCCPayload = {
-  sesion_id: number;
+  /** Sin sesión, el backend la suma a la de reevaluaciones del día. */
+  sesion_id?: number;
   animal_id: number;
   valor_cc: number;
   escala_min: number;

@@ -2,9 +2,15 @@ import { Button } from "@chakra-ui/react";
 import { IconArrowRight } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getJson } from "@/services/httpClient";
-import { getAccessToken } from "@/features/auth";
+import { toast } from "react-toastify";
+import { ApiError, getJson } from "@/services/httpClient";
+import { getAccessToken, normalizeBackendDetail } from "@/features/auth";
 import { formatDiaMes, relativoA } from "@/features/ciclo/fechas";
+import { formatCC } from "@/features/configuracion/escalaCC";
+import { CCRapida } from "./CCRapida";
+import { DEFAULT_CC_SCALE } from "@/features/animales/constants";
+import { registerEvaluacionCc } from "@/features/animales/services/animalesService";
+import { localNaiveNow } from "@/utils/localDateTime";
 import "./recordatoriosDestete.css";
 
 type Recordatorio = {
@@ -28,6 +34,35 @@ export function RecordatoriosDestete() {
   const [items, setItems] = useState<Recordatorio[]>([]);
   const [error, setError] = useState("");
   const [todas, setTodas] = useState(false);
+  const [guardando, setGuardando] = useState<number | null>(null);
+
+  // La CC nueva cierra el seguimiento en el backend: la fila se va.
+  const registrarCC = async (r: Recordatorio, valor: number) => {
+    setGuardando(r.id);
+    try {
+      await registerEvaluacionCc({
+        animal_id: r.animal_id,
+        valor_cc: valor,
+        escala_min: DEFAULT_CC_SCALE.min,
+        escala_max: DEFAULT_CC_SCALE.max,
+        fecha: localNaiveNow(),
+      });
+      setItems((actuales) =>
+        actuales.filter((i) => i.animal_id !== r.animal_id),
+      );
+      toast.success(
+        `CC ${formatCC(valor)} registrada a ${r.caravana ?? `el animal ${r.animal_id}`}.`,
+      );
+    } catch (e) {
+      toast.error(
+        e instanceof ApiError
+          ? normalizeBackendDetail(e.detail)
+          : "No se pudo registrar la CC. Probá nuevamente.",
+      );
+    } finally {
+      setGuardando(null);
+    }
+  };
 
   useEffect(() => {
     let cancel = false;
@@ -70,7 +105,6 @@ export function RecordatoriosDestete() {
                 </strong>
               </>
             )}
-            . Se completan solas al cargarles una nueva evaluación de CC.
           </p>
         </div>
       </div>
@@ -92,10 +126,15 @@ export function RecordatoriosDestete() {
                 <span
                   className={`seguimientos__cuando${vencida ? " seguimientos__cuando--vencida" : ""}`}
                 >
-                  {vencida ? "Venció" : "Vence"}{" "}
-                  {relativoA(r.vencimiento, hoy)} ·{" "}
-                  {formatDiaMes(r.vencimiento)}
+                  {vencida ? "Venció" : "Vence"} {relativoA(r.vencimiento, hoy)}{" "}
+                  · {formatDiaMes(r.vencimiento)}
                 </span>
+                <CCRapida
+                  caravana={r.caravana ?? String(r.animal_id)}
+                  etiqueta="Actualizar CC"
+                  deshabilitada={guardando !== null}
+                  onElegir={(valor) => void registrarCC(r, valor)}
+                />
                 <Link
                   className="seguimientos__ver"
                   to={`/rodeo/${r.animal_id}`}

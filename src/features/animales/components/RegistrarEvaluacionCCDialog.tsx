@@ -64,6 +64,8 @@ type RegistrarEvaluacionCCDialogProps = {
    * el llamador pueda refrescar cualquier vista que dependa de ese valor
    * (p. ej. la tabla de la sesión de captura). */
   onEvaluacionActualizada?: (evaluacion: EvaluacionCC) => void;
+  /** Fuera de una sesión no hay ingreso pendiente: la CC es obligatoria. */
+  ccObligatoria?: boolean;
 };
 
 type FormValues = {
@@ -87,6 +89,7 @@ export function RegistrarEvaluacionCCDialog({
   fechaBase,
   onClose,
   onGuardar,
+  ccObligatoria = false,
   onEvaluacionActualizada,
 }: RegistrarEvaluacionCCDialogProps) {
   const [values, setValues] = useState<FormValues>(() => evaluacionExistente ? {
@@ -263,6 +266,9 @@ export function RegistrarEvaluacionCCDialog({
 
     const nextErrors: FormErrors = {};
     const normalizedScore = values.valorCc.trim();
+    if (ccObligatoria && !normalizedScore) {
+      nextErrors.valorCc = "Elegí la condición corporal.";
+    }
     if (normalizedScore) {
       const parsedScore = Number(normalizedScore);
       if (
@@ -481,9 +487,11 @@ export function RegistrarEvaluacionCCDialog({
                   <Field.Root invalid={!!errors.valorCc}>
                     <Field.Label>
                       Condición corporal
-                      <span className="animal-evaluacion__valor-hint">
-                        (Opcional: podés dejar la evaluación pendiente)
-                      </span>
+                      {!ccObligatoria && (
+                        <span className="animal-evaluacion__valor-hint">
+                          (Opcional: podés dejar la evaluación pendiente)
+                        </span>
+                      )}
                     </Field.Label>
                     <Menu.Root>
                       <Menu.Trigger asChild>
@@ -492,7 +500,11 @@ export function RegistrarEvaluacionCCDialog({
                           className="animal-evaluacion__valor-trigger"
                           aria-label="Seleccionar valor de CC">
                           <span>
-                            {values.valorCc ? formatCC(Number(values.valorCc)) : "Sin CC (pendiente)"}
+                            {values.valorCc
+                              ? formatCC(Number(values.valorCc))
+                              : ccObligatoria
+                                ? "Elegí la CC"
+                                : "Sin CC (pendiente)"}
                           </span>
                           <IconChevronDown
                             className="animal-evaluacion__valor-caret"
@@ -546,7 +558,7 @@ export function RegistrarEvaluacionCCDialog({
                   loading={isSaving}
                   loadingText="Guardando..."
                   disabled={!animal || animal.estado !== "ACTIVO"}>
-                    Guardar ingreso
+                    {ccObligatoria ? "Guardar CC" : "Guardar ingreso"}
                 </Button>
               </Dialog.Footer>
             </Dialog.Content>
