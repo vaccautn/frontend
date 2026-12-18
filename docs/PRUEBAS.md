@@ -49,7 +49,9 @@ las mismas validaciones y reglas que en el uso real:
 | `volumen`      |    5.000 |    1 |  no   |     no      | Paginación, tablas en celular, tiempos de respuesta   |
 
 Cada parámetro se puede cambiar (`--vientres`, `--anios`, `--sin-tacto`, `--colaborador`,
-`--semilla`). La misma semilla da los mismos datos. Los valores de manejo son de referencia:
+`--semilla`). Con `--email` de una cuenta que ya existe y `--campo NOMBRE`, en lugar de crear un
+productor nuevo le crea ese campo a la cuenta y carga ahí toda la historia (ver
+[En tu propia cuenta](#en-tu-propia-cuenta)). La misma semilla da los mismos datos. Los valores de manejo son de referencia:
 conviene ajustarlos con un veterinario.
 
 ### Tests end-to-end
@@ -207,16 +209,39 @@ VACCA_HOY=2027-03-10 python -m uvicorn app.main:app --reload
 El escenario se carga en la base del `.env`; conviene una base aparte para demos. Elegir `--hoy`
 según lo que se quiera mostrar:
 
-| Para ver…                    | `--hoy`      |
-| ---------------------------- | ------------ |
-| Aviso de servicio (tarea)    | `2026-10-19` |
-| Servicio en curso            | `2026-12-01` |
-| Tacto pendiente              | `2027-03-10` |
-| Ciclo cerrado e indicadores  | `2027-03-20` |
-| Parición en curso            | `2027-08-20` |
+| Para ver…                   | `--hoy`      |
+| --------------------------- | ------------ |
+| Aviso de servicio (tarea)   | `2026-10-19` |
+| Servicio en curso           | `2026-12-01` |
+| Tacto pendiente             | `2027-03-10` |
+| Ciclo cerrado e indicadores | `2027-03-20` |
+| Parición en curso           | `2027-08-20` |
 
 El navegador usa su propia fecha. Para que Inicio y la línea de tiempo coincidan, cambiar la fecha
 del sistema o usar `--hoy` cerca de la fecha real.
+
+#### En tu propia cuenta
+
+Para ver las pantallas con datos realistas sin crear otra cuenta, cargar el escenario en un campo
+nuevo de la cuenta local propia. No toca los otros campos de la cuenta:
+
+```bash
+cd backend
+.venv/bin/python scripts/escenario.py cria-mediana --email tu@correo.com \
+  --campo "Estancia La Esperanza" --colaborador --semilla 7 > /dev/null
+```
+
+- Sin `--hoy`, la historia termina en la fecha real: no hace falta `VACCA_HOY` y el navegador
+  coincide con el backend.
+- Tarda alrededor de un minuto: 600 vientres y 3 años dan unos 700 animales, 3.600 evaluaciones de
+  CC, 3 servicios, 1.200 tactos y 1.000 partos.
+- Con `DEBUG=True` el backend imprime cada consulta SQL en la salida estándar, por eso se descarta.
+  El resumen y el correo para entrar salen por la salida de errores.
+- Después de cargarlo, elegir el campo en el selector de la sidebar.
+- `--colaborador` suma una "Veterinaria Prueba" al campo, para ver la lista de colaboradores y sus
+  acciones en el historial.
+- Para descartarlo, borrar el campo desde Configuración → Campos (solo se puede si está vacío) o
+  recrear la base de desarrollo.
 
 ### 3. Pruebas con usuarios (validación)
 
@@ -251,6 +276,11 @@ escenario y el `--hoy` para poder reproducirlo.
 - **El historial dice "cargó el diagnóstico de 1 vacas".** Falta el singular.
 - **El 2/10 el ciclo dice "ahora: parición"**, aunque la tarea del día es la CC pre-servicio: las
   dos etapas se superponen hasta el 25/10. Hay que validar con un productor si se entiende.
+- **En el historial, todas las acciones de un escenario tienen la misma hora.** El reloj corre de
+  a días enteros, así que cada acción queda con la hora en que se cargó el escenario. Es un límite
+  del generador, no de la app.
+- **El mapa del Rodeo sale vacío con los escenarios:** los lotes se crean sin polígono. Para
+  probar el mapa hay que dibujar los lotes a mano.
 - **El frontend da la sesión por vencida según la fecha del navegador.** Con el reloj corrido en
   los tests, el token vencía; en modo e2e el backend ahora emite tokens más largos. En uso real,
   un celular con la fecha mal configurada también cierra la sesión.
