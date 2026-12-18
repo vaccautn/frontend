@@ -102,7 +102,7 @@
 }
 
 .animales-table__row:hover {
-  background: rgba(74, 120, 86, 0.06);
+  background: color-mix(in srgb, var(--piedra) 70%, transparent);
 }
 
 .animales-table__group-row td {
@@ -318,7 +318,7 @@
 
 .animal-detail__action:hover {
   color: var(--accent-strong);
-  background: var(--verde-pastel);
+  background: var(--piedra);
   opacity: 1;
 }
 
@@ -495,7 +495,7 @@
 }
 
 .animal-imagenes__add-thumb:hover {
-  background: var(--verde-pastel);
+  background: var(--piedra);
   border-color: var(--accent);
   color: var(--accent-strong);
 }
@@ -754,7 +754,7 @@
 }
 
 .animal-evaluacion__valor-menu [data-part="item"][data-highlighted] {
-  background: var(--verde-pastel);
+  background: var(--piedra);
 }
 
 .animal-evaluacion__footer {
@@ -1101,7 +1101,7 @@
 }
 
 .animales-filtros__dropdown-menu [data-part="item"][data-highlighted] {
-  background: var(--verde-pastel);
+  background: var(--piedra);
 }
 
 .animales-filtros__dropdown-menu [data-part="separator"] {
@@ -1263,6 +1263,33 @@
   margin-bottom: 1rem;
 }
 
+/* Aviso de la ficha cuando se lee con el lector un animal dado de baja. */
+.animal-reactivar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 12px 16px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+  color: var(--text-h);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.animal-reactivar p {
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  .animal-reactivar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 /* Número de caravana con el estado al lado. */
 .animal-page__titulo {
   display: flex;
@@ -1370,7 +1397,7 @@
 }
 
 .animal-evaluaciones-table__row--expanded {
-  background: rgba(74, 120, 86, 0.06);
+  background: color-mix(in srgb, var(--piedra) 70%, transparent);
 }
 
 .animal-evaluaciones-table__col-toggle {
@@ -1392,7 +1419,7 @@
 .animal-evaluaciones-table__expand-row td {
   padding: 0;
   border-bottom: 1px solid var(--border);
-  background: rgba(74, 120, 86, 0.03);
+  background: color-mix(in srgb, var(--piedra) 40%, transparent);
   cursor: default;
 }
 
@@ -1582,8 +1609,59 @@
   object-fit: cover;
 }
 
-.evaluacion-foto__ilustracion {
-  background: #e4eee6;
+/* Sin foto: verde bosque con curvas de nivel claras, el isotipo y la
+ * caravana. Chico (tarjetas de sesión): solo el isotipo. */
+.sin-foto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background:
+    radial-gradient(120% 90% at 78% 20%, rgba(255, 255, 255, 0.08), transparent 60%),
+    linear-gradient(160deg, var(--verde-vacca) 0%, var(--verde-bosque) 55%, #22402c 100%);
+  color: #f4efe4;
+}
+.sin-foto__curvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgba(244, 239, 228, 0.13);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.sin-foto__marca {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.sin-foto__marca svg {
+  width: clamp(28px, 22cqmin, 48px);
+  height: auto;
+  margin-bottom: 4px;
+  opacity: 0.92;
+}
+.sin-foto__caravana {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.sin-foto__nota {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 239, 228, 0.62);
+}
+@container (max-height: 150px) or (max-width: 220px) {
+  .sin-foto__caravana,
+  .sin-foto__nota {
+    display: none;
+  }
 }
 
 .evaluacion-foto--ampliable {
@@ -1704,4 +1782,88 @@
   .section-header {
     flex-wrap: wrap;
   }
+}
+
+/* ── Selección en la tabla ── */
+.animales-table th.animales-table__check-col,
+.animales-table td.animales-table__check-col {
+  width: 56px;
+}
+
+/* Checkbox de marca: verde del producto, esquinas suaves y tilde blanco. */
+.vacca-checkbox {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  vertical-align: middle;
+  border: 1.5px solid rgba(23, 38, 28, 0.28);
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: pointer;
+  transition:
+    background 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.vacca-checkbox::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 26%, 86% 12%, 38% 72%);
+  transform: scale(0);
+  transition: transform 140ms var(--ease-out);
+}
+
+.vacca-checkbox:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.vacca-checkbox:checked,
+.vacca-checkbox:indeterminate {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.vacca-checkbox:checked::before {
+  transform: scale(1);
+}
+
+.vacca-checkbox:indeterminate::before {
+  height: 2px;
+  border-radius: 1px;
+  clip-path: none;
+  transform: scale(1);
+}
+
+.vacca-checkbox:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.vacca-checkbox:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+.vacca-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.animales-table__row:has(.vacca-checkbox:checked) {
+  background: var(--piedra);
+}
+
+/* Recarga por cambio de filtro o página: se atenúa sin desmontar la tabla. */
+.animales-table__wrapper {
+  transition: opacity 160ms var(--ease-out);
+}
+
+.animales-table__wrapper--cargando {
+  opacity: 0.55;
+  pointer-events: none;
 }

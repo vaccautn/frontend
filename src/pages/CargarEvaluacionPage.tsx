@@ -43,6 +43,7 @@ import { aplicarEntradasVideoRefrescadas } from "@/features/sesiones/services/an
 import { FechaInput } from "@/components/FechaInput";
 import "@/features/animales/components/animales.css";
 import "@/features/sesiones/components/sesiones.css";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 type Vista = "todos" | "pendientes" | "evaluados";
 
@@ -323,7 +324,7 @@ export function CargarEvaluacionesPage() {
             data.files.length > 0
               ? evaluacion.valor_cc == null
                 ? "Ingreso registrado e imágenes subidas. La evaluación sigue pendiente de CC."
-                : `Ingreso registrado e imágenes subidas. CC registrada: ${evaluacion.valor_cc}.`
+                : `Ingreso registrado e imágenes subidas. CC registrada: ${formatCC(evaluacion.valor_cc)}.`
               : evaluacion.valor_cc == null
                 ? "Ingreso registrado como pendiente de CC."
                 : "Ingreso y evaluación registrados.",
@@ -358,7 +359,7 @@ export function CargarEvaluacionesPage() {
         );
       } else if (error instanceof ApiError && error.status === 404) {
         toast.error("La sesión ya no está disponible. Volviendo al listado.");
-        navigate("/sesiones");
+        navigate("/ciclo/sesiones");
       } else {
         toast.error(
           "Ocurrió un error al cerrar la sesión. Revisá tu conexión e intentá finalizar de nuevo.",
@@ -369,7 +370,7 @@ export function CargarEvaluacionesPage() {
 
     setIsFinalizando(false);
     toast.success("Sesión finalizada correctamente.");
-    navigate("/sesiones");
+    navigate(`/sesiones/${sesionId}`);
   }, [sesionId, navigate]);
 
   const handleDeleteSesion = async () => {
@@ -377,7 +378,7 @@ export function CargarEvaluacionesPage() {
     try {
       await eliminarSesion(sesionId);
       toast.success("Sesión eliminada correctamente.");
-      navigate("/sesiones");
+      navigate("/ciclo/sesiones");
     } catch (error) {
       toast.error(error instanceof ApiError ? normalizeBackendDetail(error.detail) : "No se pudo eliminar la sesión.");
       setIsDeletingSesion(false);
@@ -656,7 +657,7 @@ export function CargarEvaluacionesPage() {
                                 evaluacion.fecha,
                               )}`}
                             >
-                              CC {evaluacion.valor_cc}
+                              CC {formatCC(evaluacion.valor_cc)}
                             </span>
                           ) : evaluacion ? (
                             <span className="carga-sesion__sin-evaluar">

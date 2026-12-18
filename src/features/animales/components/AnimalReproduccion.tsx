@@ -11,16 +11,39 @@ import { ESTADO_RESULTADO_SERVICIO_LABELS } from "@/features/servicios/constants
 import { normalizarCaravana, esCaravanaValida, MENSAJE_FORMATO_CARAVANA } from "../utils/caravana";
 import { FechaInput } from "@/components/FechaInput";
 import { localNaiveNow } from "@/utils/localDateTime";
+import { PartoForm } from "@/features/reproduccion/components/PartoForm";
+import { borrarParto, corregirParto } from "@/features/reproduccion/reproduccionService";
+import { RESULTADO_PARTO_LABELS } from "@/features/reproduccion/textos";
+import type { ResultadoParto } from "@/features/reproduccion/types";
 import "./animal-reproduccion.css";
 type Resultado = {
   id: number;
   servicio_id: number;
   estado: string;
   fecha_diagnostico: string | null;
+  fecha_parto?: string | null;
+  resultado_parto?: ResultadoParto | null;
+  sexo_cria?: "MACHO" | "HEMBRA" | null;
   cria_id: number | null;
   cria_caravana: string | null;
 };
-export function AnimalReproduccion({ animalId }: { animalId: number }) {
+
+const fechaCorta = (fecha: string) => fecha.slice(0, 10).split("-").reverse().join("/");
+
+/** "Parto · 15/08/2026 · ternero vivo (hembra)". El parto es un hecho
+ * distinto del diagnóstico: una preñada puede no parir y una vaca sin tacto
+ * puede parir. */
+function textoParto(r: Resultado): string | null {
+  if (!r.resultado_parto) return r.estado === "PARIDA" ? "Parida" : null;
+  const sexo = r.sexo_cria ? ` (${r.sexo_cria === "HEMBRA" ? "hembra" : "macho"})` : "";
+  const fecha = r.fecha_parto ? ` · ${fechaCorta(r.fecha_parto)}` : "";
+  return r.resultado_parto === "ABORTO"
+    ? `Aborto${fecha}`
+    : `Parto${fecha} · ${RESULTADO_PARTO_LABELS[r.resultado_parto].toLowerCase()}${sexo}`;
+}
+
+export function AnimalReproduccion({ animalId, onCambio }: { animalId: number; onCambio?: () => void }) {
+  const [parto, setParto] = useState<number | null>(null);
   const [items, setItems] = useState<Resultado[]>([]);
   const [revision, setRevision] = useState(0);
   const [registrando, setRegistrando] = useState<number | null>(null);
@@ -57,6 +80,12 @@ export function AnimalReproduccion({ animalId }: { animalId: number }) {
       cancel = true;
     };
   }, [animalId, revision]);
+  const enParto = items.find((item) => item.id === parto);
+  const partoGuardado = () => {
+    setParto(null);
+    setRevision((v) => v + 1);
+    onCambio?.();
+  };
   return (
     <section className="animal-detail__section reproduccion" aria-labelledby="reproduccion-titulo">
       <div className="animal-detail__section-header">
@@ -98,19 +127,46 @@ export function AnimalReproduccion({ animalId }: { animalId: number }) {
                 ? `Diagnóstico · ${r.fecha_diagnostico.slice(0, 10).split("-").reverse().join("/")}`
                 : "Sin fecha de diagnóstico"}
             </p>
+            {textoParto(r) && (
+              <p
+                className={`reproduccion__parto${
+                  r.resultado_parto === "MUERTO" || r.resultado_parto === "ABORTO" ? " reproduccion__parto--perdida" : ""
+                }`}>
+                {textoParto(r)}
+              </p>
+            )}
             {r.cria_id && (
               <Link className="reproduccion__cria" to={`/rodeo/${r.cria_id}`}>
                 <span>Cría registrada <strong>{r.cria_caravana ?? `#${r.cria_id}`}</strong></span>
                 <IconArrowUpRight size={18} aria-hidden="true" />
               </Link>
             )}
-            {!r.cria_id && ["PRENADA", "PARIDA"].includes(r.estado) && (
+            <div className="reproduccion__botones">
+            {(!["VACIA", "ABORTO"].includes(r.estado) || r.resultado_parto) && (
               <Button
                 colorPalette="brand"
                 variant="outline"
                 type="button"
                 disabled={busy}
                 onClick={() => {
+                  setRegistrando(null);
+                  setParto(r.id);
+                }}
+              >
+                {r.resultado_parto ? "Corregir parto" : "Registrar parto"}
+              </Button>
+            )}
+            {!r.cria_id &&
+              (["PRENADA", "PARIDA"].includes(r.estado) || r.resultado_parto === "VIVO") &&
+              r.resultado_parto !== "MUERTO" &&
+              r.resultado_parto !== "ABORTO" && (
+              <Button
+                colorPalette="brand"
+                variant="outline"
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setParto(null);
                   setRegistrando(r.id);
                   setCaravana("");
                   setLote("");
@@ -122,11 +178,38 @@ export function AnimalReproduccion({ animalId }: { animalId: number }) {
                 <IconPlus size={16} aria-hidden="true" /> Registrar nacimiento
               </Button>
             )}
+            </div>
           </article>
         ))}
         </div>
       )}
       {mensaje && <p role="alert">{mensaje}</p>}
+      {enParto && (
+        <div className="reproduccion__form">
+          <PartoForm
+            key={enParto.id}
+            titulo={enParto.resultado_parto ? "Corregir parto" : "Registrar parto"}
+            inicial={
+              enParto.resultado_parto && enParto.fecha_parto
+                ? { fecha: enParto.fecha_parto, resultado: enParto.resultado_parto, sexo_cria: enParto.sexo_cria }
+                : undefined
+            }
+            onCancelar={() => setParto(null)}
+            onGuardar={async ({ fecha, resultado, sexo_cria }) => {
+              await corregirParto(enParto.id, { fecha, resultado, sexo_cria });
+              partoGuardado();
+            }}
+            onBorrar={
+              enParto.resultado_parto
+                ? async () => {
+                    await borrarParto(enParto.id);
+                    partoGuardado();
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )}
       {registrando && (
         <form
           className="reproduccion__form"
@@ -157,6 +240,7 @@ export function AnimalReproduccion({ animalId }: { animalId: number }) {
               setRegistrando(null);
               setCaravana("");
               setRevision((v) => v + 1);
+              onCambio?.();
             } catch (err) {
               setMensaje(
                 err instanceof Error

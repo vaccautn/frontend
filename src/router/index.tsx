@@ -1,4 +1,4 @@
-import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, SesionesPage, CargarEvaluacionesPage, SesionDetailPage, ServiciosPage, ServicioDetailPage, CrearReservicioPage, ServicioNuevoPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, ActividadPage, CamposPage, CargaTablaPage, LoginPage } from "./LazyPages";
+import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloSesion, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage, ActividadPage } from "./LazyPages";
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { ErrorPage } from "@/pages/ErrorPage";
@@ -8,6 +8,20 @@ import { PublicRoute } from "./PublicRoute";
 import AppLayout from "@/components/layout/AppLayout";
 
 import { RedirectAnimalDetail } from "./RedirectAnimalDetail";
+import { RedirectSesiones } from "./RedirectSesiones";
+import { RedirectSesionesDelCiclo } from "@/features/ciclo/components/RedirectSesionesDelCiclo";
+
+// Todo vive dentro de un ciclo: el resumen y un paso por etapa, en el orden
+// del año. Las sesiones de CC se abren dentro del ciclo.
+const cicloHijos = [
+  { index: true, element: <CicloResumen /> },
+  { path: "preparto", element: <CicloSesiones momento="PRE_PARTO" /> },
+  { path: "paricion", element: <CicloParicion /> },
+  { path: "preservicio", element: <CicloSesiones momento="PRE_SERVICIO" /> },
+  { path: "servicio", element: <CicloServicio /> },
+  { path: "sesiones", element: <RedirectSesionesDelCiclo /> },
+  { path: "sesiones/:sesionId", element: <CicloSesion /> },
+];
 
 export const router = createBrowserRouter([
   {
@@ -20,6 +34,8 @@ export const router = createBrowserRouter([
     children: [
       // Landing publica: accesible con o sin sesion
       { path: "/landing", element: <LandingPage /> },
+      // Link del correo de confirmación: funciona con o sin sesión abierta
+      { path: "/verificar-email", element: <VerificarEmailPage /> },
 
       // Si ya estas logeado la ruta publica te lleva directo al dashboard
       {
@@ -37,8 +53,12 @@ export const router = createBrowserRouter([
             element: <AppLayout />,
             children: [
               { path: "/inicio", element: <InicioPage /> },
-              { path: "/actividad", element: <ActividadPage /> },
-              { path: "/campo", element: <CamposPage /> },
+              { path: "/historial", element: <ActividadPage /> },
+              { path: "/actividad", element: <Navigate to="/historial" replace /> },
+              { path: "/ciclo", element: <CicloPage />, children: cicloHijos },
+              { path: "/ciclo/:id", element: <CicloPage />, children: cicloHijos },
+              { path: "/configuracion", element: <ConfiguracionPage /> },
+              { path: "/campo", element: <Navigate to="/configuracion?seccion=campos" replace /> },
               { path: "/rodeo/carga-tabla", element: <CargaTablaPage /> },
               {
                 path: "/rodeo",
@@ -54,22 +74,17 @@ export const router = createBrowserRouter([
               },
               { path: "/animales/:id", element: <RedirectAnimalDetail /> },
               { path: "/mapa", element: <Navigate to="/rodeo" replace /> },
-              {
-                path: "/sesiones",
-                element: <SesionesPage />,
-                // children: [{ path: "nuevo", element: <AnimalesNuevoPage /> }],
-              },
-
+              { path: "/sesiones", element: <RedirectSesiones /> },
               { path: "/sesiones/:id", element: <SesionDetailPage /> },
               {
                 path: "/sesiones/:id/cargar",
                 element: <CargarEvaluacionesPage />,
               },
 
+              { path: "/servicios", element: <Navigate to="/ciclo/servicio" replace /> },
               {
-                path: "/servicios",
-                element: <ServiciosPage />,
-                children: [{ path: "nuevo", element: <ServicioNuevoPage /> }],
+                path: "/servicios/nuevo",
+                element: <Navigate to="/ciclo/servicio?definir=1" replace />,
               },
               { path: "/servicios/:id", element: <ServicioDetailPage /> },
               {

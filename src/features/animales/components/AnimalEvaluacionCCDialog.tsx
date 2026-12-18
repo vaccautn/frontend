@@ -16,7 +16,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import { normalizeBackendDetail } from "@/features/auth";
-import { DEFAULT_CC_SCALE } from "@/features/animales/constants";
+import { formatCC, VALORES_CC } from "@/features/configuracion/escalaCC";
 import {
   anularEvaluacionCcEnSesion,
   eliminarImagenEvaluacion,
@@ -37,19 +37,6 @@ import {
 } from "@/features/animales/utils/imagenUploadErrors";
 import { ApiError } from "@/services/httpClient";
 
-function buildScaleOptions() {
-  const options: number[] = [];
-  for (
-    let value = DEFAULT_CC_SCALE.min;
-    value <= DEFAULT_CC_SCALE.max;
-    value += DEFAULT_CC_SCALE.step
-  ) {
-    options.push(value);
-  }
-  return options;
-}
-
-const SCALE_OPTIONS = buildScaleOptions();
 
 type AnimalEvaluacionCCDialogProps = {
   evaluacion: EvaluacionCC;
@@ -173,7 +160,7 @@ export function AnimalEvaluacionCCDialog({
         toast.success(
           evaluacionActualizada.valor_cc == null
             ? `${files.length > 1 ? "Imágenes subidas" : "Imagen subida"} correctamente. La evaluación sigue pendiente de CC.`
-            : `${files.length > 1 ? "Imágenes subidas" : "Imagen subida"} correctamente. CC registrada: ${evaluacionActualizada.valor_cc}.`,
+            : `${files.length > 1 ? "Imágenes subidas" : "Imagen subida"} correctamente. CC registrada: ${formatCC(evaluacionActualizada.valor_cc)}.`,
         );
       }
     } catch {
@@ -270,7 +257,7 @@ export function AnimalEvaluacionCCDialog({
                           className="animal-evaluacion__valor-trigger"
                           disabled={pending}
                           aria-label="Seleccionar valor de CC">
-                          <span>{valorCc ?? "Sin CC (pendiente)"}</span>
+                          <span>{valorCc === null ? "Sin CC (pendiente)" : formatCC(valorCc)}</span>
                           <IconChevronDown
                             className="animal-evaluacion__valor-caret"
                             size={16}
@@ -286,11 +273,11 @@ export function AnimalEvaluacionCCDialog({
                               onValueChange={(details) =>
                                 setValorCc(Number(details.value))
                               }>
-                              {SCALE_OPTIONS.map((option) => (
+                              {VALORES_CC.map((option) => (
                                 <Menu.RadioItem
                                   key={option}
                                   value={String(option)}>
-                                  {option}
+                                  {formatCC(option)}
                                 </Menu.RadioItem>
                               ))}
                             </Menu.RadioItemGroup>

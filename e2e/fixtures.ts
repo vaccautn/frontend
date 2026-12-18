@@ -7,7 +7,7 @@ type Productor = {
   /** CUIG al azar para que las caravanas no choquen entre tests (son únicas en todo el sistema). */
   cuig: string;
   caravana: (numero: number) => string;
-  api: <T>(metodo: "GET" | "POST", ruta: string, datos?: unknown) => Promise<T>;
+  api: <T>(metodo: "GET" | "POST" | "PATCH", ruta: string, datos?: unknown) => Promise<T>;
 };
 
 const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -44,7 +44,8 @@ export const test = base.extend<{ productor: Productor }>({
     await entregar({
       token: sesion.access_token,
       cuig,
-      caravana: (numero) => `${cuig}${String(numero).padStart(4, "0")}`,
+      // Código del animal A000-A999 y un dígito final (todavía no se verifica el dígito verificador).
+      caravana: (numero) => `${cuig}A${String(numero).padStart(3, "0")}5`,
       api: async (metodo, ruta, datos) => {
         const respuesta = await request.fetch(`${API}${ruta}`, {
           method: metodo,

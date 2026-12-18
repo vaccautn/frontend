@@ -8,12 +8,14 @@ import {
   initialLoginValues,
   loginProducer,
   normalizeBackendDetail,
+  ReenviarVerificacion,
   saveSession,
   validateLoginForm,
   type LoginFieldErrors,
   type LoginValues,
 } from "../features/auth";
 import AuthTextField from "../features/auth/components/AuthTextField";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { VaccaIsotipo } from "@/components/ui/VaccaIsotipo";
 import { ApiError } from "../services/httpClient";
 
@@ -24,12 +26,13 @@ function LoginPage() {
   const [errors, setErrors] = useState<LoginFieldErrors>({});
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const successMessage = useMemo(() => {
-    const message = sessionStorage.getItem("register-success-message");
-    sessionStorage.removeItem("register-success-message");
-    return message;
-  }, []);
+  // Credenciales de un registro que todavía no confirmó el correo: con ellas se
+  // reenvía el correo sin volver a pedirlas. Solo en memoria.
+  const [sinVerificar, setSinVerificar] = useState<{
+    email: string;
+    password: string;
+    message: string;
+  } | null>(null);
 
   const sesionVencida = useMemo(() => consumirAvisoSesionVencida(), []);
 
@@ -38,6 +41,7 @@ function LoginPage() {
       setValues((current) => ({ ...current, [field]: event.target.value }));
       setErrors((current) => ({ ...current, [field]: undefined }));
       setFormError("");
+      setSinVerificar(null);
     };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -50,6 +54,7 @@ function LoginPage() {
     const nextErrors = validateLoginForm(values);
     setErrors(nextErrors);
     setFormError("");
+    setSinVerificar(null);
 
     if (Object.keys(nextErrors).length > 0) {
       return;
@@ -67,7 +72,13 @@ function LoginPage() {
       refreshSession();
       navigate("/inicio");
     } catch (error) {
-      if (error instanceof ApiError) {
+      if (error instanceof ApiError && error.data?.code === "EMAIL_NO_VERIFICADO") {
+        setSinVerificar({
+          email: values.email.trim(),
+          password: values.password,
+          message: error.detail,
+        });
+      } else if (error instanceof ApiError) {
         setFormError(normalizeBackendDetail(error.detail));
       } else {
         setFormError("No se pudo iniciar sesión. Probá nuevamente.");
@@ -79,15 +90,32 @@ function LoginPage() {
 
   return (
     <main className="auth-shell">
-      <section className="auth-panel" aria-labelledby="login-title">
+      <a href="/landing" className="auth-landing">
+        <span className="auth-landing__icono" aria-hidden="true">
+          <VaccaIsotipo size={22} variante="mono" />
+        </span>
+        <span className="auth-landing__texto">
+          <span className="auth-landing__eyebrow">El proyecto</span>
+          <span className="auth-landing__titulo">Conocé VACCA</span>
+        </span>
+        <IconArrowUpRight className="auth-landing__flecha" size={18} stroke={2} />
+        <span className="auth-landing__preview" aria-hidden="true">
+          <img src="/landing/inicio.jpg" alt="" loading="lazy" />
+          <span className="auth-landing__preview-texto">
+            Rodeo, sesiones de condición corporal y servicios en un solo lugar.
+          </span>
+        </span>
+      </a>
+      <div className="auth-columna">
         <div className="auth-brand">
-          <VaccaIsotipo size={56} />
+          <VaccaIsotipo size={64} />
           <span className="auth-brand__texto">
             <span className="vacca-wordmark">vacca</span>
             <span className="auth-brand__lema">Gestión bovina</span>
           </span>
         </div>
-        <div className="panel-heading">
+      <section className="auth-panel" aria-labelledby="login-title">
+        <div className="panel-heading panel-heading--centrado">
           {/*<p className="eyebrow">Acceso de productores</p>*/}
           <h1 id="login-title">Iniciar sesión</h1>
           {/*<p className="muted">
@@ -95,20 +123,7 @@ function LoginPage() {
           </p>*/}
         </div>
 
-        {successMessage ? (
-          <Alert.Root
-            status="success"
-            colorPalette="success"
-            className="auth-alert"
-          >
-            <Alert.Indicator />
-            <Alert.Content>
-              <Alert.Description>{successMessage}</Alert.Description>
-            </Alert.Content>
-          </Alert.Root>
-        ) : null}
-
-        {sesionVencida && !formError ? (
+        {sesionVencida && !formError && !sinVerificar ? (
           <Alert.Root status="info" colorPalette="brand" className="auth-alert">
             <Alert.Indicator />
             <Alert.Content>
@@ -130,6 +145,25 @@ function LoginPage() {
               <Alert.Description>{formError}</Alert.Description>
             </Alert.Content>
           </Alert.Root>
+        ) : null}
+
+        {sinVerificar ? (
+          <div className="auth-form">
+            <Alert.Root
+              status="warning"
+              colorPalette="warning"
+              className="auth-alert"
+            >
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Description>{sinVerificar.message}</Alert.Description>
+              </Alert.Content>
+            </Alert.Root>
+            <ReenviarVerificacion
+              email={sinVerificar.email}
+              password={sinVerificar.password}
+            />
+          </div>
         ) : null}
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
@@ -168,12 +202,10 @@ function LoginPage() {
         </form>
 
         <p className="auth-footer">
-          <a href="/landing">Conocer el proyecto VACCA</a>
-        </p>
-        <p className="auth-footer">
           ¿Todavía no tenés cuenta? <a href="/register">Creá una acá</a>
         </p>
       </section>
+      </div>
     </main>
   );
 }

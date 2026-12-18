@@ -4,11 +4,14 @@
   /* Primarios - Verde (marca) */
   --verde-bosque: #2e5339;
   --verde-vacca: #4a7856;
-  --verde-pastel: #dce9de;
 
   /* Secundarios - Ocre/Marrón (campo) */
   --ocre-campo: #c08b3e;
   --marron-cuero: #8a5a2b;
+  /* Piedra: superficie de acento neutra (tarjetas destacadas, selección, éxito). */
+  --piedra: #eeece7;
+  --piedra-oscuro: #d6d4cd;
+  --piedra-borde: #e1ded6;
 
   /* Terciarios - Azul grisáceo (datos/UI neutro) */
   --azul-acero: #356188;
@@ -50,8 +53,8 @@
   --warning-bg: #fdf3e2;
   --warning-border: #f2dcae;
   --success: var(--verde-confirmacion);
-  --success-bg: var(--verde-pastel);
-  --success-border: #bcd8c3;
+  --success-bg: var(--piedra);
+  --success-border: var(--piedra-borde);
   --orange: var(--ocre-campo);
   --orange-bg: #fbeadd;
   --orange-border: #edc99a;
@@ -134,8 +137,8 @@
   --timeline-completed: var(--verde-confirmacion);
   --timeline-closed: var(--gris-oscuro);
 
-  --sans: "Manrope", serif;
-  --heading: "Manrope", serif;
+  --sans: "Manrope", sans-serif;
+  --heading: "Manrope", sans-serif;
 
   font: 16px/145% var(--sans);
   letter-spacing: 0;
@@ -152,6 +155,16 @@
   font-family: "Manrope";
   src: url("/fonts/Manrope-VariableFont_wght.woff2") format("woff2");
   font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Fraunces (Google Fonts, OFL): solo para el logotipo. Subset latino con
+ * SOFT=0 y WONK=0 fijos; quedan los ejes opsz y wght. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/Fraunces-Variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -218,18 +231,19 @@ h3 {
   transform: translateY(-1px);
 }
 
-/* Logotipo: "vacca" en minúscula, Manrope 800 con tracking cerrado. El
+/* Logotipo: "vacca" en minúscula, Fraunces 600 en óptica display. El
  * tamaño lo pone cada uso. */
 .vacca-wordmark {
-  font-family: var(--heading);
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font-family: "Fraunces", serif;
+  font-weight: 600;
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -0.01em;
   line-height: 0.95;
   color: var(--verde-bosque);
 }
 
 ::selection {
-  background: var(--verde-pastel);
+  background: var(--piedra);
   color: var(--text-h);
 }
 

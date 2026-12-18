@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Dialog, Portal, Spinner } from "@chakra-ui/react";
+import { Button, Dialog, Menu, Portal, Spinner } from "@chakra-ui/react";
+import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import { IconTrash } from "@tabler/icons-react";
+import { IconDots, IconTrash } from "@tabler/icons-react";
+import { deltaCC } from "@/features/ciclo/indicadores";
+import { formatFechaLarga } from "@/features/ciclo/fechas";
+import type { CicloDetalle } from "@/features/ciclo/types";
 import { normalizeBackendDetail } from "@/features/auth";
 import {
   anularEvaluacionCcEnSesion,
@@ -17,13 +21,13 @@ import type { SesionCapturaRead } from "@/features/sesiones/types";
 import { SesionDashboard } from "@/features/sesiones/components/dashboard/SesionDashboard";
 import { RecomendacionesPanel } from "@/features/recomendaciones/components/RecomendacionesPanel";
 import { getRecomendacionesSesion } from "@/features/recomendaciones/services/recomendacionesService";
+import { MomentoSesionSelect } from "./MomentoSesionSelect";
 import type { AptitudVaca } from "@/features/recomendaciones/types";
 import { useSesionDashboard } from "@/features/sesiones/hooks/useSesionDashboard";
 import { ApiError } from "@/services/httpClient";
-import { formatEventDate, formatEventDateTime } from "@/utils/localDateTime";
 import { ConfirmarEliminacionDialog } from "./ConfirmarEliminacionDialog";
 import { EditarEvaluacionDialog } from "./EditarEvaluacionDialog";
-import { SesionEvaluacionesCards } from "./SesionEvaluacionesCards";
+import { SesionEvaluaciones } from "./SesionEvaluaciones";
 import "@/features/animales/components/animales.css";
 import "@/features/sesiones/components/sesiones.css";
 
@@ -31,14 +35,18 @@ type DetailStatus = "loading" | "ready" | "error" | "stale" | "ineligible";
 
 type Props = {
   sesionId: number;
+  /** Ciclo de la sesión, para comparar con el mismo momento del anterior. */
+  ciclo?: CicloDetalle["ciclo"] & { anterior: CicloDetalle["anterior"] };
   /** Se llama después de eliminar la sesión. */
   onEliminada: () => void;
+  /** Se llama cuando cambia el momento (la sesión se muda de paso). */
+  onCambio?: () => void;
 };
 
 /** Detalle de una sesión cerrada o cancelada: dashboard, recomendaciones y
  * evaluaciones. Se usa debajo de la línea de tiempo del listado y en la ruta
  * /sesiones/:id. */
-export function SesionDetalle({ sesionId, onEliminada }: Props) {
+export function SesionDetalle({ sesionId, ciclo, onEliminada, onCambio }: Props) {
   const requestGenerationRef = useRef(0);
   const activeSesionIdRef = useRef(sesionId);
   const [retryGeneration, setRetryGeneration] = useState(0);
@@ -275,15 +283,17 @@ export function SesionDetalle({ sesionId, onEliminada }: Props) {
         vaca.recomendaciones.some((r) => r.estado === "PENDIENTE"),
       )
     : [];
-  // Los animales que ya aparecen como tarjeta de recomendación no se repiten
-  // en "Resto de las evaluaciones".
-  const conRecomendacion = new Set(vacasConPendientes.map((v) => v.animal.id));
-  const restoEvaluaciones = evaluaciones.filter(
-    (evaluacion) => !conRecomendacion.has(evaluacion.animal_id),
-  );
+  // CC promedio contra el mismo momento del ciclo anterior.
+  const previo =
+    sesion?.momento === "PRE_PARTO"
+      ? ciclo?.anterior?.cc_preparto
+      : sesion?.momento === "PRE_SERVICIO"
+        ? ciclo?.anterior?.cc_preservicio
+        : undefined;
+  const deltaMomento = deltaCC(dashboard.data?.promedio ?? null, previo?.promedio, ciclo?.anterior?.anio);
 
   return (
-    <section className="sesion-detail" aria-label="Detalle de sesión">
+    <section className="sesion-detail ciclo" aria-label="Detalle de sesión">
       {status === "loading" && (
         <div className="sesion-detail__state" role="status" aria-live="polite">
           <Spinner size="md" />
@@ -294,7 +304,9 @@ export function SesionDetalle({ sesionId, onEliminada }: Props) {
       {status === "stale" && (
         <div className="sesion-detail__state" role="alert">
           <h2 id="sesion-detail-title">La sesión ya no está disponible</h2>
-          <p>Volvé al listado para consultar las sesiones disponibles.</p>
+          <p>
+            <Link to="/ciclo/sesiones">Ver las sesiones del ciclo</Link>
+          </p>
         </div>
       )}
 
@@ -302,8 +314,8 @@ export function SesionDetalle({ sesionId, onEliminada }: Props) {
         <div className="sesion-detail__state" role="alert">
           <h2 id="sesion-detail-title">Esta sesión sigue abierta</h2>
           <p>
-            Todavía se está cargando: hacé click en la sesión de la línea de
-            tiempo para continuar la carga.
+            Todavía se está cargando.{" "}
+            <Link to={`/sesiones/${sesionId}/cargar`}>Continuar la carga</Link>
           </p>
         </div>
       )}
@@ -322,21 +334,43 @@ export function SesionDetalle({ sesionId, onEliminada }: Props) {
 
       {status === "ready" && sesion && (
         <>
-          <header className="sesion-detail__hero">
+          <header className="ciclo__header">
             <div>
-              <span className="sesion-detail__eyebrow">
-                {sesion.estado === "CANCELADA" ? "Sesión cancelada" : "Sesión cerrada"}
-              </span>
-              <h2 id="sesion-detail-title">
-                Evaluaciones de la sesión del {formatEventDate(sesion.fecha_inicio)}
-              </h2>
-              <p>{formatEventDateTime(sesion.fecha_inicio)}</p>
+              <MomentoSesionSelect
+                sesion={sesion}
+                onCambio={(actualizada) => {
+                  setSesion(actualizada);
+                  onCambio?.();
+                  if (actualizada.estado === "CERRADA") {
+                    setRecLoading(true);
+                    cargarRecomendaciones();
+                  }
+                }}
+              />
+              <h1 id="sesion-detail-title">{formatFechaLarga(sesion.fecha_inicio)}</h1>
+              <p className="ciclo__meta">
+                {sesion.estado === "CANCELADA" ? "Cancelada" : "Cerrada"} ·{" "}
+                {evaluaciones.length} evaluación{evaluaciones.length === 1 ? "" : "es"} · empezó a las{" "}
+                {sesion.fecha_inicio.slice(11, 16)}
+              </p>
             </div>
-            <div className="sesion-detail__hero-actions">
-              <span className="sesion-detail__count">
-                {evaluaciones.length} evaluación{evaluaciones.length === 1 ? "" : "es"}
-              </span>
-            </div>
+            <Menu.Root>
+              <Menu.Trigger asChild>
+                <Button size="sm" variant="outline" bg="var(--panel)" aria-label="Más acciones">
+                  <IconDots size={16} stroke={2} />
+                </Button>
+              </Menu.Trigger>
+              <Portal>
+                <Menu.Positioner>
+                  <Menu.Content>
+                    <Menu.Item value="eliminar" color="fg.error" onSelect={() => setConfirmDeleteSesion(true)}>
+                      <IconTrash size={16} stroke={1.5} />
+                      Eliminar sesión
+                    </Menu.Item>
+                  </Menu.Content>
+                </Menu.Positioner>
+              </Portal>
+            </Menu.Root>
           </header>
 
           <SesionDashboard
@@ -346,6 +380,7 @@ export function SesionDetalle({ sesionId, onEliminada }: Props) {
             fecha={sesion.fecha_inicio}
             requierenMedida={vacasConPendientes}
             requierenMedidaLoading={sesionCerrada && recLoading}
+            delta={deltaMomento}
           />
 
           {sesion.estado === "CERRADA" && (
@@ -360,32 +395,11 @@ export function SesionDetalle({ sesionId, onEliminada }: Props) {
           {evaluaciones.length === 0 ? (
             <div className="sesion-detail__empty" role="status">
               <h2>No hay evaluaciones activas</h2>
-              <p>
-                Esta sesión no tiene evaluaciones para revisar. Podés
-                eliminarla desde el botón de abajo.
-              </p>
+              <p>Esta sesión no tiene evaluaciones para revisar. Podés eliminarla desde el menú ⋯.</p>
             </div>
           ) : (
-            restoEvaluaciones.length > 0 && (
-              <SesionEvaluacionesCards
-                titulo={
-                  restoEvaluaciones.length < evaluaciones.length
-                    ? "Resto de las evaluaciones"
-                    : "Evaluaciones"
-                }
-                evaluaciones={restoEvaluaciones}
-                onEdit={setEditingEvaluacion}
-              />
-            )
+            <SesionEvaluaciones evaluaciones={evaluaciones} onEdit={setEditingEvaluacion} />
           )}
-
-          <button
-            type="button"
-            className="animal-detail__action animal-detail__action--danger sesion-detail__delete-trigger"
-            onClick={() => setConfirmDeleteSesion(true)}>
-            <IconTrash size={16} stroke={1.5} />
-            Eliminar sesión
-          </button>
         </>
       )}
 

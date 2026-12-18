@@ -1,11 +1,12 @@
 import {
-  MENSAJE_FORMATO_CARAVANA,
-  esCaravanaValida,
+  errorCaravana,
+  errorEid,
   normalizarCaravana,
 } from "@/features/animales/utils/caravana";
 
 export type RodeoNuevoValues = {
   caravana: string;
+  eid: string;
   raza: string;
   categoria: string;
   fecha_nacimiento: string;
@@ -14,6 +15,7 @@ export type RodeoNuevoValues = {
 
 export const initialRodeoNuevoValues: RodeoNuevoValues = {
   caravana: "",
+  eid: "",
   raza: "",
   categoria: "",
   fecha_nacimiento: "",
@@ -29,9 +31,14 @@ export function validateRodeoNuevoForm(
 ): RodeoNuevoFieldErrors {
   const errors: RodeoNuevoFieldErrors = {};
 
-  const errorCaravana = validarCaravana(values.caravana);
-  if (errorCaravana) {
-    errors.caravana = errorCaravana;
+  const caravana = validarCaravana(values.caravana);
+  if (caravana) {
+    errors.caravana = caravana;
+  }
+
+  const eid = errorEid(values.eid);
+  if (eid) {
+    errors.eid = eid;
   }
 
   if (!values.lote_id) {
@@ -43,6 +50,7 @@ export function validateRodeoNuevoForm(
 
 export type RodeoEditarValues = {
   caravana: string;
+  eid: string;
   raza: string;
   categoria: string;
   fecha_nacimiento: string;
@@ -53,6 +61,7 @@ export type RodeoEditarValues = {
 
 export const initialRodeoEditarValues: RodeoEditarValues = {
   caravana: "",
+  eid: "",
   raza: "",
   categoria: "",
   fecha_nacimiento: "",
@@ -65,13 +74,21 @@ export type RodeoEditarFieldErrors = Partial<
   Record<keyof RodeoEditarValues, string>
 >;
 
+/** `caravanaOriginal`: la que tiene el animal. Si no cambia, no se valida su formato:
+ * así se pueden seguir editando los animales cargados con el formato anterior. */
 export function validateRodeoEditarForm(
   values: RodeoEditarValues,
+  caravanaOriginal: string | null = null,
 ): RodeoEditarFieldErrors {
   const errors: RodeoEditarFieldErrors = {};
-  const errorCaravana = validarCaravana(values.caravana);
-  if (errorCaravana) {
-    errors.caravana = errorCaravana;
+  const caravana = validarCaravana(values.caravana, caravanaOriginal);
+  if (caravana) {
+    errors.caravana = caravana;
+  }
+
+  const eid = errorEid(values.eid);
+  if (eid) {
+    errors.eid = eid;
   }
 
   if (!values.categoria) {
@@ -98,9 +115,12 @@ export function validateRodeoEditarForm(
   return errors;
 }
 
-function validarCaravana(valor: string): string | null {
+export function validarCaravana(
+  valor: string,
+  caravanaOriginal: string | null = null,
+): string | null {
   if (!valor.trim()) return "El ID de caravana es obligatorio.";
-  return esCaravanaValida(normalizarCaravana(valor))
-    ? null
-    : MENSAJE_FORMATO_CARAVANA;
+  const caravana = normalizarCaravana(valor);
+  if (caravanaOriginal !== null && caravana === caravanaOriginal) return null;
+  return errorCaravana(caravana);
 }

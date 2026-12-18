@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import type { EvaluacionPunto } from "@/features/animales/types";
 import { CHART_TOOLTIP_STYLE } from "./chartTooltip";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 type Props = {
   evolucion: EvaluacionPunto[];
@@ -67,6 +68,7 @@ export function AnimalEvolucion({ evolucion, loading }: Props) {
             <YAxis
               domain={[1, 5]}
               ticks={[1, 2, 3, 4, 5]}
+              tickFormatter={(v: number) => formatCC(v)}
               tick={{ fontSize: 11, fill: TICK_COLOR }}
               axisLine={false}
               tickLine={false}
@@ -79,7 +81,7 @@ export function AnimalEvolucion({ evolucion, loading }: Props) {
               strokeOpacity={0.55}
             />
             <Tooltip
-              formatter={(value: number) => [value, "CC"]}
+              formatter={(value: number) => [formatCC(value), "CC"]}
               labelFormatter={(v: string) =>
                 new Date(v).toLocaleDateString("es-AR", {
                   day: "numeric",

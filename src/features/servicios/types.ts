@@ -17,6 +17,8 @@ export type ServicioRead = {
   observaciones: string;
   /** Si es un reservicio: el servicio del que salieron sus vacas vacías. */
   servicio_origen_id: number | null;
+  /** Ciclo reproductivo al que pertenece (null si es anterior al primero). */
+  ciclo_id?: number | null;
   creado_en: string;
   actualizado_en: string;
 };
@@ -44,6 +46,8 @@ export type ServicioCreatePayload = {
   fecha_inicio: string;
   fecha_fin: string;
   observaciones: string;
+  /** Si no viene, el backend usa el ciclo que contiene fecha_inicio. */
+  ciclo_id?: number;
 };
 
 export type ServicioUpdatePayload = {
@@ -96,6 +100,12 @@ export type ResultadoServicioRead = {
   estado: EstadoResultadoServicio;
   tipo_prenez: TipoPrenez | null;
   fecha_diagnostico: string | null;
+  /** Días de preñez que estimó el veterinario en el tacto. */
+  edad_gestacional_dias?: number | null;
+  /** Parto: hecho distinto del diagnóstico (ver features/reproduccion). */
+  fecha_parto?: string | null;
+  resultado_parto?: "VIVO" | "MUERTO" | "ABORTO" | null;
+  sexo_cria?: "MACHO" | "HEMBRA" | null;
   cria_id: number | null;
   observaciones: string;
   creado_en: string;
@@ -132,6 +142,7 @@ export type CargaResultadosPayload = {
     resultado_id: number;
     estado: EstadoResultadoCargable;
     tipo_prenez?: TipoPrenez;
+    edad_gestacional_dias?: number;
   }[];
 };
 

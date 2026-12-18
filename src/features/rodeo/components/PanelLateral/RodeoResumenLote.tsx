@@ -4,6 +4,9 @@ import {
   hexConAlpha,
 } from "@/features/mapa/utils/estadoLoteColor";
 import type { LotePotreroPropiedades } from "@/features/mapa/types";
+import { formatCC } from "@/features/configuracion/escalaCC";
+
+import { RodeoNdviResumen } from "./RodeoNdviResumen";
 
 type Props = {
   lote: LotePotreroPropiedades;
@@ -43,7 +46,7 @@ export function RodeoResumenLote({ lote, criticos, loadingCriticos }: Props) {
         </div>
         <div className="rodeo-panel__stat">
           <span>CC promedio</span>
-          <strong>{formatearNumero(lote.cc_promedio, 2)}</strong>
+          <strong>{formatCC(lote.cc_promedio, 2)}</strong>
         </div>
         <div className="rodeo-panel__stat">
           <span>Críticos</span>
@@ -52,6 +55,8 @@ export function RodeoResumenLote({ lote, criticos, loadingCriticos }: Props) {
           </strong>
         </div>
       </div>
+
+      <RodeoNdviResumen loteId={lote.id} />
     </div>
   );
 }

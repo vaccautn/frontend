@@ -1,0 +1,1904 @@
+/* ── Pantalla del ciclo ─────────────────────────────────────────────────── */
+
+.ciclo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Título con su menú de acciones (…) a la derecha, también en el celular. */
+.ciclo__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ciclo__header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.ciclo__header h1 {
+  margin: 4px 0 0;
+}
+
+.ciclo__eyebrow {
+  color: var(--verde-vacca);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ciclo__meta {
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.ciclo__nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ciclo__indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ciclo-indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.ciclo-indicador__titulo {
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ciclo-indicador__valor {
+  color: var(--text-h);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.ciclo-indicador__pie {
+  color: var(--text);
+  font-size: 0.8rem;
+}
+
+.ciclo-indicador__delta {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--indicador-neutro-bg);
+  color: var(--marron-cuero);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ciclo-etapa__chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ciclo-etapa__chip--actual {
+  background: var(--verde-vacca);
+  color: #fff;
+}
+
+.ciclo-etapa__chip--proxima {
+  background: var(--indicador-neutro-bg);
+  color: var(--marron-cuero);
+}
+
+.ciclo-etapa__chip--pasada {
+  background: rgba(23, 38, 28, 0.06);
+  color: var(--text);
+}
+
+.ciclo-etapa__vacio {
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+/* ── Línea de tiempo: el Gantt del inicio del ciclo. Una fila por etapa con
+ * nombre, fechas y estado; los servicios que se superponen van en carriles
+ * (--carril). ── */
+
+.ciclo-linea {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ciclo-linea__scroll {
+  overflow-x: auto;
+}
+
+.ciclo-linea__grilla {
+  --etiqueta: 180px;
+  --carril-alto: 14px;
+  --pad: 14px;
+  position: relative;
+  min-width: 680px;
+}
+
+.ciclo-linea__fila {
+  display: grid;
+  grid-template-columns: var(--etiqueta) minmax(0, 1fr);
+  align-items: center;
+  border-top: 1px solid var(--border);
+}
+
+.ciclo-linea__fila--meses {
+  border-top: 0;
+}
+
+.ciclo-linea__pista {
+  position: relative;
+  height: calc(var(--carriles, 1) * var(--carril-alto) + 2 * var(--pad) - 2px);
+}
+
+/* Arriba de los meses queda lugar para la pastilla de hoy. */
+.ciclo-linea__fila--meses .ciclo-linea__pista {
+  height: 40px;
+}
+
+.ciclo-linea__mes {
+  position: absolute;
+  bottom: 4px;
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* Nombre de la etapa: fijo al desplazar la línea en pantallas angostas. */
+.ciclo-linea__etiqueta {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: center;
+  min-width: 0;
+  padding: 6px 10px 6px 0;
+  background: var(--card-bg);
+  color: var(--text);
+  font-size: 0.76rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ciclo-linea__etiqueta strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--text-h);
+  font-size: 0.86rem;
+  text-overflow: ellipsis;
+}
+
+.ciclo-linea__etiqueta > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+a.ciclo-linea__etiqueta:hover strong {
+  text-decoration: underline;
+}
+
+.ciclo-linea__fila--actual .ciclo-linea__etiqueta,
+.ciclo-linea__fila--actual .ciclo-linea__etiqueta strong {
+  color: var(--verde-vacca);
+}
+
+.ciclo-linea__fila--actual .ciclo-linea__etiqueta strong::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--verde-vacca);
+}
+
+.ciclo-linea__banda {
+  position: absolute;
+  top: calc(var(--pad) - 1px + var(--carril, 0) * var(--carril-alto));
+  z-index: 1;
+  box-sizing: border-box;
+  height: 12px;
+  border-radius: var(--radius-full);
+}
+
+a.ciclo-linea__banda:hover {
+  filter: brightness(0.94);
+}
+
+.ciclo-linea__banda--pasada {
+  background: color-mix(in srgb, var(--gris-niebla) 80%, var(--panel));
+}
+
+.ciclo-linea__banda--actual {
+  background: var(--verde-vacca);
+}
+
+.ciclo-linea__banda--proxima,
+.ciclo-linea__banda--plan-proxima {
+  border: 1.5px dashed var(--gris-oscuro);
+}
+
+.ciclo-linea__banda--sin-definir {
+  border: 1.5px dashed var(--ocre-campo);
+}
+
+/* Ventanas planificadas de las CC: claras, debajo de los puntos de sesión. */
+.ciclo-linea__banda--plan-pasada {
+  background: color-mix(in srgb, var(--gris-niebla) 40%, var(--panel));
+}
+
+.ciclo-linea__banda--plan-actual {
+  background: color-mix(in srgb, var(--verde-vacca) 30%, var(--panel));
+}
+
+/* Fecha planificada de una CC de un día: un anillo; las sesiones van encima. */
+.ciclo-linea__plan {
+  position: absolute;
+  top: calc(var(--pad) - 2px);
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: 1.5px dashed var(--gris-oscuro);
+  border-radius: 50%;
+}
+
+.ciclo-linea__plan--actual {
+  border: 2px solid var(--verde-vacca);
+}
+
+.ciclo-linea__sesion,
+.ciclo-linea__hito {
+  position: absolute;
+  top: calc(var(--pad) - 1px);
+  z-index: 1;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border: 2px solid var(--card-bg);
+  border-radius: 50%;
+  background: var(--verde-bosque);
+}
+
+.ciclo-linea__sesion--otra {
+  background: var(--azul-acero);
+}
+
+/* Hito de un día (el tacto): rombo. */
+.ciclo-linea__hito {
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.ciclo-linea__hito--pasada {
+  background: var(--gris-niebla);
+}
+
+.ciclo-linea__hito--actual {
+  background: var(--verde-vacca);
+}
+
+.ciclo-linea__hito--proxima {
+  border: 1.5px dashed var(--gris-oscuro);
+  background: var(--card-bg);
+}
+
+.ciclo-linea__sesion:hover,
+.ciclo-linea__hito:hover,
+a.ciclo-linea__banda:focus-visible,
+.ciclo-linea__sesion:focus-visible,
+.ciclo-linea__hito:focus-visible,
+.ciclo-linea__etiqueta:focus-visible {
+  outline: none;
+  box-shadow: var(--nav-ring);
+}
+
+/* Hoy: una capa encima de toda la grilla; la raya pasa por detrás de las barras. */
+.ciclo-linea__fila--hoy {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  pointer-events: none;
+}
+
+.ciclo-linea__fila--hoy .ciclo-linea__pista {
+  height: 100%;
+}
+
+.ciclo-linea__hoy {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--rojo-alerta);
+}
+
+.ciclo-linea__hoy span {
+  position: absolute;
+  top: 2px;
+  left: 1px;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--rojo-alerta);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 15px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* En el celular entra el ciclo entero: el nombre de cada etapa va arriba de
+ * su barra y la barra usa todo el ancho. */
+@media (max-width: 700px) {
+  .ciclo-linea__scroll {
+    overflow: visible;
+  }
+
+  .ciclo-linea__grilla {
+    --pad: 8px;
+    min-width: 0;
+    padding-right: 14px;
+  }
+
+  .ciclo-linea__fila {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ciclo-linea__fila > span:empty {
+    display: none;
+  }
+
+  .ciclo-linea__etiqueta {
+    position: static;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px 0 0;
+    background: none;
+  }
+
+  .ciclo-linea__fila--meses .ciclo-linea__mes:nth-child(even) {
+    display: none;
+  }
+}
+
+.ciclo-linea__leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  font-size: 0.76rem;
+  list-style: none;
+}
+
+.ciclo-linea__leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ciclo-linea__leyenda .ley--actual {
+  background: var(--verde-vacca);
+}
+
+.ciclo-linea__leyenda .ley--pasada {
+  background: color-mix(in srgb, var(--gris-niebla) 80%, var(--panel));
+}
+
+.ciclo-linea__leyenda .ley--plan,
+.ciclo-linea__leyenda .ley--sin-definir {
+  border: 1.5px dashed var(--gris-oscuro);
+}
+
+.ciclo-linea__leyenda .ley--sin-definir {
+  border-color: var(--ocre-campo);
+}
+
+.ciclo-linea__leyenda .ley--sesion {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--verde-bosque);
+}
+
+.ciclo-linea__leyenda .ley--hoy {
+  width: 2px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--rojo-alerta);
+}
+
+.ley {
+  display: inline-block;
+  width: 18px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.ley--pre_parto,
+.ley--pre_servicio {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--marron-cuero);
+}
+
+.ley--pre_servicio {
+  background: var(--verde-bosque);
+}
+
+.ley--otro {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--azul-acero);
+}
+
+/* ── Aviso de servicio ──────────────────────────────────────────────────── */
+
+.aviso-servicio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+  box-shadow: inset 0 0 0 1px var(--warning-border);
+  color: var(--text-h);
+}
+
+.aviso-servicio--tarea {
+  background: var(--indicador-neutro-bg);
+  box-shadow: none;
+}
+
+.aviso-servicio--urgente {
+  background: var(--danger-bg);
+  box-shadow: inset 0 0 0 1px var(--danger-border);
+}
+
+.aviso-servicio__icono {
+  display: grid;
+  flex: 0 0 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ocre-campo);
+  color: #fff;
+}
+
+.aviso-servicio--urgente .aviso-servicio__icono {
+  background: var(--rojo-alerta);
+}
+
+.aviso-servicio__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.86rem;
+}
+
+.aviso-servicio__texto strong {
+  font-size: 0.92rem;
+}
+
+.aviso-servicio__cerrar {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.aviso-servicio__cerrar:hover {
+  background: var(--nav-hover);
+}
+
+/* Banda global: entre el buscador y el contenido. */
+.aviso-servicio--banda {
+  margin: 0 10px 10px 0;
+}
+
+@media (max-width: 900px) {
+  .ciclo__indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .aviso-servicio--banda {
+    margin: 0 1rem 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  .aviso-servicio {
+    flex-wrap: wrap;
+  }
+
+  .aviso-servicio__texto {
+    flex-basis: calc(100% - 46px);
+  }
+}
+
+/* ── Pestañas del ciclo ──────────────────────────────────────────────── */
+
+.ciclo-indicador__delta--bien {
+  background: var(--piedra);
+  color: var(--verde-bosque);
+}
+
+.ciclo-indicador__delta--mal {
+  background: rgba(201, 76, 76, 0.12);
+  color: #a63c3c;
+}
+
+.ciclo-etapa__chip--tarea {
+  background: rgba(192, 139, 62, 0.18);
+  color: var(--marron-cuero);
+  text-decoration: none;
+}
+
+/* ── Nivel 1: el ciclo. Banda arriba con el nombre, la navegación entre años
+ * y la línea del ciclo: todo en la misma superficie. ── */
+.ciclo-banda {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 24px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.ciclo-banda__cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 1rem;
+  flex-wrap: wrap;
+}
+
+.ciclo-banda .ciclo__eyebrow {
+  color: var(--marron-cuero);
+}
+
+.ciclo-banda__nombre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ciclo-banda__nombre h1 {
+  margin: 4px 0 0;
+}
+
+.ciclo-banda__chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-h);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ciclo-banda__chip--actual {
+  background: var(--verde-vacca);
+  color: #fff;
+}
+
+.ciclo-banda .ciclo__meta {
+  color: var(--text-h);
+}
+
+/* ── Contenido de la página (el resumen en el inicio, la etapa o la sesión). ── */
+.ciclo-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ciclo-volver {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  color: var(--verde-vacca);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ciclo-volver:hover {
+  text-decoration: underline;
+}
+
+/* ── Pestañas del ciclo: texto con subrayado, sutiles. La etapa en curso
+ * lleva un punto verde; la elegida, el subrayado oscuro. ── */
+.ciclo-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 -4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+
+.ciclo-tabs__item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: -1px;
+  padding: 8px 10px 10px;
+  border-bottom: 2.5px solid transparent;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+
+.ciclo-tabs__item:hover {
+  border-bottom-color: var(--border);
+  color: var(--text-h);
+}
+
+.ciclo-tabs__item:focus-visible {
+  outline: none;
+  border-radius: 8px;
+  box-shadow: var(--nav-ring);
+}
+
+.ciclo-tabs__item[aria-current] {
+  border-bottom-color: var(--verde-bosque);
+  color: var(--text-h);
+  font-weight: 800;
+}
+
+.ciclo-tabs__punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--verde-vacca);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--verde-vacca) 22%, transparent);
+}
+
+/* ── Las dos líneas del ciclo: el Gantt (Resumen) y su versión plegada
+ * (etapas). La que no va se pliega a alto cero. ── */
+.ciclo-lineas {
+  display: flex;
+  flex-direction: column;
+}
+
+.ciclo-plegable {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 380ms var(--ease-out),
+    opacity 260ms var(--ease-out) 80ms;
+}
+
+.ciclo-plegable > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ciclo-plegable--cerrado {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 380ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ciclo-plegable,
+  .ciclo-plegable--cerrado {
+    transition: none;
+  }
+}
+
+/* ── Gantt plegado: una línea con un tramo por etapa. ── */
+.ciclo-corta {
+  display: flex;
+  align-items: center;
+  gap: 10px 28px;
+  padding-top: 4px;
+}
+
+.ciclo-corta__claves {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ciclo-corta__clave {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.ciclo-corta__clave strong {
+  color: var(--text-h);
+}
+
+.ciclo-corta__clave--ahora strong {
+  color: var(--verde-vacca);
+}
+
+.ciclo-corta__muestra {
+  flex: none;
+  width: 22px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--verde-vacca);
+}
+
+.ciclo-corta__clave--viendo .ciclo-corta__muestra {
+  height: 14px;
+  background: var(--card-bg);
+  box-shadow: inset 0 0 0 2.5px var(--verde-bosque);
+}
+
+/* Margen a la derecha: la última marca y el último mes no se cortan. */
+.ciclo-corta__linea {
+  flex: 1;
+  min-width: 0;
+  padding-right: 14px;
+}
+
+.ciclo-corta__pista {
+  position: relative;
+  height: 10px;
+  margin-top: 12px;
+  border-radius: var(--radius-full);
+  background: rgba(23, 38, 28, 0.06);
+}
+
+.ciclo-corta__tramo {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 8px;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--gris-niebla) 75%, var(--panel));
+}
+
+.ciclo-corta__tramo--actual {
+  background: var(--verde-vacca);
+}
+
+.ciclo-corta__tramo--proxima {
+  border: 1.5px dashed var(--gris-oscuro);
+  background: transparent;
+}
+
+.ciclo-corta__tramo:hover {
+  filter: brightness(0.92);
+}
+
+.ciclo-corta__tramo:focus-visible {
+  outline: none;
+  box-shadow: var(--nav-ring);
+}
+
+/* La etapa que se está viendo: más alta, con aro oscuro y una flecha encima.
+ * Su relleno sigue diciendo si está hecha, en curso o por venir. */
+.ciclo-corta__tramo--viendo {
+  z-index: 1;
+  top: -3px;
+  bottom: -3px;
+  min-width: 14px;
+  border: 0;
+  box-shadow:
+    inset 0 0 0 2.5px var(--verde-bosque),
+    0 0 0 2px var(--card-bg);
+}
+
+.ciclo-corta__tramo--viendo.ciclo-corta__tramo--proxima {
+  background: var(--card-bg);
+}
+
+.ciclo-corta__tramo--viendo::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  border: 5px solid transparent;
+  border-top: 6px solid var(--verde-bosque);
+  transform: translateX(-50%);
+}
+
+.ciclo-corta__sesion {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid var(--card-bg);
+  border-radius: 50%;
+  background: var(--ocre-campo);
+}
+
+.ciclo-corta__hoy {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  z-index: 3;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--rojo-alerta);
+}
+
+.ciclo-corta__meses {
+  position: relative;
+  height: 18px;
+  margin-top: 6px;
+}
+
+.ciclo-corta__meses span {
+  position: absolute;
+  line-height: 18px;
+  color: var(--text);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .ciclo-banda {
+    padding: 14px 16px;
+  }
+
+  .ciclo-corta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Un mes sí y uno no: no entran todos. */
+  .ciclo-corta__meses span:nth-child(even) {
+    display: none;
+  }
+}
+
+/* Fila de la pestaña con su acción principal a la derecha. */
+.ciclo-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ciclo-barra__texto {
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.ciclo-barra__acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Tarjeta de carga: lo que toca hacer en la pestaña, arriba de todo y antes
+ * de las estadísticas. Más levantada que las tarjetas de indicadores. */
+.ciclo-paso {
+  display: flex;
+  align-items: center;
+  gap: 14px 20px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-raised);
+}
+
+.ciclo-paso--neutro {
+  background: var(--tile-bg);
+  box-shadow: none;
+}
+
+.ciclo-paso__texto {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ciclo-paso__texto strong {
+  color: var(--text-h);
+  font-size: 1.15rem;
+}
+
+.ciclo-paso__texto span {
+  color: var(--text-h);
+  font-size: 0.9rem;
+}
+
+.ciclo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ciclo-grupo__header {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+}
+
+.ciclo-grupo__header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-h);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.ciclo-grupo__header span {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.ciclo-sesiones {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+  list-style: none;
+}
+
+.ciclo-sesion {
+  display: grid;
+  grid-template-columns: 90px 130px 80px minmax(160px, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 18px;
+  font-size: 0.9rem;
+}
+
+.ciclo-sesion + .ciclo-sesion {
+  border-top: 1px solid var(--border);
+}
+
+.ciclo-sesion__fecha {
+  color: var(--text-h);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.ciclo-sesion__fecha::after {
+  /* Toda la fila es el link. */
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ciclo-sesion {
+  position: relative;
+}
+
+.ciclo-sesion:hover {
+  background: var(--tile-bg);
+}
+
+.ciclo-sesion__dato {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ciclo-sesion__dato strong {
+  color: var(--text-h);
+}
+
+.ciclo-sesion__semaforo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.ciclo-sesion .ciclo-etapa__chip {
+  position: relative;
+  z-index: 1;
+}
+
+.semaforo-barra {
+  display: flex;
+  flex: 0 0 110px;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: rgba(23, 38, 28, 0.06);
+}
+
+.semaforo-barra__parte--critico {
+  background: var(--rojo-alerta);
+}
+
+.semaforo-barra__parte--atencion {
+  background: #e0a83e;
+}
+
+.semaforo-barra__parte--normal {
+  background: #4a9163;
+}
+
+@media (max-width: 700px) {
+  .ciclo-sesion {
+    grid-template-columns: auto 1fr;
+  }
+
+  .ciclo-sesion__semaforo {
+    grid-column: 1 / -1;
+  }
+}
+
+/* CC con el punto del semáforo al lado: el color nunca va solo. */
+.cc-punto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cc-punto::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4a9163;
+}
+
+.cc-punto--critico::before {
+  background: var(--rojo-alerta);
+}
+
+.cc-punto--atencion::before {
+  background: #e0a83e;
+}
+
+.cc-punto--pendiente::before {
+  background: var(--gris-niebla);
+}
+
+/* ── Detalle de sesión ───────────────────────────────────────────────── */
+
+
+
+
+.ciclo__eyebrow button {
+  display: inline;
+  margin-left: 8px;
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.distribucion-cc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.distribucion-cc header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.distribucion-cc h2 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.distribucion-cc__leyenda {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  font-size: 0.78rem;
+  list-style: none;
+}
+
+.distribucion-cc__tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.distribucion-cc__tabla th {
+  width: 56px;
+  padding: 4px 0;
+  color: var(--text-h);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.distribucion-cc__pista {
+  padding: 4px 12px 4px 0;
+}
+
+.distribucion-cc__barra {
+  display: block;
+  min-width: 4px;
+  height: 18px;
+  border-radius: 0 4px 4px 0;
+  background: #4a9163;
+}
+
+.distribucion-cc__barra--critico {
+  background: var(--rojo-alerta);
+}
+
+.distribucion-cc__barra--atencion {
+  background: #e0a83e;
+}
+
+.distribucion-cc__valor {
+  width: 90px;
+  color: var(--text-h);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.distribucion-cc__valor span {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.sesion-evaluaciones__tarjetas {
+  display: none !important;
+}
+
+.sesion-evaluaciones__editar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--verde-vacca);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sesion-evaluaciones__editar:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+  .sesion-evaluaciones__tabla {
+    display: none;
+  }
+
+  .sesion-evaluaciones__tarjetas {
+    display: grid !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Servicio y tacto ────────────────────────────────────────────────── */
+
+.servicios-del-ciclo {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.servicios-del-ciclo__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--panel);
+  color: var(--text-h);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.servicios-del-ciclo__item small {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* El elegido, igual que el ítem activo del menú. */
+.servicios-del-ciclo__item--activo {
+  border-color: transparent;
+  background: var(--nav-active);
+  box-shadow: var(--nav-active-shadow);
+  color: var(--nav-active-text);
+}
+
+.servicios-del-ciclo__item--activo small {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.ciclo-barra__texto strong {
+  color: var(--text-h);
+}
+
+.linea-servicio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.linea-servicio__pista {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.linea-servicio__tramo {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--verde-vacca);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.linea-servicio__tramo:nth-child(2) {
+  background: #6f9a7a;
+}
+
+.linea-servicio__tramo:nth-child(3) {
+  background: var(--piedra);
+  color: var(--verde-bosque);
+}
+
+.linea-servicio__hoy {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 0;
+  border-left: 2px solid var(--rojo-alerta);
+}
+
+.linea-servicio__hoy span {
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  width: 32px;
+  border-radius: var(--radius-full);
+  background: var(--rojo-alerta);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.linea-servicio__fechas {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.editar-lotes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--tile-bg);
+}
+
+.editar-lotes ul {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.editar-lotes li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.editar-lotes li small {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.editar-lotes li button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.editar-lotes li button:hover {
+  background: rgba(201, 76, 76, 0.12);
+  color: var(--rojo-alerta);
+}
+
+.editar-lotes__vacio {
+  font-weight: 500 !important;
+}
+
+.vientres {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vientres__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vientres__barra h2 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.vientres__barra h2 span {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.vientres__filtros {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vientres__filtro {
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--tile-bg);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vientres__filtro span {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.vientres__filtro--activo {
+  background: var(--verde-bosque);
+  color: #fff;
+}
+
+.vientres__tacto {
+  row-gap: 10px;
+}
+
+.vientres__tacto-fecha {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.vientres__tacto progress {
+  width: 100%;
+  max-width: 280px;
+  height: 6px;
+  accent-color: var(--verde-vacca);
+}
+
+.vientres__tacto-error {
+  flex-basis: 100%;
+}
+
+.vientres__scroll {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.vientres__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.vientres__tabla th,
+.vientres__tabla td {
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.vientres__tabla thead th {
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.vientres__tabla tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.vientres__tabla tbody th {
+  color: var(--text-h);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vientres__tabla tbody th small {
+  display: block;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.vientres__fila--apagada {
+  opacity: 0.6;
+}
+
+.vientres__nada {
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.vientres__medida {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-h);
+}
+
+.vientres__medida svg {
+  color: var(--verde-vacca);
+}
+
+.definir-servicio {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card), inset 0 0 0 2px var(--verde-vacca);
+}
+
+.definir-servicio header h2 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.definir-servicio header p {
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.definir-servicio__campos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.definir-servicio__lotes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.definir-servicio__grupo {
+  margin: 0;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.definir-servicio__grupo legend {
+  padding: 0 6px;
+  color: var(--text-h);
+  font-weight: 800;
+}
+
+.definir-servicio__grupo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.definir-servicio__lote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.definir-servicio__lote input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--verde-vacca);
+}
+
+.definir-servicio__lote > span:first-of-type {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.definir-servicio__lote small {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.definir-servicio__cantidad {
+  color: var(--text-h);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.definir-servicio__pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.definir-servicio__resumen {
+  flex: 1 1 280px;
+  color: var(--text-h);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 700px) {
+  .definir-servicio__campos,
+  .definir-servicio__lotes {
+    grid-template-columns: 1fr;
+  }
+
+  /* La tabla de vientres pasa a una tarjeta por vaca. */
+  .vientres__tabla thead {
+    display: none;
+  }
+
+  .vientres__tabla tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .vientres__tabla tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .vientres__tabla th,
+  .vientres__tabla td {
+    padding: 3px 0;
+    border: none;
+  }
+
+  .vientres__tabla tbody th {
+    grid-column: 1 / -1;
+  }
+
+  .vientres__tabla td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--text);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .vientres__tabla td[data-label="Resultado"] {
+    grid-column: 1 / -1;
+  }
+
+  .linea-servicio__tramo {
+    font-size: 0;
+  }
+}
+
+/* ── Ficha del animal ───────────────────────────────────────────────────── */
+
+.animal-ciclos__scroll {
+  overflow-x: auto;
+}
+
+.animal-ciclos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.animal-ciclos th,
+.animal-ciclos td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.animal-ciclos thead th {
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.animal-ciclos tbody th a {
+  color: var(--text-h);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.animal-ciclos tbody th a:hover {
+  text-decoration: underline;
+}
+
+/* ── Resumen en Inicio ──────────────────────────────────────────────────── */
+
+.ciclo-mini {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ciclo-mini__etapa {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-tile);
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.ciclo-mini__etapa strong {
+  color: var(--text-h);
+  font-size: 0.92rem;
+}
+
+.ciclo-mini__etapa--actual {
+  box-shadow: var(--shadow-tile), inset 0 0 0 2px var(--verde-vacca);
+}
+
+.ciclo-mini__etapa--pasada {
+  background: var(--tile-bg);
+  box-shadow: none;
+  opacity: 0.8;
+}
+
+.ciclo-mini__estado {
+  color: var(--verde-vacca);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ciclo-mini__etapa--proxima .ciclo-mini__estado {
+  color: var(--marron-cuero);
+}
+
+.ciclo-mini__cuando {
+  color: var(--marron-cuero);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .ciclo-mini {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* Lo que se carga desde el próximo paso (un parto, por ejemplo) va adentro
+ * de la tarjeta, de punta a punta. */
+.ciclo-paso__cuerpo {
+  flex-basis: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Resumen: llamado a la acción de la etapa en curso. ── */
+.ciclo-ahora {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 22px 8px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-raised);
+}
+
+.ciclo-ahora h2 {
+  margin: 0;
+}
+
+.ciclo-ahora__fila {
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}
+
+.ciclo-ahora__fila + .ciclo-ahora__fila {
+  border-top: 1px solid var(--border);
+}
+
+.ciclo-ahora__etapa {
+  display: inline-flex;
+  flex: 0 0 170px;
+  align-items: center;
+  gap: 7px;
+  color: var(--verde-vacca);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ciclo-ahora__etapa:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+  .ciclo-ahora {
+    padding: 14px 16px 6px;
+  }
+
+  .ciclo-ahora__etapa {
+    flex-basis: 100%;
+  }
+}
+
+/* Tabla de sesiones: la fecha es el link a la sesión. */
+.vientres__tabla th a {
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.vientres__tabla th a:hover {
+  text-decoration: underline;
+}
+
+/* En el celular los servicios del ciclo van en una fila que se desplaza. */
+@media (max-width: 700px) {
+  .servicios-del-ciclo {
+    flex-wrap: nowrap;
+    margin: 0 -1rem;
+    padding: 2px 1rem 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .servicios-del-ciclo__item {
+    flex: none;
+  }
+}

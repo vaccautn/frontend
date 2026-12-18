@@ -1,10 +1,12 @@
-import { normalizarCaravana, esCaravanaValida, MENSAJE_FORMATO_CARAVANA } from "@/features/animales/utils/caravana";
+import { errorEid, normalizarCaravana, normalizarEid } from "@/features/animales/utils/caravana";
 import { Paginador } from "@/components/ui/Paginador";
 import {
   getEvaluacionesPagina,
   getUltimaEvaluacionConfirmada,
 } from "@/features/animales/services/animalesService";
 import { AnimalReproduccion } from "@/features/animales/components/AnimalReproduccion";
+import { EstadoHembra } from "@/features/reproduccion/components/EstadoHembra";
+import { AnimalCiclos } from "@/features/ciclo/components/AnimalCiclos";
 import { EvaluacionFoto } from "@/features/animales/components/EvaluacionFoto";
 import {
   useCallback,
@@ -49,6 +51,7 @@ import {
 import { getLotes } from "@/features/lotes/services/lotesService";
 import type { LoteOption } from "@/features/lotes/types";
 import {
+  validarCaravana,
   validateRodeoEditarForm,
   type RodeoEditarFieldErrors,
   type RodeoEditarValues,
@@ -62,6 +65,22 @@ import { Ficha, FichaFilas } from "@/components/ui/Ficha";
 import "@/features/animales/components/animales.css";
 import { AnimalEvaluacionCCDialog } from "@/features/animales/components/AnimalEvaluacionCCDialog";
 import { AnimalEvaluacionesTable } from "@/features/animales/components/AnimalEvaluacionesTable";
+import { ReactivarAnimalDialog } from "@/features/animales/components/ReactivarAnimalDialog";
+import { lecturaDeNavegacion, useCambiosSinGuardar } from "@/features/lector";
+
+/** Los valores con los que arranca la edición de la ficha. */
+function valoresEdicion(animal: Animal): RodeoEditarValues {
+  return {
+    caravana: animal.caravana ?? "",
+    eid: animal.eid ?? "",
+    raza: animal.raza,
+    categoria: animal.categoria,
+    fecha_nacimiento: animal.fecha_nacimiento ?? "",
+    estado: animal.estado,
+    observacion: animal.observacion ?? "",
+    lote_id: animal.lote_id?.toString() ?? "",
+  };
+}
 
 /** Color del estado según la paleta: activo en verde, muerto en rojo y el
  * resto (vendido, inactivo) neutro. */
@@ -78,7 +97,14 @@ function labelEstado(estado: Animal["estado"]) {
   );
 }
 
+/** Cada animal arma la ficha de cero: al pasar de uno a otro (p. ej. con el
+ * lector o el buscador) no queda nada del anterior, como una edición a medias. */
 export function AnimalDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  return <DetalleAnimal key={id} />;
+}
+
+function DetalleAnimal() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -90,6 +116,7 @@ export function AnimalDetailPage() {
   const [totalEvaluaciones, setTotalEvaluaciones] = useState(0);
   const [portadaId, setPortadaId] = useState<number | null>(null);
   const [revisionPortada, setRevisionPortada] = useState(0);
+  const [revisionReproduccion, setRevisionReproduccion] = useState(0);
 
   const [evaluacionSeleccionada, setEvaluacionSeleccionada] =
     useState<EvaluacionCC | null>(null);
@@ -109,6 +136,19 @@ export function AnimalDetailPage() {
   const [editFormError, setEditFormError] = useState("");
   const [isSavingDetails, setIsSavingDetails] = useState(false);
   const [lotes, setLotes] = useState<LoteOption[]>([]);
+  const [isReactivarOpen, setIsReactivarOpen] = useState(false);
+  // Si se llegó leyendo la caravana con el VaccaWho y el animal está dado de
+  // baja, se ofrece reactivarlo.
+  const desdeLector = lecturaDeNavegacion(location.state) !== null;
+
+  useCambiosSinGuardar(
+    isEditingDetails &&
+      !!editValues &&
+      !!animal &&
+      (Object.keys(editValues) as (keyof RodeoEditarValues)[]).some(
+        (campo) => editValues[campo] !== valoresEdicion(animal)[campo],
+      ),
+  );
 
   const latestEvaluacionesRequestId = useRef(0);
 
@@ -208,15 +248,7 @@ export function AnimalDetailPage() {
   const startEditingDetails = () => {
     if (!animal) return;
 
-    setEditValues({
-      caravana: animal.caravana ?? "",
-      raza: animal.raza,
-      categoria: animal.categoria,
-      fecha_nacimiento: animal.fecha_nacimiento ?? "",
-      estado: animal.estado,
-      observacion: animal.observacion ?? "",
-      lote_id: animal.lote_id?.toString() ?? "",
-    });
+    setEditValues(valoresEdicion(animal));
     setEditErrors({});
     setEditFormError("");
     setIsEditingDetails(true);
@@ -234,7 +266,13 @@ export function AnimalDetailPage() {
     setEditValues((current) =>
       current ? { ...current, [field]: value } : current,
     );
-    setEditErrors((current) => ({ ...current, [field]: field === "caravana" && value && !esCaravanaValida(value) ? MENSAJE_FORMATO_CARAVANA : undefined }));
+    const error =
+      field === "caravana" && value
+        ? validarCaravana(value, animal?.caravana ?? null)
+        : field === "eid"
+          ? errorEid(value)
+          : null;
+    setEditErrors((current) => ({ ...current, [field]: error ?? undefined }));
     setEditFormError("");
   };
 
@@ -253,14 +291,18 @@ export function AnimalDetailPage() {
 
     const nextErrors = validateRodeoEditarForm(
       editValues,
+      animal.caravana,
     );
     setEditErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     setIsSavingDetails(true);
     try {
+      const caravana = normalizarCaravana(editValues.caravana);
       const updated = await updateAnimal(animal.id, {
-        caravana: normalizarCaravana(editValues.caravana),
+        // Solo si cambió: una caravana con el formato anterior se conserva sin validarla.
+        ...(caravana !== animal.caravana ? { caravana } : {}),
+        eid: normalizarEid(editValues.eid) || null,
         ...(editValues.raza ? { raza: editValues.raza } : {}),
         categoria: editValues.categoria,
         fecha_nacimiento: editValues.fecha_nacimiento || null,
@@ -342,8 +384,27 @@ export function AnimalDetailPage() {
                   {labelEstado(animal.estado)}
                 </span>
               </div>
+              {animal.sexo === "HEMBRA" && (
+                <EstadoHembra animalId={animal.id} revision={revisionReproduccion} />
+              )}
             </div>
           </div>
+
+          {desdeLector && animal.estado !== "ACTIVO" && (
+            <div className="animal-reactivar" role="status">
+              <p>
+                <strong>Este animal no está activo: figura como{" "}
+                {labelEstado(animal.estado).toLowerCase()}.</strong> Si volvió
+                al rodeo, reactivalo en vez de cargarlo de nuevo.
+              </p>
+              <Button
+                colorPalette="brand"
+                onClick={() => setIsReactivarOpen(true)}
+              >
+                Reactivar
+              </Button>
+            </div>
+          )}
 
           <div className="animal-portada">
             <EvaluacionFoto
@@ -380,10 +441,22 @@ export function AnimalDetailPage() {
                 <Field.Root invalid={!!editErrors.caravana}>
                   <Field.Label>Caravana</Field.Label>
                   <Input
-                    maxLength={15} value={editValues.caravana}
+                    maxLength={20} value={editValues.caravana}
                     onChange={updateEditField("caravana")}
                   />
                   <Field.ErrorText>{editErrors.caravana}</Field.ErrorText>
+                </Field.Root>
+
+                <Field.Root invalid={!!editErrors.eid}>
+                  <Field.Label>EID (opcional)</Field.Label>
+                  <Input
+                    maxLength={21}
+                    inputMode="numeric"
+                    placeholder="15 dígitos de la caravana electrónica"
+                    value={editValues.eid}
+                    onChange={updateEditField("eid")}
+                  />
+                  <Field.ErrorText>{editErrors.eid}</Field.ErrorText>
                 </Field.Root>
 
                 <Field.Root invalid={!!editErrors.raza}>
@@ -523,6 +596,7 @@ export function AnimalDetailPage() {
               <>
                 <FichaFilas
                   filas={[
+                    { label: "EID", valor: animal.eid, vacio: "Sin EID" },
                     {
                       label: "Fecha de nacimiento",
                       valor: animal.fecha_nacimiento
@@ -644,6 +718,20 @@ export function AnimalDetailPage() {
         }}
       /> */}
 
+      {animal && (
+        <ReactivarAnimalDialog
+          open={isReactivarOpen}
+          animal={animal}
+          lotes={lotes}
+          onClose={() => setIsReactivarOpen(false)}
+          onReactivado={(actualizado) => {
+            setAnimal(actualizado);
+            setIsReactivarOpen(false);
+            toast.success("Animal reactivado correctamente.");
+          }}
+        />
+      )}
+
       {animalParaBaja && (
         <BajaAnimalModal
           animal={animalParaBaja}
@@ -673,7 +761,16 @@ export function AnimalDetailPage() {
           />
         </div>
       )}
-      {animal && <AnimalReproduccion key={animal.id} animalId={animal.id} />}
+      {animal && animal.sexo === "HEMBRA" && (
+        <AnimalCiclos key={`ciclos-${animal.id}`} animalId={animal.id} />
+      )}
+      {animal && (
+        <AnimalReproduccion
+          key={animal.id}
+          animalId={animal.id}
+          onCambio={() => setRevisionReproduccion((v) => v + 1)}
+        />
+      )}
       {evaluacionSeleccionada && (
         <AnimalEvaluacionCCDialog
           key={evaluacionSeleccionada.id}

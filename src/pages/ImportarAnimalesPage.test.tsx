@@ -26,6 +26,7 @@ const valores = {
   origen: "COMPRA",
   fecha_nacimiento: "2020-08-15",
   raza: "Angus",
+  eid: "",
 };
 
 const ANALISIS: AnalisisImportacion = {
@@ -38,8 +39,8 @@ const ANALISIS: AnalisisImportacion = {
   filas: [
     {
       numero: 2,
-      celdas: ["AB1230001", "Vaca seca", "Lote Norte", "Compra", "15/08/2020", "angus"],
-      valores: { caravana: "AB1230001", ...valores },
+      celdas: ["AB123A0015", "Vaca seca", "Lote Norte", "Compra", "15/08/2020", "angus"],
+      valores: { caravana: "AB123A0015", ...valores },
       sexo: "HEMBRA",
       estado: "LISTA",
       inferencias: [],
@@ -48,8 +49,8 @@ const ANALISIS: AnalisisImportacion = {
     },
     {
       numero: 3,
-      celdas: ["AB1230002", "Vaca seca", "Lote Norte", "Compra", "15/08/2020", "rangus"],
-      valores: { caravana: "AB1230002", ...valores, raza: "rangus" },
+      celdas: ["AB123A0025", "Vaca seca", "Lote Norte", "Compra", "15/08/2020", "rangus"],
+      valores: { caravana: "AB123A0025", ...valores, raza: "rangus" },
       sexo: "HEMBRA",
       estado: "CONSULTA",
       inferencias: [],
@@ -131,6 +132,8 @@ describe("ImportarAnimalesPage", () => {
     expect(servicio.analizarPlanilla).toHaveBeenCalledOnce();
     // Con la consulta sin decidir, solo se importa la fila lista.
     expect(screen.getByRole("button", { name: "Importar 1 animal" })).toBeEnabled();
+    // Hay algo para importar: los errores se descargan después, desde el resultado.
+    expect(screen.queryByRole("button", { name: /Descargar errores/ })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("radio", { name: "Brangus" }));
     await userEvent.click(screen.getByRole("button", { name: "Importar 2 animales" }));
@@ -160,6 +163,28 @@ describe("ImportarAnimalesPage", () => {
         ],
       }),
     );
+  });
+
+  it("si todas las filas tienen errores, deja descargarlos sin importar", async () => {
+    servicio.analizarPlanilla.mockResolvedValue({
+      ...ANALISIS,
+      filas: [ANALISIS.filas[2]],
+      consultas: [],
+      resumen: { total: 1, listas: 0, con_inferencias: 0, con_consultas: 0, con_errores: 1 },
+    });
+    renderConApp(<ImportarAnimalesPage />);
+
+    await subirPlanilla();
+
+    expect(await screen.findByText(/Ninguna fila se puede importar/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Importar 0 animales" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: /Descargar errores/ }));
+    expect(servicio.descargarArchivoErrores).toHaveBeenCalledWith(
+      expect.objectContaining({
+        filas: [{ numero: 4, celdas: ANALISIS.filas[2].celdas, errores: ANALISIS.filas[2].errores }],
+      }),
+    );
+    expect(servicio.confirmarImportacion).not.toHaveBeenCalled();
   });
 
   it("si faltan columnas lo avisa y no muestra la revisión", async () => {

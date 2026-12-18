@@ -3,6 +3,7 @@ import { IconPencil, IconTrash } from "@tabler/icons-react";
 import type { EvaluacionCC } from "@/features/animales/types";
 import { getAnimalRfidLabel } from "@/features/animales/utils/animalRfid";
 import { formatEventDateTime } from "@/utils/localDateTime";
+import { formatCC } from "@/features/configuracion/escalaCC";
 
 type SesionEvaluacionRowProps = {
   evaluacion: EvaluacionCC;
@@ -26,8 +27,8 @@ export function SesionEvaluacionRow({ evaluacion, onEdit, onDelete }: SesionEval
           <h2 id={tituloId}>{animalRfid}</h2>
         </div>
         <div className="sesion-evaluacion__actions">
-          <strong className="sesion-evaluacion__valor" aria-label={evaluacion.valor_cc === null ? "Pendiente de condición corporal" : `Condición corporal ${evaluacion.valor_cc}`}>
-            {evaluacion.valor_cc === null ? "Pendiente de CC" : `CC ${evaluacion.valor_cc}`}
+          <strong className="sesion-evaluacion__valor" aria-label={evaluacion.valor_cc === null ? "Pendiente de condición corporal" : `Condición corporal ${formatCC(evaluacion.valor_cc)}`}>
+            {evaluacion.valor_cc === null ? "Pendiente de CC" : `CC ${formatCC(evaluacion.valor_cc)}`}
           </strong>
           <Button
             size="sm"

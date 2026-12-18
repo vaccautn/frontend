@@ -1,6 +1,7 @@
 import { lazy } from "react";
 
 export const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
+export const VerificarEmailPage = lazy(() => import("@/pages/VerificarEmailPage"));
 export const InicioPage = lazy(() =>
   import("@/pages/InicioPage").then((module) => ({
     default: module.InicioPage,
@@ -14,11 +15,6 @@ export const AnimalDetailPage = lazy(() =>
     default: module.AnimalDetailPage,
   })),
 );
-export const SesionesPage = lazy(() =>
-  import("@/pages/SesionesPage").then((module) => ({
-    default: module.SesionesPage,
-  })),
-);
 export const CargarEvaluacionesPage = lazy(() =>
   import("@/pages/CargarEvaluacionPage").then((module) => ({
     default: module.CargarEvaluacionesPage,
@@ -27,11 +23,6 @@ export const CargarEvaluacionesPage = lazy(() =>
 export const SesionDetailPage = lazy(() =>
   import("@/pages/SesionDetailPage").then((module) => ({
     default: module.SesionDetailPage,
-  })),
-);
-export const ServiciosPage = lazy(() =>
-  import("@/pages/ServiciosPage").then((module) => ({
-    default: module.ServiciosPage,
   })),
 );
 export const ServicioDetailPage = lazy(() =>
@@ -44,7 +35,6 @@ export const CrearReservicioPage = lazy(() =>
     default: module.CrearReservicioPage,
   })),
 );
-export const ServicioNuevoPage = lazy(() => import("@/pages/ServicioNuevoPage"));
 export const AnimalesNuevoPage = lazy(() => import("@/pages/AnimalesNuevoPage"));
 export const ImportarAnimalesPage = lazy(() =>
   import("@/pages/ImportarAnimalesPage").then((module) => ({
@@ -61,14 +51,44 @@ export const ActividadPage = lazy(() =>
     default: module.ActividadPage,
   })),
 );
-export const CamposPage = lazy(() =>
-  import("@/pages/CamposPage").then((module) => ({
-    default: module.CamposPage,
-  })),
-);
 export const CargaTablaPage = lazy(() =>
   import("@/pages/CargaTablaPage").then((module) => ({
     default: module.CargaTablaPage,
   })),
 );
 export const LoginPage = lazy(() => import("@/pages/LoginPage"));
+export const CicloPage = lazy(() =>
+  import("@/pages/CicloPage").then((module) => ({ default: module.CicloPage })),
+);
+export const ConfiguracionPage = lazy(() =>
+  import("@/pages/ConfiguracionPage").then((module) => ({
+    default: module.ConfiguracionPage,
+  })),
+);
+export const CicloResumen = lazy(() =>
+  import("@/features/ciclo/components/CicloResumen").then((module) => ({
+    default: module.CicloResumen,
+  })),
+);
+export const CicloSesion = lazy(() =>
+  import("@/features/ciclo/components/CicloSesion").then((module) => ({
+    default: module.CicloSesion,
+  })),
+);
+
+export const CicloSesiones = lazy(() =>
+  import("@/features/ciclo/components/CicloSesiones").then((module) => ({
+    default: module.CicloSesiones,
+  })),
+);
+export const CicloParicion = lazy(() =>
+  import("@/features/ciclo/components/CicloParicion").then((module) => ({
+    default: module.CicloParicion,
+  })),
+);
+
+export const CicloServicio = lazy(() =>
+  import("@/features/ciclo/components/CicloServicio").then((module) => ({
+    default: module.CicloServicio,
+  })),
+);

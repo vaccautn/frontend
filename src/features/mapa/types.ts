@@ -36,6 +36,23 @@ export type AnimalLoteDetalle = {
   fecha_cc: string | null;
 };
 
+export type NdviLectura = {
+  id: number;
+  lote_id: number;
+  fecha_lectura: string;
+  ndvi_promedio: number;
+  ndvi_max: number;
+  ndvi_min: number;
+  cloud_cover_percentage: number;
+  creado_en: string;
+  actualizado_en: string;
+};
+
+export type NdviActualizarPayload = {
+  dias_atras?: number;
+  max_nubosidad_pct?: number;
+};
+
 export type Movimiento = {
   origen_lote_id: number;
   origen_nombre: string;

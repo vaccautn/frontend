@@ -53,13 +53,15 @@ export const ESTADO_ANIMAL_LABELS: Record<string, string> = {
   INACTIVO: "Inactivo",
   VENDIDO: "Vendido",
   MUERTO: "Muerto",
-  DESCARTADO: "Descartado",
+  // Refugo: el nombre que usa el productor para el animal que se descarta.
+  DESCARTADO: "Refugo / descarte",
 };
 
 export const ESTADOS_FILTRO = [
   { value: "ACTIVO", label: "Activo" },
   { value: "VENDIDO", label: "Vendido" },
   { value: "MUERTO", label: "Muerto" },
+  { value: "DESCARTADO", label: "Refugo / descarte" },
 ] as const;
 
 export const DEFAULT_CC_SCALE = {

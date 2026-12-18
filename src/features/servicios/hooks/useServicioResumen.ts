@@ -32,10 +32,10 @@ type ServicioResumenState = {
 export type ServicioResumen = ServicioResumenState & {
   /** Vuelve a pedir todo al backend (mismo `servicioId` actual). */
   refetch: () => void;
-  /** Setters granulares: permiten que ServicioDetalleCompleto actualice esta
+  /** Setters granulares: permiten que ServicioDelCiclo actualice esta
    * misma fuente de datos tras una mutación (editar, agregar/quitar lote,
    * cargar resultados, cambiar rol de toro), en vez de mantener copias
-   * locales que podrían desincronizarse del header/resumen colapsado. */
+   * locales que podrían desincronizarse. */
   setServicio: (servicio: ServicioRead) => void;
   setLotes: (lotes: ServicioLotesAgrupados) => void;
   setParticipantes: (participantes: ParticipanteServicio[]) => void;
@@ -75,11 +75,8 @@ function calcularHayResultadosPendientes(participantes: ParticipanteServicio[]):
   );
 }
 
-/** Versión reducida del fetching de ServicioDetailPage.tsx: solo lo que
- * necesita ServicioResumenEstado para el panel liviano de ServiciosPage.
- * También expone setters granulares y `refetch` para que el detalle
- * expandido (ServicioDetalleCompleto) actualice la misma fuente de datos
- * que usa el header/resumen colapsado, en vez de mantener su propia copia. */
+/** Servicio, lotes, participantes y toros de un servicio, con setters
+ * granulares y `refetch` para actualizar tras cada mutación. */
 export function useServicioResumen(servicioId: number | null): ServicioResumen {
   const [data, setData] = useState<ServicioResumenState>({ status: servicioId === null ? "idle" : "loading", ...VACIO });
   const [revision, setRevision] = useState(0);

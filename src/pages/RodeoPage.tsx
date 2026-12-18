@@ -1,11 +1,10 @@
 import { usePageState } from "@/hooks/usePageState";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { MapaLotes } from "@/features/mapa/components/MapaLotes";
 import { useMapaLotes } from "@/features/mapa/hooks/useMapaLotes";
 import { useRecomendaciones } from "@/features/mapa/hooks/useRecomendaciones";
 import { RodeoPanelLateral } from "@/features/rodeo/components/PanelLateral/RodeoPanelLateral";
-import { RodeoPestanaFlotante } from "@/features/rodeo/components/RodeoPestanaFlotante";
 import { RodeoDashboardCompleto } from "@/features/rodeo/components/DashboardCompleto/RodeoDashboardCompleto";
 import type { CategoriaAnimal } from "@/features/animales/types";
 import "@/features/rodeo/rodeo.css";
@@ -28,6 +27,21 @@ export function RodeoPage() {
     number | null
   >("rodeo.lote", null);
   const [loteHoverId, setLoteHoverId] = useState<number | null>(null);
+
+  // /rodeo?lote=N (por ejemplo, desde el historial) abre ese lote.
+  const [params, setParams] = useSearchParams();
+  const loteDelLink = params.get("lote");
+  useEffect(() => {
+    if (!loteDelLink) return;
+    setLoteSeleccionadoId(Number(loteDelLink));
+    setParams(
+      (actual) => {
+        actual.delete("lote");
+        return actual;
+      },
+      { replace: true },
+    );
+  }, [loteDelLink, setLoteSeleccionadoId, setParams]);
 
   const [busquedaCaravana, setBusquedaCaravana] = usePageState(
     "rodeo.busqueda",
@@ -58,14 +72,6 @@ export function RodeoPage() {
     [lotes, loteSeleccionadoId],
   );
 
-  const totalAnimales = useMemo(
-    () => lotes.reduce((suma, l) => suma + l.cantidad_animales, 0),
-    [lotes],
-  );
-  const textoPestana = loteSeleccionado
-    ? loteSeleccionado.nombre
-    : `Rodeo · ${totalAnimales} animales`;
-
   return (
     <>
       <div className="rodeo-layout">
@@ -82,7 +88,7 @@ export function RodeoPage() {
             onDeselect={handleDeselect}
           />
         )}
-        {mode === "docked" && (
+        {mode !== "full" && (
           <RodeoPanelLateral
             lote={loteSeleccionado}
             lotes={lotes}
@@ -92,17 +98,13 @@ export function RodeoPage() {
             categoriaLote={categoriaLote}
             onCaravanaChange={setBusquedaCaravana}
             onCategoriaLoteChange={setCategoriaLote}
+            colapsado={mode === "closed"}
+            onToggle={() => setMode(mode === "closed" ? "docked" : "closed")}
             onExpand={() => setMode("full")}
-            onClose={() => setMode("closed")}
+            onClose={() => setMode("full")}
             onClearSeleccion={handleDeselect}
             onAgregarAnimal={() => navigate("/rodeo/nuevo")}
             onImportarAnimales={() => navigate("/rodeo/importar")}
-          />
-        )}
-        {mode === "closed" && (
-          <RodeoPestanaFlotante
-            texto={textoPestana}
-            onClick={() => setMode("docked")}
           />
         )}
         {mode === "full" && (

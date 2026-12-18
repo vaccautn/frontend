@@ -4,7 +4,10 @@ import type { LoteOption } from "@/features/lotes/types";
 export type TipoRecomendacion =
   | "DESTETE_PRECOZ"
   | "DESTETE_TEMPORARIO"
-  | "TRATAMIENTO_HORMONAL";
+  | "TRATAMIENTO_HORMONAL"
+  // Pre-parto
+  | "SUPLEMENTACION"
+  | "SUPLEMENTACION_Y_SEPARACION";
 
 export type EstadoRecomendacion = "PENDIENTE" | "ACEPTADA" | "RECHAZADA";
 
