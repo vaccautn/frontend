@@ -3,7 +3,7 @@ import { Paginador } from "@/components/ui/Paginador";
 import { usePageState } from "@/hooks/usePageState";
 import type { CcAnimal } from "@/features/animales/components/AnimalesTabla";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AgregarAnimalMenu } from "@/features/animales/components/AgregarAnimalMenu";
+import { AgregarAnimalBotones } from "@/features/animales/components/AgregarAnimalBotones";
 import { getLotes } from "@/features/lotes/services/lotesService";
 import { LotesDrawer } from "@/features/lotes/components/LotesDrawer";
 import type { LoteOption } from "@/features/lotes/types";
@@ -178,8 +178,7 @@ export function RodeoDashboardCompleto({
         <div className="rodeo-dashboard-full__header">
           <div className="rodeo-dashboard-full__titulo">
             <h1>Gestión de animales</h1>
-            <AgregarAnimalMenu
-              placement="bottom-start"
+            <AgregarAnimalBotones
               onAgregar={onAgregarAnimal}
               onImportar={onImportarAnimales}
             />

@@ -378,6 +378,8 @@
 .rodeo-dashboard-full__titulo {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
   gap: 14px;
   margin-top: 4px;
 }
