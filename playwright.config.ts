@@ -9,7 +9,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const BACKEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../backend");
 const PUERTO_API = 8010;
-const PUERTO_WEB = 5174;
+const PUERTO_WEB = 5180;
 
 function pythonDelBackend(): string {
   if (process.env.E2E_PYTHON) return process.env.E2E_PYTHON;
@@ -47,6 +47,9 @@ export default defineConfig({
       // Explícitos para no depender del .env local del backend.
       env: {
         POSTGRES_DB: "vacca_e2e",
+        // Rutas /api/e2e: escenarios de datos y reloj ajustable (backend/app/e2e).
+        MODO_E2E: "true",
+        DEBUG: "True",
         CORS_ALLOWED_ORIGINS: `http://localhost:${PUERTO_WEB}`,
         ALLOWED_HOSTS: "localhost,127.0.0.1",
       },
