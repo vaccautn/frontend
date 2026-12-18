@@ -79,11 +79,12 @@ export function InicioPage() {
 
   return (
     <section className="inicio">
-      <RecordatoriosDestete />
       <header className="inicio__header">
         <span className="inicio__fecha">{hoy}</span>
         <h1>{user ? `Hola, ${user.nombre}` : "Inicio"}</h1>
       </header>
+
+      <RecordatoriosDestete />
 
       <CicloResumenInicio />
 
