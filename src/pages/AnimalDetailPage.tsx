@@ -3,7 +3,16 @@ import { Paginador } from "@/components/ui/Paginador";
 import {
   getEvaluacionesPagina,
   getUltimaEvaluacionConfirmada,
+  registerEvaluacionCc,
+  subirImagenesEvaluacion,
 } from "@/features/animales/services/animalesService";
+import { ReevaluacionCC } from "@/features/animales/components/ReevaluacionCC";
+import { formatCC } from "@/features/configuracion/escalaCC";
+import { localNaiveNow } from "@/utils/localDateTime";
+import {
+  RegistrarEvaluacionCCDialog,
+  type EvaluacionCCPendiente,
+} from "@/features/animales/components/RegistrarEvaluacionCCDialog";
 import { AnimalReproduccion } from "@/features/animales/components/AnimalReproduccion";
 import { EstadoHembra } from "@/features/reproduccion/components/EstadoHembra";
 import { AnimalCiclos } from "@/features/ciclo/components/AnimalCiclos";
@@ -24,7 +33,7 @@ import {
 } from "react-router-dom";
 import { Button, Field, Input, NativeSelect, Textarea } from "@chakra-ui/react";
 import { toast } from "react-toastify";
-import { IconArrowLeft, IconEdit, IconTrash } from "@tabler/icons-react";
+import { IconArrowLeft, IconEdit, IconPlus, IconTrash } from "@tabler/icons-react";
 import type {
   Animal,
   EstadoAnimal,
@@ -43,6 +52,7 @@ import {
 import {
   CATEGORIA_ANIMAL_LABELS,
   CATEGORIAS_ANIMAL,
+  DEFAULT_CC_SCALE,
   RAZAS,
   SEXOS,
   ESTADOS_FILTRO,
@@ -181,8 +191,10 @@ function DetalleAnimal() {
     data: dashboardData,
     loading: dashboardLoading,
     error: dashboardError,
-    // refetch: refetchDashboard,
+    refetch: refetchDashboard,
   } = useAnimalDashboard(animalId);
+  const [registrandoCC, setRegistrandoCC] = useState(false);
+  const [guardandoCC, setGuardandoCC] = useState(false);
 
   const canStartBajaFlow = animal?.estado === "ACTIVO";
 
@@ -240,6 +252,52 @@ function DetalleAnimal() {
 
     return fetchEvaluaciones(animal.id);
   }, [animal, fetchEvaluaciones]);
+
+  // Una CC suelta va a la sesión de reevaluaciones del día (la arma el backend).
+  const guardarCC = async (data: EvaluacionCCPendiente): Promise<boolean> => {
+    if (!animal) return false;
+    if (data.valorCc === null) {
+      toast.error("Elegí el valor de CC.");
+      return false;
+    }
+    try {
+      const evaluacion = await registerEvaluacionCc({
+        animal_id: animal.id,
+        valor_cc: data.valorCc,
+        escala_min: data.escalaMin,
+        escala_max: data.escalaMax,
+        observaciones: data.observaciones,
+        fecha: data.fecha,
+      });
+      await subirImagenesEvaluacion(evaluacion.id, data.files).catch(() =>
+        toast.error("La CC se guardó, pero no se pudieron subir las fotos."),
+      );
+      toast.success(`CC ${formatCC(data.valorCc)} registrada.`);
+      await handleRefreshEvaluaciones();
+      refetchDashboard();
+      return true;
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? normalizeBackendDetail(error.detail)
+          : "No se pudo registrar la CC. Probá nuevamente.",
+      );
+      return false;
+    }
+  };
+
+  const guardarCCRapida = async (valor: number) => {
+    setGuardandoCC(true);
+    await guardarCC({
+      valorCc: valor,
+      escalaMin: DEFAULT_CC_SCALE.min,
+      escalaMax: DEFAULT_CC_SCALE.max,
+      observaciones: "",
+      fecha: localNaiveNow(),
+      files: [],
+    });
+    setGuardandoCC(false);
+  };
 
   const handleBajaSuccess = () => {
     navigate("/rodeo", { state: { refresh: true } });
@@ -661,6 +719,19 @@ function DetalleAnimal() {
             data={dashboardData}
             loading={dashboardLoading}
             error={dashboardError}
+            accion={
+              animal.estado === "ACTIVO" && (
+                <ReevaluacionCC
+                  animalId={animal.id}
+                  caravana={animal.caravana ?? String(animal.id)}
+                  ultima={dashboardData?.evolucion.at(-1) ?? null}
+                  revision={revisionPortada}
+                  guardando={guardandoCC}
+                  onElegir={(valor) => void guardarCCRapida(valor)}
+                  onDetallada={() => setRegistrandoCC(true)}
+                />
+              )
+            }
           />
 
           <section className="animal-detail__section">
@@ -672,20 +743,16 @@ function DetalleAnimal() {
                 <h2>Historial de evaluaciones</h2>
               </div>
 
-              {/* <span
-                title={
-                  canRegisterEvaluation
-                    ? undefined
-                    : "No es posible registrar una evaluación porque el animal no se encuentra activo."
-                }>
+              {animal.estado === "ACTIVO" && (
                 <Button
                   colorPalette="brand"
-                  onClick={openEvaluacionDialog}
-                  disabled={!canRegisterEvaluation}>
+                  variant="outline"
+                  onClick={() => setRegistrandoCC(true)}
+                >
                   <IconPlus size={18} stroke={1.5} />
                   Registrar evaluación de CC
                 </Button>
-              </span> */}
+              )}
             </div>
 
             {evaluacionesLoading && <p>Cargando historial...</p>}
@@ -707,16 +774,13 @@ function DetalleAnimal() {
         </>
       )}
 
-      {/* <RegistrarEvaluacionCCDialog
-        key={`${animal?.id ?? "sin-animal"}`}
+      <RegistrarEvaluacionCCDialog
         animal={animal}
-        open={isDialogOpen && !!animal}
-        onClose={() => setIsDialogOpen(false)}
-        onSuccess={async () => {
-          await handleRefreshEvaluaciones();
-          refetchDashboard();
-        }}
-      /> */}
+        open={registrandoCC && !!animal}
+        onClose={() => setRegistrandoCC(false)}
+        onGuardar={guardarCC}
+        ccObligatoria
+      />
 
       {animal && (
         <ReactivarAnimalDialog

@@ -1,0 +1,82 @@
+/* Botones de CC de un toque (Inicio y ficha del animal). */
+/* La confirmación va debajo: la columna conserva el ancho de los botones. */
+.cc-rapida {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.cc-rapida__fila {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cc-rapida__label {
+  margin-right: 6px;
+  color: var(--text-h);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cc-rapida__valor {
+  min-width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text-h);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
+}
+
+/* Solo con mouse: en touch el hover queda pegado después del toque. */
+@media (hover: hover) {
+  .cc-rapida__valor:hover:not(:disabled) {
+    border-color: var(--verde-vacca);
+  }
+}
+
+/* La elegida, a la espera de confirmar. */
+.cc-rapida__valor[aria-pressed="true"] {
+  border-color: var(--verde-vacca);
+  background: var(--verde-vacca);
+  color: #fff;
+}
+
+.cc-rapida__confirmar {
+  display: flex;
+  gap: 4px;
+}
+
+.cc-rapida__valor:focus-visible {
+  outline: 2px solid var(--verde-vacca);
+  outline-offset: 2px;
+}
+
+.cc-rapida__valor:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+@media (max-width: 640px) {
+  /* Grandes para el dedo, a lo ancho. */
+  .cc-rapida {
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .cc-rapida__confirmar {
+    justify-content: flex-end;
+  }
+
+  .cc-rapida__valor {
+    flex: 1;
+    height: 2.75rem;
+  }
+}
