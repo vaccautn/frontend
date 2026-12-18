@@ -41,7 +41,9 @@ async function simularPuertoSerie(page: Page) {
   });
 }
 
+/** El botón está en Configuración → Lector; la conexión sigue activa al navegar dentro de la app. */
 async function conectarLector(page: Page) {
+  await page.goto("/configuracion?seccion=lector");
   await page.getByRole("button", { name: "Conectar el lector VaccaWho" }).click(CARGA_PANTALLA);
   await expect(page.getByRole("button", { name: "Desconectar el lector VaccaWho" })).toBeVisible();
 }
@@ -72,7 +74,6 @@ test.describe("Lector VaccaWho", () => {
       lote_id: lote.id,
     });
 
-    await page.goto("/inicio");
     await conectarLector(page);
     await leer(page, "VaccaWho listo");
     await leer(page, `CARAVANA:${productor.caravana(1)}`);
@@ -83,7 +84,6 @@ test.describe("Lector VaccaWho", () => {
 
   test("leer una caravana que no está abre el alta precargada y la carga", async ({ page, productor }) => {
     const caravana = productor.caravana(2);
-    await page.goto("/inicio");
     await conectarLector(page);
     await leer(page, `CARAVANA:${caravana}`);
 
@@ -110,7 +110,6 @@ test.describe("Lector VaccaWho", () => {
     });
     await productor.api("PATCH", `/animales/${animal.id}`, { estado: "VENDIDO" });
 
-    await page.goto("/inicio");
     await conectarLector(page);
     await leer(page, `CARAVANA:${productor.caravana(3)}`);
 
