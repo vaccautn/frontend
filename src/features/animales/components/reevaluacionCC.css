@@ -1,0 +1,85 @@
+/* Nueva CC en el resumen del animal, a la izquierda: primero el porqué,
+ * debajo los botones. Con un seguimiento de destete abierto se destaca. */
+.reevaluacion-cc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--tile-bg);
+  box-shadow: var(--shadow-tile);
+}
+
+.reevaluacion-cc--seguimiento {
+  box-shadow:
+    var(--shadow-tile),
+    inset 4px 0 0 var(--ambar-aviso);
+}
+
+.reevaluacion-cc--vencida {
+  box-shadow:
+    var(--shadow-tile),
+    inset 4px 0 0 var(--rojo-alerta);
+}
+
+.reevaluacion-cc__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 44rem;
+}
+
+.reevaluacion-cc__titulo {
+  color: var(--text-h);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reevaluacion-cc__texto p {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.reevaluacion-cc__texto strong {
+  color: var(--text-h);
+}
+
+.reevaluacion-cc__vence {
+  margin-left: 8px;
+  color: var(--marron-cuero);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.reevaluacion-cc--vencida .reevaluacion-cc__vence {
+  color: var(--rojo-alerta);
+}
+
+/* Confirmación alineada a la izquierda, como el resto del panel. */
+@media (min-width: 641px) {
+  .reevaluacion-cc .cc-rapida {
+    align-items: flex-start;
+  }
+}
+
+.reevaluacion-cc__acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+@media (max-width: 640px) {
+  .reevaluacion-cc {
+    align-items: stretch;
+  }
+
+  .reevaluacion-cc__acciones {
+    align-items: stretch;
+  }
+}

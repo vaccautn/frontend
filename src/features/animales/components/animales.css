@@ -1263,26 +1263,6 @@
   margin-bottom: 1rem;
 }
 
-/* CC de un toque arriba a la derecha de la ficha. */
-.animal-page__cc {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-}
-
-/* El título "Nueva CC" ya dice qué son los botones. */
-.animal-page__cc .cc-rapida__label {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  .animal-page__cc {
-    align-items: stretch;
-    width: 100%;
-  }
-}
-
 /* Aviso de la ficha cuando se lee con el lector un animal dado de baja. */
 .animal-reactivar {
   display: flex;

@@ -6,7 +6,7 @@ import {
   registerEvaluacionCc,
   subirImagenesEvaluacion,
 } from "@/features/animales/services/animalesService";
-import { CCRapida } from "@/features/animales/components/CCRapida";
+import { ReevaluacionCC } from "@/features/animales/components/ReevaluacionCC";
 import { formatCC } from "@/features/configuracion/escalaCC";
 import { localNaiveNow } from "@/utils/localDateTime";
 import {
@@ -446,26 +446,6 @@ function DetalleAnimal() {
                 <EstadoHembra animalId={animal.id} revision={revisionReproduccion} />
               )}
             </div>
-            {animal.estado === "ACTIVO" && (
-              <div className="animal-page__cc">
-                <span className="animal-page__eyebrow">Nueva CC</span>
-                <CCRapida
-                  caravana={animal.caravana ?? String(animal.id)}
-                  deshabilitada={guardandoCC}
-                  onElegir={(valor) => void guardarCCRapida(valor)}
-                />
-                <Button
-                  colorPalette="brand"
-                  variant="plain"
-                  size="sm"
-                  paddingInline="0"
-                  onClick={() => setRegistrandoCC(true)}
-                >
-                  <IconPlus size={16} stroke={1.75} />
-                  Con foto u observación
-                </Button>
-              </div>
-            )}
           </div>
 
           {desdeLector && animal.estado !== "ACTIVO" && (
@@ -739,6 +719,19 @@ function DetalleAnimal() {
             data={dashboardData}
             loading={dashboardLoading}
             error={dashboardError}
+            accion={
+              animal.estado === "ACTIVO" && (
+                <ReevaluacionCC
+                  animalId={animal.id}
+                  caravana={animal.caravana ?? String(animal.id)}
+                  ultima={dashboardData?.evolucion.at(-1) ?? null}
+                  revision={revisionPortada}
+                  guardando={guardandoCC}
+                  onElegir={(valor) => void guardarCCRapida(valor)}
+                  onDetallada={() => setRegistrandoCC(true)}
+                />
+              )
+            }
           />
 
           <section className="animal-detail__section">

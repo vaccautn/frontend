@@ -1,4 +1,5 @@
 import { Box, SimpleGrid, Text } from "@chakra-ui/react";
+import type { ReactNode } from "react";
 import type { DashboardAnimalData } from "@/features/animales/types";
 import { KpiCriticos } from "./KpiCriticos";
 import { KpiEvaluaciones } from "./KpiEvaluaciones";
@@ -11,9 +12,11 @@ type Props = {
   data: DashboardAnimalData | null;
   loading: boolean;
   error: string;
+  /** Va arriba de los indicadores de CC (la carga de una CC nueva). */
+  accion?: ReactNode;
 };
 
-export function AnimalDashboard({ data, loading, error }: Props) {
+export function AnimalDashboard({ data, loading, error, accion }: Props) {
   // El histograma agrega evaluaciones de distintos meses; se usa la fecha de
   // la evaluación más reciente como referencia para resolver el nivel de
   // alerta (mismo criterio "estado actual" que las tablas).
@@ -48,6 +51,8 @@ export function AnimalDashboard({ data, loading, error }: Props) {
         color="var(--accent-strong)">
         Resumen del animal
       </Text>
+
+      {accion}
 
       {error && (
         <p className="status-message error" role="alert">
