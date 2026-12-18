@@ -165,6 +165,12 @@
   box-shadow: var(--shadow-pop);
 }
 
+/* Falta definir el servicio: arriba del pie, mismo margen lateral que la
+ * navegación (0.75rem) para quedar alineado con los ítems y el footer. */
+.sidebar__aviso-wrap {
+  margin: 0 0.75rem 0.5rem;
+}
+
 /* Cuenta del usuario al pie: mismo margen lateral que la navegación
  * (0.75rem), así queda alineada con los ítems, abierta o colapsada. */
 .sidebar__footer {
@@ -432,6 +438,16 @@
   box-shadow: none;
 }
 
+/* Pantallas que manejan su propio scroll interno (p. ej. Configuración: nav
+ * fija, solo el panel de contenido scrollea). Ocupa exactamente el alto
+ * disponible, sin crecer más allá: así el scroll nunca llega hasta acá. */
+.app-shell__content-inner--fit {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
 .logout-confirm__backdrop {
   background: var(--backdrop);
 }
@@ -580,6 +596,13 @@
   /* El contenido ya no necesita el padding grande pensado para desktop */
   .app-shell__content-inner {
     padding: 1.5rem 1rem;
+  }
+
+  /* En mobile no hay sidebar fija ni scroll interno: la pantalla entera
+   * scrollea como cualquier otra. */
+  .app-shell__content-inner--fit {
+    display: block;
+    height: auto;
   }
 }
 

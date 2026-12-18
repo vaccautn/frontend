@@ -4,7 +4,6 @@ import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "./SideBar";
 import { BottomNav } from "./BottomNav";
 import { BuscadorAnimales } from "@/features/animales/components/BuscadorAnimales";
-import { AvisoServicio } from "@/features/ciclo/components/AvisoServicio";
 import { useAvisoServicio } from "@/features/ciclo/useAvisoServicio";
 import { LectorProvider } from "@/features/lector";
 import { CampoActivoProvider, CampoActual } from "@/features/campo/CampoActivo";
@@ -86,13 +85,18 @@ export default function AppLayout() {
   // /rodeo/:id (detalle de animal), que es una página hermana con layout normal.
   const isFullBleed =
     pathname === "/rodeo" || pathname.startsWith("/rodeo/nuevo");
+  // Configuración maneja su propio scroll interno: la nav de secciones queda
+  // fija y solo el panel de contenido (a la derecha) scrollea.
+  const isFitContent = pathname.startsWith("/configuracion");
 
   return (
     <CampoActivoProvider>
       <LectorProvider>
         <div className="app-shell">
           <Sidebar
-            cicloConAviso={cicloConAviso}
+            aviso={aviso}
+            mostrarAviso={visibleEnBanda}
+            onCerrarAviso={ocultar}
             isOpen={isSidebarOpen}
             onToggle={() => setIsSidebarOpen((open) => !open)}
           />
@@ -101,25 +105,13 @@ export default function AppLayout() {
               <CampoActual />
               <BuscadorAnimales />
             </header>
-            {/* Inicio y Ciclo ya muestran el aviso en su propia tarjeta. */}
-            {aviso &&
-              visibleEnBanda &&
-              !["/inicio", "/ciclo"].some((ruta) =>
-                pathname.startsWith(ruta),
-              ) && (
-                <AvisoServicio
-                  aviso={aviso}
-                  variante="banda"
-                  onCerrar={aviso.nivel === "URGENTE" ? undefined : ocultar}
-                />
-              )}
             <div className="app-shell__card">
               <main
                 ref={contentRef}
                 className={`app-shell__content${isFullBleed ? " app-shell__content--full" : ""}`}
               >
                 <div
-                  className={`app-shell__content-inner${isFullBleed ? " app-shell__content-inner--full" : ""}`}
+                  className={`app-shell__content-inner${isFullBleed ? " app-shell__content-inner--full" : isFitContent ? " app-shell__content-inner--fit" : ""}`}
                 >
                   <Outlet />
                 </div>

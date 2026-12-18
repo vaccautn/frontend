@@ -1,16 +1,29 @@
+.configuracion {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
 .configuracion__layout {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 1.5rem;
-  align-items: start;
+  flex: 1;
+  min-height: 0;
 }
 
 .configuracion__nav {
-  position: sticky;
-  top: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+/* El panel scrollea solo él: la nav de la izquierda queda fija. */
+.configuracion__contenido {
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
 }
 
 .configuracion__tab {
@@ -157,14 +170,23 @@
 }
 
 @media (max-width: 800px) {
+  /* Sin scroll interno: la pantalla entera scrollea, como el resto de la app. */
+  .configuracion {
+    height: auto;
+  }
+
   .configuracion__layout {
     grid-template-columns: 1fr;
+    flex: none;
   }
 
   .configuracion__nav {
-    position: static;
     flex-direction: row;
     flex-wrap: wrap;
+  }
+
+  .configuracion__contenido {
+    overflow-y: visible;
   }
 
   .configuracion__tab--link {

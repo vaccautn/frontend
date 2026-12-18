@@ -26,8 +26,9 @@ function textoAviso(aviso: Aviso) {
 
 type Props = {
   aviso: Aviso;
-  /** "banda": aviso global arriba del contenido. "tarjeta": dentro de una pantalla. */
-  variante?: "banda" | "tarjeta";
+  /** "banda": aviso global arriba del contenido. "tarjeta": dentro de una
+   * pantalla. "sidebar": tarjeta angosta al pie del menú lateral. */
+  variante?: "banda" | "tarjeta" | "sidebar";
   onCerrar?: () => void;
 };
 
@@ -46,10 +47,10 @@ export function AvisoServicio({ aviso, variante = "tarjeta", onCerrar }: Props) 
       </span>
       <div className="aviso-servicio__texto">
         <strong>{titulo}</strong>
-        <span>{detalle}</span>
+        {variante !== "sidebar" && <span>{detalle}</span>}
       </div>
       <Button
-        size="sm"
+        size={variante === "sidebar" ? "xs" : "sm"}
         colorPalette={aviso.nivel === "URGENTE" ? "red" : "brand"}
         onClick={() => navigate(rutaDefinirServicio(aviso.ciclo_id))}>
         Definir servicio

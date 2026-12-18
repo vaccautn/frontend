@@ -9,6 +9,8 @@ import {
   Tooltip,
 } from "@chakra-ui/react";
 import {
+  IconAlertTriangle,
+  IconCalendarEvent,
   IconCheck,
   IconFence,
   IconHistory,
@@ -22,6 +24,8 @@ import {
 } from "@tabler/icons-react";
 import { getStoredUser, useAuth } from "@/features/auth";
 import { cambiarCampo, useCampoActivo } from "@/features/campo/contexto";
+import { AvisoServicio } from "@/features/ciclo/components/AvisoServicio";
+import { rutaDefinirServicio, type AvisoServicio as Aviso } from "@/features/ciclo/types";
 import { VaccaIsotipo } from "@/components/ui/VaccaIsotipo";
 import { VacaIcon } from "@/utils/icons";
 
@@ -53,8 +57,11 @@ const navItems = [
 ];
 
 type SidebarProps = {
-  /** Hay que definir el servicio pronto: punto de aviso en el ítem del ciclo. */
-  cicloConAviso?: boolean;
+  /** Falta definir el servicio: aviso al pie, arriba del usuario. */
+  aviso?: Aviso | null;
+  /** false mientras la advertencia (no la urgente) está oculta hasta mañana. */
+  mostrarAviso?: boolean;
+  onCerrarAviso?: () => void;
   isOpen: boolean;
   onToggle: () => void;
 };
@@ -64,10 +71,14 @@ function getInitials(nombre: string, apellido: string) {
 }
 
 export function Sidebar({
-  cicloConAviso = false,
+  aviso = null,
+  mostrarAviso = false,
+  onCerrarAviso,
   isOpen,
   onToggle,
 }: SidebarProps) {
+  const cicloConAviso =
+    aviso?.nivel === "ADVERTENCIA" || aviso?.nivel === "URGENTE";
   const user = getStoredUser();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -165,6 +176,36 @@ export function Sidebar({
           );
         })}
       </nav>
+
+      {user && mostrarAviso && aviso && (
+        <div className="sidebar__aviso-wrap">
+          {/* Falta definir el servicio: abierta, la tarjeta completa; colapsada,
+              un ícono lleva directo a definirlo. */}
+          {isOpen ? (
+            <AvisoServicio
+              aviso={aviso}
+              variante="sidebar"
+              onCerrar={aviso.nivel === "URGENTE" ? undefined : onCerrarAviso}
+            />
+          ) : (
+            <NavLink
+              to={rutaDefinirServicio(aviso.ciclo_id)}
+              className="sidebar__link"
+              aria-label="Falta definir el servicio"
+              title="Falta definir el servicio"
+            >
+              <span className="sidebar__icon">
+                {aviso.nivel === "URGENTE" ? (
+                  <IconAlertTriangle size={20} stroke={1.5} />
+                ) : (
+                  <IconCalendarEvent size={20} stroke={1.5} />
+                )}
+                <span className="sidebar__aviso" />
+              </span>
+            </NavLink>
+          )}
+        </div>
+      )}
 
       {user && (
         <div className="sidebar__footer">
