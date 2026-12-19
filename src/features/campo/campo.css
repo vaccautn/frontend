@@ -1,6 +1,4 @@
 .campo-actual {
-  grid-column: 1;
-  justify-self: start;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -30,6 +28,7 @@
 }
 
 .campo-actual__nombre {
+  font-size: medium;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "./SideBar";
 import { BottomNav } from "./BottomNav";
-import { BuscadorAnimales } from "@/features/animales/components/BuscadorAnimales";
+import { BuscadorAnimalesProvider } from "@/features/animales/components/BuscadorAnimales";
 import { useAvisoServicio } from "@/features/ciclo/useAvisoServicio";
 import { LectorProvider } from "@/features/lector";
 import { CampoActivoProvider, CampoActual } from "@/features/campo/CampoActivo";
@@ -42,6 +42,7 @@ export default function AppLayout() {
   const cicloConAviso =
     aviso?.nivel === "ADVERTENCIA" || aviso?.nivel === "URGENTE";
   const contentRef = useRef<HTMLElement>(null);
+  const contentInnerRef = useRef<HTMLDivElement>(null);
   // Las pestañas del ciclo son una sola pantalla: al cambiar de pestaña el
   // scroll no se restaura, solo cambia el contenido del panel.
   const scrollKey = pathname.replace(/^(\/ciclo(?:\/\d+)?)\/.*$/, "$1");
@@ -57,7 +58,7 @@ export default function AppLayout() {
     };
     restore();
     const observer = new ResizeObserver(restore);
-    if (main.firstElementChild) observer.observe(main.firstElementChild);
+    if (contentInnerRef.current) observer.observe(contentInnerRef.current);
     const userInteraction = () => {
       restaurando = false;
       observer.disconnect();
@@ -95,39 +96,41 @@ export default function AppLayout() {
   return (
     <CampoActivoProvider>
       <LectorProvider>
-        <div className="app-shell">
-          <Sidebar
-            aviso={aviso}
-            mostrarAviso={visibleEnBanda}
-            onCerrarAviso={ocultar}
-            isOpen={isSidebarOpen}
-            onToggle={() => setIsSidebarOpen((open) => !open)}
-          />
-          <div className="app-shell__main">
-            <header className="app-shell__topbar">
-              <CampoActual />
-              <BuscadorAnimales />
-            </header>
-            <div className="app-shell__card">
-              <main
-                ref={contentRef}
-                className={`app-shell__content${isFullBleed ? " app-shell__content--full" : ""}`}
-              >
-                <div
-                  className={`app-shell__content-inner${isFullBleed ? " app-shell__content-inner--full" : isFitContent ? " app-shell__content-inner--fit" : ""}`}
+        <BuscadorAnimalesProvider>
+          <div className="app-shell">
+            <Sidebar
+              aviso={aviso}
+              mostrarAviso={visibleEnBanda}
+              onCerrarAviso={ocultar}
+              isOpen={isSidebarOpen}
+              onToggle={() => setIsSidebarOpen((open) => !open)}
+            />
+            <div className="app-shell__main">
+              <div className="app-shell__card">
+                <header className="app-shell__topbar">
+                  <CampoActual />
+                </header>
+                <main
+                  ref={contentRef}
+                  className={`app-shell__content${isFullBleed ? " app-shell__content--full" : ""}`}
                 >
-                  <Outlet />
-                </div>
-              </main>
+                  <div
+                    ref={contentInnerRef}
+                    className={`app-shell__content-inner${isFullBleed ? " app-shell__content-inner--full" : isFitContent ? " app-shell__content-inner--fit" : ""}`}
+                  >
+                    <Outlet />
+                  </div>
+                </main>
+              </div>
+              <BottomNav cicloConAviso={cicloConAviso} />
             </div>
-            <BottomNav cicloConAviso={cicloConAviso} />
+            <ToastContainer
+              position="bottom-right"
+              autoClose={3000}
+              icon={ToastIcono}
+            />
           </div>
-          <ToastContainer
-            position="bottom-right"
-            autoClose={3000}
-            icon={ToastIcono}
-          />
-        </div>
+        </BuscadorAnimalesProvider>
       </LectorProvider>
     </CampoActivoProvider>
   );
