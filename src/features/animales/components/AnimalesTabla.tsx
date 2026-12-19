@@ -24,7 +24,6 @@ function colorPorNivelCC(valorCc: number, fechaCc: string | null): string {
 const COLUMNAS = [
   "Caravana",
   "Alta",
-  "Raza",
   "Sexo",
   "Fecha de nacimiento",
   "Lote",
@@ -74,13 +73,7 @@ export function AnimalesTabla({
     seleccionados?.has(id),
   ).length;
   const todosSeleccionados =
-    seleccionables.length > 0 &&
-    cantidadSeleccionada === seleccionables.length;
-
-  const lotesRepresentados = useMemo(() => {
-    const ids = new Set(animales.map((a) => a.lote_id ?? "sin-lote"));
-    return ids.size;
-  }, [animales]);
+    seleccionables.length > 0 && cantidadSeleccionada === seleccionables.length;
 
   const handleRowKeyDown = (
     event: KeyboardEvent<HTMLTableRowElement>,
@@ -107,21 +100,6 @@ export function AnimalesTabla({
     <div
       className={`animales-table__wrapper${loading ? " animales-table__wrapper--cargando" : ""}`}
       aria-busy={loading}>
-      <div className="animales-table__summary">
-        <div>
-          <span className="animales-table__summary-label">
-            Lotes representados
-          </span>
-          <strong>{lotesRepresentados}</strong>
-        </div>
-        <div>
-          <span className="animales-table__summary-label">
-            Animales listados
-          </span>
-          <strong>{animales.length}</strong>
-        </div>
-      </div>
-
       <Table.Root className="animales-table" interactive>
         <Table.Header>
           <Table.Row>
@@ -149,7 +127,9 @@ export function AnimalesTabla({
                     }}
                     disabled={seleccionables.length === 0}
                     onChange={() =>
-                      onSeleccionarTodos(todosSeleccionados ? [] : seleccionables)
+                      onSeleccionarTodos(
+                        todosSeleccionados ? [] : seleccionables,
+                      )
                     }
                   />
                 )}
@@ -182,14 +162,12 @@ export function AnimalesTabla({
                   role="button"
                   aria-label={`Ver detalle de ${animal.caravana ?? `animal #${animal.id}`}`}
                   onClick={() => navigate(`/rodeo/${animal.id}`)}
-                  onKeyDown={(event) => handleRowKeyDown(event, animal)}
-                >
+                  onKeyDown={(event) => handleRowKeyDown(event, animal)}>
                   {onSeleccionar && (
                     <Table.Cell
                       className="animales-table__check-col"
                       onClick={(event) => event.stopPropagation()}
-                      onKeyDown={(event) => event.stopPropagation()}
-                    >
+                      onKeyDown={(event) => event.stopPropagation()}>
                       <input
                         type="checkbox"
                         className="vacca-checkbox"
@@ -204,7 +182,6 @@ export function AnimalesTabla({
                   <Table.Cell className="animales-table__alta">
                     {formatMomento(animal.creado_en)}
                   </Table.Cell>
-                  <Table.Cell>{animal.raza}</Table.Cell>
                   <Table.Cell>{animal.sexo}</Table.Cell>
                   <Table.Cell>
                     {animal.fecha_nacimiento
@@ -225,8 +202,7 @@ export function AnimalesTabla({
                                 fontWeight: 600,
                               }
                             : undefined
-                        }
-                      >
+                        }>
                         {lote?.nombre ?? "—"}
                       </span>
                     ) : (
@@ -245,8 +221,7 @@ export function AnimalesTabla({
                         cc?.valor_cc != null
                           ? colorPorNivelCC(cc.valor_cc, cc.fecha_cc)
                           : undefined,
-                    }}
-                  >
+                    }}>
                     {formatCC(cc?.valor_cc, 1)}
                   </Table.Cell>
                   <Table.Cell>{animal.estado}</Table.Cell>

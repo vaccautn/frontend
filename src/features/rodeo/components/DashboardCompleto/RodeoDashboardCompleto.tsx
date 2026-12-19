@@ -2,10 +2,7 @@ import { MovimientoAnimales } from "@/features/animales/components/MovimientoAni
 import { Paginador } from "@/components/ui/Paginador";
 import { usePageState } from "@/hooks/usePageState";
 import type { CcAnimal } from "@/features/animales/components/AnimalesTabla";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { AgregarAnimalBotones } from "@/features/animales/components/AgregarAnimalBotones";
-import { getLotes } from "@/features/lotes/services/lotesService";
-import { LotesDrawer } from "@/features/lotes/components/LotesDrawer";
+import { useEffect, useMemo, useState } from "react";
 import type { LoteOption } from "@/features/lotes/types";
 import { getAnimalesPagina } from "@/features/animales/services/animalesService";
 import { AnimalesFiltros } from "@/features/animales/components/AnimalesFiltros";
@@ -21,11 +18,14 @@ import type {
 } from "@/features/animales/types";
 import type { LotePotreroFeature } from "@/features/mapa/types";
 
-import { RodeoMinimapa } from "./RodeoMinimapa";
 import { RodeoLoteSelector } from "./RodeoLoteSelector";
+
+const TAMANO_PAGINA = 20;
 
 type Props = {
   features: LotePotreroFeature[];
+  lotesOptions: LoteOption[];
+  loadingLotes: boolean;
   loteSeleccionadoId: number | null;
   onLoteClick: (loteId: number) => void;
   onClearSeleccion: () => void;
@@ -35,12 +35,12 @@ type Props = {
   onCaravanaChange: (value: string) => void;
   onCategoriaLoteChange: (value: CategoriaAnimal | null) => void;
   onVolverAlMapa: () => void;
-  onAgregarAnimal: () => void;
-  onImportarAnimales: () => void;
 };
 
 export function RodeoDashboardCompleto({
   features,
+  lotesOptions,
+  loadingLotes,
   loteSeleccionadoId,
   onLoteClick,
   onClearSeleccion,
@@ -50,28 +50,12 @@ export function RodeoDashboardCompleto({
   onCaravanaChange,
   onCategoriaLoteChange,
   onVolverAlMapa,
-  onAgregarAnimal,
-  onImportarAnimales,
 }: Props) {
-  const [raza, setRaza] = usePageState<string | null>("rodeo.raza", null);
   const [estado, setEstado] = usePageState<EstadoFiltro | null>(
     "rodeo.estado",
     "ACTIVO",
   );
   const [alta, setAlta] = useState<FiltroAlta | null>(null);
-  const [isLotesDrawerOpen, setIsLotesDrawerOpen] = useState(false);
-
-  const [lotesOptions, setLotesOptions] = useState<LoteOption[]>([]);
-  const [loadingLotes, setLoadingLotes] = useState(true);
-  const fetchLotesOptions = useCallback(() => {
-    setLoadingLotes(true);
-    getLotes()
-      .then(setLotesOptions)
-      .finally(() => setLoadingLotes(false));
-  }, []);
-  useEffect(() => {
-    void Promise.resolve().then(fetchLotesOptions);
-  }, [fetchLotesOptions]);
 
   const lotePorId = useMemo(() => {
     const map = new Map<number, LoteOption>();
@@ -100,7 +84,6 @@ export function RodeoDashboardCompleto({
   });
   const filtroKey = JSON.stringify([
     estado,
-    raza,
     busquedaCaravanaDebounced,
     loteSeleccionadoId,
     categoriaLote,
@@ -119,7 +102,6 @@ export function RodeoDashboardCompleto({
       getAnimalesPagina(
         {
           ...(estado ? { estado } : {}),
-          ...(raza ? { raza } : {}),
           ...(busquedaCaravanaDebounced
             ? { caravana: busquedaCaravanaDebounced }
             : {}),
@@ -130,6 +112,7 @@ export function RodeoDashboardCompleto({
         },
         pagina,
         categoriaLote,
+        TAMANO_PAGINA,
       )
         .then((data) => {
           if (!cancelled) {
@@ -157,7 +140,6 @@ export function RodeoDashboardCompleto({
     };
   }, [
     estado,
-    raza,
     busquedaCaravanaDebounced,
     loteSeleccionadoId,
     categoriaLote,
@@ -175,77 +157,36 @@ export function RodeoDashboardCompleto({
   return (
     <div className="rodeo-dashboard-full">
       <div className="rodeo-dashboard-full__inner">
-        <div className="rodeo-dashboard-full__header">
-          <div className="rodeo-dashboard-full__titulo">
-            <h1>Gestión de animales</h1>
-            <AgregarAnimalBotones
-              onAgregar={onAgregarAnimal}
-              onImportar={onImportarAnimales}
-            />
-          </div>
-        </div>
-
-        <LotesDrawer
-          open={isLotesDrawerOpen}
-          onClose={() => setIsLotesDrawerOpen(false)}
-          lotes={lotesOptions}
-          onChanged={fetchLotesOptions}
-        />
-
-        {/* Las estadísticas del rodeo están en Inicio. */}
+        {/* Las estadísticas del rodeo están en Inicio. El mapa en sí vive en
+            la pestaña Lotes (RodeoMapa). */}
         <div className="right-col">
-          <RodeoMinimapa
-            features={features}
-            loteSeleccionadoId={loteSeleccionadoId}
-            onLoteClick={onLoteClick}
-            onAbrirMapa={onVolverAlMapa}
-            onAbrirLotes={() => setIsLotesDrawerOpen(true)}
-          />
           <div className="rodeo-dashboard-full__tabla-card">
             <div className="rodeo-dashboard-full__tabla-header">
               <div className="rodeo-dashboard-full__tabla-header-top">
-                <span className="rodeo-dashboard-full__tabla-titulo">
-                  Animales
-                </span>
-              </div>
-              <div className="rodeo-dashboard-full__tabla-header-top">
-                <RodeoLoteSelector
-                  lotes={lotes}
-                  loteSeleccionadoId={loteSeleccionadoId}
-                  totalAnimales={totalAnimalesRodeo}
-                  onSelect={(id) =>
-                    id === null ? onClearSeleccion() : onLoteClick(id)
-                  }
-                />
                 <AnimalesFiltros
                   caravanaInput={busquedaCaravana}
+                  estado={estado}
                   categoriaLote={categoriaLote}
+                  alta={alta}
+                  lotes={lotesOptions}
+                  loadingLotes={loadingLotes}
                   onCaravanaChange={onCaravanaChange}
+                  onEstadoChange={setEstado}
                   onCategoriaLoteChange={onCategoriaLoteChange}
-                  camposVisibles={["caravana"]}
-                />
+                  onAltaChange={setAlta}
+                  camposVisibles={["caravana", "categoria", "estado", "alta"]}>
+                  <RodeoLoteSelector
+                    lotes={lotes}
+                    loteSeleccionadoId={loteSeleccionadoId}
+                    totalAnimales={totalAnimalesRodeo}
+                    onSelect={(id) =>
+                      id === null ? onClearSeleccion() : onLoteClick(id)
+                    }
+                  />
+                </AnimalesFiltros>
               </div>
             </div>
 
-            <div className="rodeo-dashboard-full__tabla-filtros">
-              <AnimalesFiltros
-                caravanaInput={busquedaCaravana}
-                raza={raza}
-                estado={estado}
-                categoriaLote={categoriaLote}
-                alta={alta}
-                lotes={lotesOptions}
-                loadingLotes={loadingLotes}
-                onCaravanaChange={onCaravanaChange}
-                onRazaChange={setRaza}
-                onEstadoChange={setEstado}
-                onCategoriaLoteChange={onCategoriaLoteChange}
-                onAltaChange={setAlta}
-                camposVisibles={["categoria", "raza", "estado", "alta"]}
-              />
-            </div>
-
-            <Paginador pagina={pagina} total={total} onChange={cambiarPagina} />
             <MovimientoAnimales
               animales={animales.filter((a) => seleccionados.has(a.id))}
               lotes={lotesOptions}
@@ -272,6 +213,14 @@ export function RodeoDashboardCompleto({
               onLoteNombreClick={handleLoteNombreClick}
               loading={loadingAnimales}
               error={errorAnimales}
+            />
+            {/* Al final: sticky respecto del scroll de .rodeo-dashboard-full,
+                para que quede fija al fondo mientras se scrollea la tabla. */}
+            <Paginador
+              pagina={pagina}
+              total={total}
+              tamano={TAMANO_PAGINA}
+              onChange={cambiarPagina}
             />
           </div>
         </div>

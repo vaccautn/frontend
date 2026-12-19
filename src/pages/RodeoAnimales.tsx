@@ -8,10 +8,10 @@ import type { CategoriaAnimal } from "@/features/animales/types";
 const DEBOUNCE_MS = 300;
 
 /** Pestaña "Animales" de Rodeo: la tabla de gestión (antes el modo "full" de
- * RodeoPage). El mapa en sí vive en la pestaña "Mapa" (RodeoMapa). */
+ * RodeoPage). El mapa en sí vive en la pestaña "Lotes" (RodeoMapa). */
 export function RodeoAnimales() {
   const navigate = useNavigate();
-  const { features } = useRodeo();
+  const { features, lotesOptions, loadingLotes } = useRodeo();
 
   const [loteSeleccionadoId, setLoteSeleccionadoId] = usePageState<
     number | null
@@ -45,6 +45,8 @@ export function RodeoAnimales() {
   return (
     <RodeoDashboardCompleto
       features={features}
+      lotesOptions={lotesOptions}
+      loadingLotes={loadingLotes}
       loteSeleccionadoId={loteSeleccionadoId}
       onLoteClick={handleLoteClick}
       onClearSeleccion={handleDeselect}
@@ -54,8 +56,6 @@ export function RodeoAnimales() {
       onCaravanaChange={setBusquedaCaravana}
       onCategoriaLoteChange={setCategoriaLote}
       onVolverAlMapa={() => navigate("/rodeo/mapa")}
-      onAgregarAnimal={() => navigate("/rodeo/nuevo")}
-      onImportarAnimales={() => navigate("/rodeo/importar")}
     />
   );
 }

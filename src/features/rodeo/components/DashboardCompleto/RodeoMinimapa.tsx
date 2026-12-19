@@ -1,10 +1,6 @@
 import { useRef } from "react";
 import { isEmpty } from "ol/extent";
-import {
-  IconArrowsMaximize,
-  IconFocusCentered,
-  IconStack2,
-} from "@tabler/icons-react";
+import { IconArrowsMaximize, IconFocusCentered } from "@tabler/icons-react";
 import { useMapaCapas } from "@/features/mapa/hooks/useMapaCapas";
 import type { LotePotreroFeature } from "@/features/mapa/types";
 import { LeyendaCarga } from "@/features/mapa/components/LeyendaCarga";
@@ -14,7 +10,6 @@ type Props = {
   loteSeleccionadoId: number | null;
   onLoteClick: (loteId: number) => void;
   onAbrirMapa: () => void;
-  onAbrirLotes: () => void;
 };
 
 const FIT_PADDING: [number, number, number, number] = [20, 20, 20, 20];
@@ -24,7 +19,6 @@ export function RodeoMinimapa({
   loteSeleccionadoId,
   onLoteClick,
   onAbrirMapa,
-  onAbrirLotes,
 }: Props) {
   const mapDivRef = useRef<HTMLDivElement | null>(null);
 
@@ -55,14 +49,6 @@ export function RodeoMinimapa({
         aria-label="Centrar en mi campo"
         title="Centrar en mi campo">
         <IconFocusCentered size={14} stroke={1.75} />
-      </button>
-
-      <button
-        type="button"
-        className="rodeo-minimapa__boton rodeo-minimapa__lotes"
-        onClick={onAbrirLotes}>
-        <IconStack2 size={14} stroke={1.75} />
-        Lotes
       </button>
 
       <button

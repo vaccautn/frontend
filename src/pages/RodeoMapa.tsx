@@ -8,7 +8,7 @@ import type { CategoriaAnimal } from "@/features/animales/types";
 
 const DEBOUNCE_MS = 300;
 
-/** Pestaña "Mapa" de Rodeo: el mapa interactivo de lotes + el panel lateral
+/** Pestaña "Lotes" de Rodeo: el mapa interactivo de lotes + el panel lateral
  * (antes los modos "docked"/"closed" de RodeoPage). */
 export function RodeoMapa() {
   const navigate = useNavigate();

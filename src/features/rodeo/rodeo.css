@@ -7,6 +7,29 @@
   min-height: 0;
 }
 
+/* Título + CTA de agregar animales al lado, a mano. Solo en la pestaña
+ * Animales: Mapa no tiene título propio. */
+.rodeo-shell__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 0 0 auto;
+  padding: 1.75rem 2.5rem 0;
+}
+
+.rodeo-shell__header h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.rodeo-shell__header-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .rodeo-tabs {
   flex: 0 0 auto;
   display: flex;
@@ -524,38 +547,10 @@
 
 .rodeo-dashboard-full__inner {
   margin: 0 auto;
-  padding: 2.5rem;
+  padding: 0px 2.5rem;
   display: flex;
   flex-direction: column;
   gap: 0;
-}
-
-.rodeo-dashboard-full__header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 1rem;
-}
-
-.rodeo-dashboard-full__header h1 {
-  font-size: 28px;
-  font-weight: 800;
-  margin: 4px 0 0;
-}
-
-/* Título + CTA de agregar animales al lado, a mano. */
-.rodeo-dashboard-full__titulo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  gap: 14px;
-  margin-top: 4px;
-}
-
-.rodeo-dashboard-full__titulo h1 {
-  margin: 0;
 }
 
 .rodeo-dashboard-full__card-header {
@@ -569,7 +564,7 @@
 .rodeo-dashboard-full__card-header > span {
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+
   color: var(--text-h);
 }
 
@@ -644,13 +639,25 @@
 }
 
 .rodeo-dashboard-full__tabla-card {
-  background: var(--card-bg);
+  background: var(--contenido-bg);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow: hidden;
+  /* clip-path (y no overflow): un overflow acá volvería a esta tarjeta el
+   * contenedor de referencia del sticky de abajo, en vez de .rodeo-dashboard-full
+   * (que es el que realmente scrollea). */
+  clip-path: inset(0 round var(--radius-lg));
+}
+
+/* Paginador como footer, pegado siempre abajo mientras se scrollea la tabla
+ * de arriba (solo acá, no en los demás usos de <Paginador> en la app). */
+.rodeo-dashboard-full__tabla-card .paginador {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--card-bg);
 }
 
 .rodeo-dashboard-full__tabla-header {
@@ -658,8 +665,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--border);
+  padding-block: 18px;
+
   flex-wrap: wrap;
 }
 
@@ -668,17 +675,7 @@
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-}
-
-.rodeo-dashboard-full__tabla-titulo {
-  font-size: 17px;
-  font-weight: 800;
-  color: var(--text-h);
-}
-
-.rodeo-dashboard-full__tabla-filtros {
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--border);
+  width: 100%;
 }
 
 /* ── Selector de lote enriquecido (dropdown con estado y cantidad) ───────── */
@@ -837,13 +834,7 @@
   z-index: 10;
 }
 
-/* Botones flotantes del minimapa: Lotes arriba a la derecha, Abrir mapa
- * abajo a la derecha. */
-.rodeo-minimapa__lotes {
-  top: 10px;
-  right: 10px;
-}
-
+/* Botón flotante del minimapa: Abrir mapa, abajo a la derecha. */
 .rodeo-minimapa__abrir {
   right: 10px;
   bottom: 10px;

@@ -327,10 +327,11 @@ export function getAnimalesPagina(
   params: AnimalListParams,
   pagina: number,
   categoriaLote?: string | null,
+  limite = 50,
 ): Promise<PaginaAnimales> {
   const query = buildAnimalSearchParams(params);
-  query.set("limit", "50");
-  query.set("offset", String(pagina * 50));
+  query.set("limit", String(limite));
+  query.set("offset", String(pagina * limite));
   if (categoriaLote) query.set("categoria_lote", categoriaLote);
   return getJson<PaginaAnimales>(`/animales/pagina?${query}`, getAccessToken());
 }

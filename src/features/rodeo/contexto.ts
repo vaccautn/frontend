@@ -1,5 +1,6 @@
 import { useOutletContext } from "react-router-dom";
 import type { LotePotreroFeature, Movimiento } from "@/features/mapa/types";
+import type { LoteOption } from "@/features/lotes/types";
 
 /** Lo que el shell de Rodeo (mapa de lotes y recomendaciones de movimiento,
  * compartidos entre las dos pestañas) les pasa a Animales y Mapa. */
@@ -9,6 +10,10 @@ export type RodeoContexto = {
   movimientos: Movimiento[];
   cargandoRecomendaciones: boolean;
   refetchRecomendaciones: () => void;
+  /** Lista simple de lotes (id/nombre) para selects y filtros; el drawer para
+   * crearlos vive en RodeoPage, así "Crear lote" puede estar en su header. */
+  lotesOptions: LoteOption[];
+  loadingLotes: boolean;
 };
 
 export const useRodeo = () => useOutletContext<RodeoContexto>();
