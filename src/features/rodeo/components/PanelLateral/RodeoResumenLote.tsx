@@ -5,6 +5,7 @@ import {
 } from "@/features/mapa/utils/estadoLoteColor";
 import type { LotePotreroPropiedades } from "@/features/mapa/types";
 import { formatCC } from "@/features/configuracion/escalaCC";
+import { labelsDeCategorias } from "@/features/animales/constants";
 
 import { RodeoNdviResumen } from "./RodeoNdviResumen";
 
@@ -30,7 +31,7 @@ export function RodeoResumenLote({ lote, criticos, loadingCriticos }: Props) {
       </span>
       <div className="rodeo-panel__lote-nombre">{lote.nombre}</div>
       <div className="rodeo-panel__lote-meta">
-        {lote.categoria} · {formatearNumero(lote.superficie_ha)} ha
+        {labelsDeCategorias(lote.categorias)} · {formatearNumero(lote.superficie_ha)} ha
       </div>
       <div className="rodeo-panel__stats-grid">
         <div className="rodeo-panel__stat">

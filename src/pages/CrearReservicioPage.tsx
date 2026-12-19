@@ -26,6 +26,7 @@ import {
 } from "@/features/servicios/utils/serviciosValidation";
 import {
   CATEGORIA_ANIMAL_LABELS,
+  labelsDeCategorias,
   CATEGORIAS_POR_SEXO,
 } from "@/features/animales/constants";
 import type { CategoriaAnimal } from "@/features/animales/types";
@@ -407,10 +408,7 @@ export function CrearReservicioPage() {
                         onChange={() => toggleToros(lote.id)}
                       />
                       <strong>{lote.nombre}</strong>
-                      <span>
-                        {CATEGORIA_ANIMAL_LABELS[lote.categoria] ??
-                          lote.categoria}
-                      </span>
+                      <span>{labelsDeCategorias(lote.categorias)}</span>
                     </label>
                   </li>
                 ))}

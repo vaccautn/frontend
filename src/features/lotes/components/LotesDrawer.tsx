@@ -23,8 +23,8 @@ import {
 import type { LoteOption } from "@/features/lotes/types";
 import {
   CATEGORIAS_ANIMAL,
-  CATEGORIA_ANIMAL_LABELS,
   CATEGORIAS_POR_SEXO,
+  labelsDeCategorias,
   sexoDeCategoria,
 } from "@/features/animales/constants";
 import { normalizeBackendDetail, useAuth } from "@/features/auth";
@@ -45,12 +45,6 @@ type Props = {
   features: LotePotreroFeature[];
   onChanged: () => void;
 };
-
-function labelsDeCategorias(categorias: string[]): string {
-  return categorias
-    .map((categoria) => CATEGORIA_ANIMAL_LABELS[categoria] ?? categoria)
-    .join(", ");
-}
 
 export function LotesDrawer({
   open,

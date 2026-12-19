@@ -41,7 +41,7 @@ import {
   formatMomento,
 } from "@/features/animales/utils/formatDate";
 import {
-  CATEGORIA_ANIMAL_LABELS,
+  labelsDeCategorias,
   CATEGORIAS_ANIMAL,
   RAZAS,
   SEXOS,
@@ -562,9 +562,7 @@ function DetalleAnimal() {
                         )
                         .map((lote) => (
                           <option key={lote.id} value={lote.id}>
-                            {lote.nombre} ·{" "}
-                            {CATEGORIA_ANIMAL_LABELS[lote.categoria] ??
-                              lote.categoria}
+                            {lote.nombre} · {labelsDeCategorias(lote.categorias)}
                           </option>
                         ))}
                     </NativeSelect.Field>

@@ -34,7 +34,7 @@ import { localNaiveNow } from "@/utils/localDateTime";
 import { getStoredUser, normalizeBackendDetail } from "@/features/auth";
 import { ApiError } from "@/services/httpClient";
 import {
-  CATEGORIA_ANIMAL_LABELS,
+  labelsDeCategorias,
   CATEGORIAS_VACA,
 } from "@/features/animales/constants";
 import { nivelCC } from "@/features/animales/utils/ccColor";
@@ -645,9 +645,7 @@ export function CargarEvaluacionesPage() {
                         <Table.Cell>{animal.raza}</Table.Cell>
                         <Table.Cell>{lote?.nombre ?? "Sin lote"}</Table.Cell>
                         <Table.Cell>
-                          {lote
-                            ? (CATEGORIA_ANIMAL_LABELS[lote.categoria] ?? "—")
-                            : "—"}
+                          {lote ? labelsDeCategorias(lote.categorias) : "—"}
                         </Table.Cell>
                         <Table.Cell>
                           {evaluacion?.valor_cc != null ? (

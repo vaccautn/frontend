@@ -3,7 +3,7 @@ import {
   labelPorEstadoLote,
   hexConAlpha,
 } from "@/features/mapa/utils/estadoLoteColor";
-import { CATEGORIA_ANIMAL_LABELS } from "@/features/animales/constants";
+import { labelsDeCategorias } from "@/features/animales/constants";
 import type { LotePotreroPropiedades } from "@/features/mapa/types";
 import type { DashboardAnimalesData } from "@/features/animales/types";
 import { formatCC } from "@/features/configuracion/escalaCC";
@@ -46,7 +46,7 @@ export function RodeoResumenCompacto({
           </div>}
           <div className="rodeo-dashboard-full__resumen-subtitulo">
             {lote
-              ? `${CATEGORIA_ANIMAL_LABELS[lote.categoria] ?? lote.categoria} · ${formatearNumero(lote.superficie_ha)} ha`
+              ? `${labelsDeCategorias(lote.categorias)} · ${formatearNumero(lote.superficie_ha)} ha`
               : `${totalLotes} ${totalLotes === 1 ? "lote" : "lotes"} · ${formatearNumero(totalHa)} ha`}
           </div>
         </div>

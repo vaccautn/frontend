@@ -95,7 +95,7 @@ export function AnimalesFiltros({
     (c) => c.value === categoriaLote,
   )?.label;
   const lotesFiltrados = categoriaLote
-    ? lotes.filter((lote) => lote.categoria === categoriaLote)
+    ? lotes.filter((lote) => lote.categorias.includes(categoriaLote))
     : lotes;
   const loteLabel = lotesFiltrados.find((l) => l.id === loteId)?.nombre;
 

@@ -5,7 +5,7 @@ import type { Animal } from "../types";
 import type { LoteFiltroOption } from "./AnimalesFiltros";
 import { formatFecha, formatMomento } from "../utils/formatDate";
 import { nivelCC, type NivelCC } from "../utils/ccColor";
-import { CATEGORIA_ANIMAL_LABELS } from "../constants";
+import { labelsDeCategorias } from "../constants";
 import { formatCC } from "@/features/configuracion/escalaCC";
 
 // Mismo criterio que DashboardHistograma/MiniHistogramaCC/RodeoListaAnimales:
@@ -211,7 +211,7 @@ export function AnimalesTabla({
                   </Table.Cell>
                   <Table.Cell>
                     {lote
-                      ? (CATEGORIA_ANIMAL_LABELS[lote.categoria] ?? "—")
+                      ? labelsDeCategorias(lote.categorias)
                       : "—"}
                   </Table.Cell>
                   <Table.Cell
