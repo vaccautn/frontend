@@ -5,7 +5,7 @@ export type EstadoLote = "ROJO" | "AMARILLO" | "VERDE" | "SIN_DATOS";
 export type LotePotreroPropiedades = {
   id: number;
   nombre: string;
-  categoria: CategoriaAnimal;
+  categorias: CategoriaAnimal[];
   superficie_ha: number | null;
   cantidad_animales: number;
   carga_animales_ha: number | null;

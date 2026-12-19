@@ -31,6 +31,11 @@ export const CATEGORIAS_ANIMAL = [
 export const CATEGORIA_ANIMAL_LABELS: Record<string, string> =
   Object.fromEntries(CATEGORIAS_ANIMAL.map(({ value, label }) => [value, label]));
 
+/** Las categorías de un lote, para mostrar (p. ej. "Vaca seca, Vaca en lactancia"). */
+export function labelsDeCategorias(categorias: readonly string[]): string {
+  return categorias.map((categoria) => CATEGORIA_ANIMAL_LABELS[categoria] ?? categoria).join(", ");
+}
+
 // Debe reflejar CATEGORIAS_HEMBRA / CATEGORIAS_MACHO del backend
 // (app/models/animal.py). El sexo no se elige: se deduce de la categoría.
 export const CATEGORIAS_POR_SEXO: Record<"MACHO" | "HEMBRA", readonly string[]> = {
