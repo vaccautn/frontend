@@ -1,0 +1,73 @@
+.paginador {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  background: var(--contenido-bg) !important;
+}
+
+.paginador__resumen {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.paginador__paginas {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.paginador__flecha {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  color: var(--text);
+}
+
+.paginador__flecha:disabled {
+  opacity: 0.4;
+}
+
+.paginador__pagina {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--text-h);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+.paginador__pagina:hover {
+  background: var(--nav-hover);
+}
+
+.paginador__pagina--activa,
+.paginador__pagina--activa:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.paginador__puntos {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  color: var(--text);
+  font-size: 0.85rem;
+}
