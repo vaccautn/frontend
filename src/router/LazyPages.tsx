@@ -10,6 +10,14 @@ export const InicioPage = lazy(() =>
 export const RodeoPage = lazy(() =>
   import("@/pages/RodeoPage").then((module) => ({ default: module.RodeoPage })),
 );
+export const RodeoAnimales = lazy(() =>
+  import("@/pages/RodeoAnimales").then((module) => ({
+    default: module.RodeoAnimales,
+  })),
+);
+export const RodeoMapa = lazy(() =>
+  import("@/pages/RodeoMapa").then((module) => ({ default: module.RodeoMapa })),
+);
 export const AnimalDetailPage = lazy(() =>
   import("@/pages/AnimalDetailPage").then((module) => ({
     default: module.AnimalDetailPage,

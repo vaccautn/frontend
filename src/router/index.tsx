@@ -1,4 +1,4 @@
-import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloSesion, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage, ActividadPage } from "./LazyPages";
+import { RegisterPage, InicioPage, RodeoPage, RodeoAnimales, RodeoMapa, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloSesion, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage, ActividadPage } from "./LazyPages";
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { ErrorPage } from "@/pages/ErrorPage";
@@ -63,7 +63,11 @@ export const router = createBrowserRouter([
               {
                 path: "/rodeo",
                 element: <RodeoPage />,
-                children: [{ path: "nuevo", element: <AnimalesNuevoPage /> }],
+                children: [
+                  { index: true, element: <RodeoAnimales /> },
+                  { path: "mapa", element: <RodeoMapa /> },
+                  { path: "nuevo", element: <AnimalesNuevoPage /> },
+                ],
               },
               { path: "/rodeo/importar", element: <ImportarAnimalesPage /> },
               { path: "/rodeo/:id", element: <AnimalDetailPage /> },

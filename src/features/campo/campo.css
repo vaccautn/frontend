@@ -1,19 +1,83 @@
 .campo-actual {
   grid-column: 1;
   justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
   max-width: 100%;
-  margin: 0;
+  margin: 0 0 0 -8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
   color: var(--text-h);
+  font: inherit;
   font-size: 1.4rem;
   font-weight: 700;
   line-height: 1.2;
+  cursor: pointer;
+  transition: background 160ms var(--ease-out);
+}
+
+.campo-actual:hover {
+  background: var(--nav-hover);
+}
+
+.campo-actual:focus-visible {
+  outline: none;
+  box-shadow: var(--nav-ring);
+}
+
+.campo-actual__nombre {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.campo-actual__caret {
+  flex-shrink: 0;
+  color: var(--text);
+}
+
 @media (max-width: 800px) {
   .campo-actual {
     font-size: 1.1rem;
   }
+}
+
+/* ── Switcher de campo (dropdown del topbar) ── */
+.campo-switcher__menu {
+  min-width: 220px;
+  background: var(--panel);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+  padding: 6px;
+}
+
+.campo-switcher__menu [data-part="item"] {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-item);
+  color: var(--text-h);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.campo-switcher__menu [data-part="item"][data-highlighted] {
+  background: var(--piedra);
+}
+
+.campo-switcher__lista {
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.campo-switcher__nombre {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

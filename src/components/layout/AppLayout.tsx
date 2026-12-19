@@ -81,10 +81,13 @@ export default function AppLayout() {
       main.removeEventListener("scroll", guardarScroll);
     };
   }, [scrollKey]);
-  // Full-bleed solo para la pantalla de Rodeo en sí (y su drawer hijo "nuevo") — NO para
-  // /rodeo/:id (detalle de animal), que es una página hermana con layout normal.
+  // Full-bleed para las pestañas de Rodeo (animales y mapa) y su drawer hijo
+  // "nuevo" — NO para /rodeo/importar ni /rodeo/:id (detalle de animal), que son
+  // páginas hermanas con layout normal.
   const isFullBleed =
-    pathname === "/rodeo" || pathname.startsWith("/rodeo/nuevo");
+    pathname === "/rodeo" ||
+    pathname === "/rodeo/mapa" ||
+    pathname.startsWith("/rodeo/nuevo");
   // Configuración maneja su propio scroll interno: la nav de secciones queda
   // fija y solo el panel de contenido (a la derecha) scrollea.
   const isFitContent = pathname.startsWith("/configuracion");

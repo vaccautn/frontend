@@ -1,11 +1,14 @@
 import "./campo.css";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "react-toastify";
+import { Menu, Portal } from "@chakra-ui/react";
+import { IconCheck, IconFence, IconSelector } from "@tabler/icons-react";
 import { getAccessToken } from "@/features/auth";
 import { getJson, postJson } from "@/services/httpClient";
 import {
   CLAVE_CAMPO_ACTIVO,
   CampoContext,
+  cambiarCampo,
   cargarCampos,
   useCampoActivo,
   type Campo,
@@ -75,13 +78,44 @@ export function CampoActivoProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Nombre del campo en el que se está trabajando. Se cambia desde el menú de la cuenta. */
+/** Campo en el que se está trabajando: también el switcher para cambiar de campo. */
 export function CampoActual() {
-  const { activo } = useCampoActivo();
+  const { campos, activo } = useCampoActivo();
   if (!activo) return null;
   return (
-    <p className="campo-actual" title={`Campo: ${activo.nombre}`}>
-      {activo.nombre}
-    </p>
+    <Menu.Root positioning={{ placement: "bottom-start" }}>
+      <Menu.Trigger asChild>
+        <button
+          type="button"
+          className="campo-actual"
+          title={`Campo: ${activo.nombre}`}
+        >
+          <span className="campo-actual__nombre">{activo.nombre}</span>
+          <IconSelector className="campo-actual__caret" size={18} stroke={1.75} />
+        </button>
+      </Menu.Trigger>
+      <Portal>
+        <Menu.Positioner>
+          <Menu.Content className="campo-switcher__menu">
+            <div className="campo-switcher__lista">
+              {campos.map((campo) => (
+                <Menu.Item
+                  key={campo.id}
+                  value={`campo-${campo.id}`}
+                  aria-current={campo.id === activo.id ? "true" : undefined}
+                  onSelect={() => campo.id !== activo.id && cambiarCampo(campo.id)}
+                >
+                  <IconFence stroke={1.5} size={18} />
+                  <span className="campo-switcher__nombre">{campo.nombre}</span>
+                  {campo.id === activo.id && (
+                    <IconCheck stroke={2} size={16} aria-label="Campo actual" />
+                  )}
+                </Menu.Item>
+              ))}
+            </div>
+          </Menu.Content>
+        </Menu.Positioner>
+      </Portal>
+    </Menu.Root>
   );
 }

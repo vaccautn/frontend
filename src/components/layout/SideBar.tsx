@@ -11,8 +11,6 @@ import {
 import {
   IconAlertTriangle,
   IconCalendarEvent,
-  IconCheck,
-  IconFence,
   IconHistory,
   IconHome,
   IconMenu2,
@@ -23,7 +21,7 @@ import {
   IconTimelineEvent,
 } from "@tabler/icons-react";
 import { getStoredUser, useAuth } from "@/features/auth";
-import { cambiarCampo, useCampoActivo } from "@/features/campo/contexto";
+import { useCampoActivo } from "@/features/campo/contexto";
 import { AvisoServicio } from "@/features/ciclo/components/AvisoServicio";
 import { rutaDefinirServicio, type AvisoServicio as Aviso } from "@/features/ciclo/types";
 import { VaccaIsotipo } from "@/components/ui/VaccaIsotipo";
@@ -54,6 +52,11 @@ const navItems = [
     // Las pantallas de sesiones y servicios cuelgan del ciclo.
     tambien: ["/sesiones", "/servicios"],
   },
+  {
+    label: "Historial",
+    to: "/historial",
+    icon: <IconHistory size={20} stroke={1.5} />,
+  },
 ];
 
 type SidebarProps = {
@@ -82,8 +85,7 @@ export function Sidebar({
   const user = getStoredUser();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { campos, activo, invitaciones, responderInvitacion } =
-    useCampoActivo();
+  const { invitaciones, responderInvitacion } = useCampoActivo();
   const [respondiendo, setRespondiendo] = useState(false);
   const { logout } = useAuth();
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
@@ -318,45 +320,6 @@ export function Sidebar({
                     <IconUserEdit stroke={1.5} size={18} />
                     Editar perfil
                   </Menu.Item> */}
-                  <Menu.ItemGroup>
-                    <Menu.ItemGroupLabel className="sidebar__user-menu-label">
-                      Campo
-                    </Menu.ItemGroupLabel>
-                    <div className="sidebar__user-menu-campos">
-                      {campos.map((campo) => (
-                        <Menu.Item
-                          key={campo.id}
-                          value={`campo-${campo.id}`}
-                          aria-current={
-                            campo.id === activo?.id ? "true" : undefined
-                          }
-                          onSelect={() =>
-                            campo.id !== activo?.id && cambiarCampo(campo.id)
-                          }
-                        >
-                          <IconFence stroke={1.5} size={18} />
-                          <span className="sidebar__user-menu-campo">
-                            {campo.nombre}
-                          </span>
-                          {campo.id === activo?.id && (
-                            <IconCheck
-                              stroke={2}
-                              size={16}
-                              aria-label="Campo actual"
-                            />
-                          )}
-                        </Menu.Item>
-                      ))}
-                    </div>
-                  </Menu.ItemGroup>
-                  <Menu.Separator />
-                  <Menu.Item
-                    value="historial"
-                    onSelect={() => navigate("/historial")}
-                  >
-                    <IconHistory stroke={1.5} size={18} />
-                    Historial
-                  </Menu.Item>
                   <Menu.Item
                     value="configuracion"
                     onSelect={() => navigate("/configuracion")}
