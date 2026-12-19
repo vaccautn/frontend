@@ -12,10 +12,13 @@ import { ConfirmacionDialog } from "@/components/ui/ConfirmacionDialog";
 import {
   CambiosSinGuardarContext,
   LectorContext,
+  LecturaResueltaContext,
   VENTANA_RELECTURA_MS,
+  type EscuchaLecturaResuelta,
   type EstadoNavegacionLector,
   type LectorContexto,
   type RegistroCambios,
+  type RegistroLecturaResuelta,
 } from "./contexto";
 import {
   FuenteSerial,
@@ -50,6 +53,7 @@ export function LectorProvider({ fuente: fuenteInicial, children }: Props) {
   const navigate = useNavigate();
   const conCambios = useRef(new Set<string>());
   const ultima = useRef<{ codigo: string; en: number } | null>(null);
+  const escuchasLectura = useRef(new Set<EscuchaLecturaResuelta>());
 
   const abrir = useCallback(
     async (lectura: Lectura) => {
@@ -58,8 +62,10 @@ export function LectorProvider({ fuente: fuenteInicial, children }: Props) {
         const resultado = await resolverLectura(lectura);
         if (resultado.tipo === "animal") {
           navigate(`/rodeo/${resultado.animal.id}`, { state });
+          escuchasLectura.current.forEach((escucha) => escucha());
         } else if (resultado.tipo === "nuevo") {
           navigate("/rodeo/nuevo", { state });
+          escuchasLectura.current.forEach((escucha) => escucha());
         } else {
           toast.error(resultado.mensaje);
         }
@@ -114,6 +120,16 @@ export function LectorProvider({ fuente: fuenteInicial, children }: Props) {
     [],
   );
 
+  const registroLecturas = useMemo<RegistroLecturaResuelta>(
+    () => ({
+      suscribirse: (escucha) => {
+        escuchasLectura.current.add(escucha);
+        return () => escuchasLectura.current.delete(escucha);
+      },
+    }),
+    [],
+  );
+
   const contexto = useMemo<LectorContexto>(
     () => ({
       disponible: fuente.disponible,
@@ -135,26 +151,28 @@ export function LectorProvider({ fuente: fuenteInicial, children }: Props) {
   return (
     <LectorContext.Provider value={contexto}>
       <CambiosSinGuardarContext.Provider value={registro}>
-        {children}
-        <ConfirmacionDialog
-          open={pendiente !== null}
-          titulo="Tenés cambios sin guardar"
-          confirmar="Descartar cambios"
-          peligro
-          onClose={() => setPendiente(null)}
-          onConfirm={() => {
-            const lectura = pendiente;
-            setPendiente(null);
-            if (lectura) void abrir(lectura);
-          }}
-        >
-          {pendiente && (
-            <p>
-              Leíste {nombreLectura(pendiente)}. Si seguís, se pierden los
-              cambios que no guardaste.
-            </p>
-          )}
-        </ConfirmacionDialog>
+        <LecturaResueltaContext.Provider value={registroLecturas}>
+          {children}
+          <ConfirmacionDialog
+            open={pendiente !== null}
+            titulo="Tenés cambios sin guardar"
+            confirmar="Descartar cambios"
+            peligro
+            onClose={() => setPendiente(null)}
+            onConfirm={() => {
+              const lectura = pendiente;
+              setPendiente(null);
+              if (lectura) void abrir(lectura);
+            }}
+          >
+            {pendiente && (
+              <p>
+                Leíste {nombreLectura(pendiente)}. Si seguís, se pierden los
+                cambios que no guardaste.
+              </p>
+            )}
+          </ConfirmacionDialog>
+        </LecturaResueltaContext.Provider>
       </CambiosSinGuardarContext.Provider>
     </LectorContext.Provider>
   );

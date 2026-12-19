@@ -14,12 +14,14 @@ import {
   IconHistory,
   IconHome,
   IconMenu2,
+  IconSearch,
   IconSelector,
   IconSettings,
   IconLogout,
   IconMail,
   IconTimelineEvent,
 } from "@tabler/icons-react";
+import { useBuscadorAnimales } from "@/features/animales/components/buscadorAnimalesContexto";
 import { getStoredUser, useAuth } from "@/features/auth";
 import { useCampoActivo } from "@/features/campo/contexto";
 import { AvisoServicio } from "@/features/ciclo/components/AvisoServicio";
@@ -86,6 +88,7 @@ export function Sidebar({
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { invitaciones, responderInvitacion } = useCampoActivo();
+  const { abrir: abrirBuscador } = useBuscadorAnimales();
   const [respondiendo, setRespondiendo] = useState(false);
   const { logout } = useAuth();
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
@@ -138,6 +141,32 @@ export function Sidebar({
       </div>
 
       <nav className="sidebar__nav">
+        <Tooltip.Root
+          disabled={isOpen}
+          openDelay={100}
+          positioning={{ placement: "right" }}
+        >
+          <Tooltip.Trigger asChild>
+            <button
+              type="button"
+              className="sidebar__link sidebar__buscador"
+              aria-label="Buscar animales por caravana o RFID"
+              onClick={abrirBuscador}
+            >
+              <span className="sidebar__icon">
+                <IconSearch size={20} stroke={1.5} />
+              </span>
+              {isOpen && "Buscar"}
+            </button>
+          </Tooltip.Trigger>
+          <Portal>
+            <Tooltip.Positioner>
+              <Tooltip.Content className="sidebar__tooltip">
+                Buscar animales
+              </Tooltip.Content>
+            </Tooltip.Positioner>
+          </Portal>
+        </Tooltip.Root>
         {navItems.map(({ label, to, icon, tambien = [] }) => {
           const isActive = [to, ...tambien].some(
             (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`),
