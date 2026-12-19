@@ -80,7 +80,11 @@ export function RodeoPage() {
         open={isLotesDrawerOpen}
         onClose={() => setIsLotesDrawerOpen(false)}
         lotes={lotesOptions}
-        onChanged={fetchLotesOptions}
+        features={features}
+        onChanged={() => {
+          fetchLotesOptions();
+          refetchLotes();
+        }}
       />
       <div className="rodeo-shell__header">
         <h1>Gestión de animales</h1>

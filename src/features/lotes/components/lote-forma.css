@@ -1,0 +1,117 @@
+/* Editor de forma embebido (crear o editar un lote): mini mapa + controles,
+ * pensado para vivir dentro del drawer de lotes, no de página completa. */
+.lote-forma {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lote-forma__mapa-wrap {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.lote-forma__mapa {
+  position: absolute;
+  inset: 0;
+}
+
+.lote-forma__buscador {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 10;
+}
+
+.lote-forma__opciones {
+  display: flex;
+  gap: 10px;
+}
+
+.lote-forma__opcion {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease-out);
+}
+
+.lote-forma__opcion:hover {
+  border-color: var(--accent);
+}
+
+.lote-forma__ayuda {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--tile-bg);
+  color: var(--text-h);
+  font-size: 0.85rem;
+}
+
+.lote-forma__ayuda-acciones {
+  display: flex;
+  gap: 10px;
+}
+
+.lote-forma__ayuda-acciones button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.lote-forma__quitar {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  color: var(--danger) !important;
+}
+
+.lote-forma__guardar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms var(--ease-out);
+}
+
+.lote-forma__guardar:hover {
+  background: var(--accent-strong);
+}
+
+.lote-forma__guardar:disabled {
+  background: var(--border);
+  color: var(--text);
+  cursor: not-allowed;
+}
