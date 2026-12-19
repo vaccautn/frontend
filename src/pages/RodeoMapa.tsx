@@ -12,13 +12,7 @@ const DEBOUNCE_MS = 300;
  * (antes los modos "docked"/"closed" de RodeoPage). */
 export function RodeoMapa() {
   const navigate = useNavigate();
-  const {
-    features,
-    refetchLotes,
-    movimientos,
-    cargandoRecomendaciones,
-    refetchRecomendaciones,
-  } = useRodeo();
+  const { features, movimientos, cargandoRecomendaciones } = useRodeo();
 
   const [loteSeleccionadoId, setLoteSeleccionadoId] = usePageState<
     number | null
@@ -65,10 +59,8 @@ export function RodeoMapa() {
     <div className="rodeo-layout">
       <MapaLotes
         features={features}
-        onLotesChanged={refetchLotes}
         movimientos={movimientos}
         cargandoRecomendaciones={cargandoRecomendaciones}
-        onRecomendacionesChanged={refetchRecomendaciones}
         loteSeleccionadoId={loteSeleccionadoId}
         loteHoverId={loteHoverId}
         onLoteClick={handleLoteClick}
