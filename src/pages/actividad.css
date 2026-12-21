@@ -13,7 +13,7 @@
   padding: 0;
   border-radius: var(--radius-md);
   background: var(--card-bg);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
 }
 .historial__item {
   display: grid;

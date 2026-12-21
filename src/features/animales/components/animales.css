@@ -1045,6 +1045,7 @@
 .animales-filtros__grupo {
   display: flex;
   flex-wrap: wrap;
+  width: 100%;
   align-items: center;
   gap: 0.6rem;
 }

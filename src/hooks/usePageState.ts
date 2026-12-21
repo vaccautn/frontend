@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState, type SetStateAction } from "react";
 import { getStoredUser } from "@/features/auth/store/authSession";
 
+function buildStorageKey(key: string): string {
+  return `vacca.ui.${getStoredUser()?.id ?? "public"}.${sessionStorage.getItem("vacca.campoActivo") ?? "todos"}.${key}`;
+}
+
 /** Estado de interfaz aislado por usuario y limitado a la pestaña actual. */
 function readValue<T>(storageKey: string, initial: T): T {
     try {
@@ -12,7 +16,7 @@ function readValue<T>(storageKey: string, initial: T): T {
 }
 
 export function usePageState<T>(key: string, initial: T) {
-  const storageKey = `vacca.ui.${getStoredUser()?.id ?? "public"}.${sessionStorage.getItem("vacca.campoActivo") ?? "todos"}.${key}`;
+  const storageKey = buildStorageKey(key);
   const [initialValue] = useState(() => initial);
   const [state, setState] = useState(() => ({ key: storageKey, value: readValue(storageKey, initialValue) }));
   // Restablecer antes de renderizar los hijos evita mostrar o persistir datos

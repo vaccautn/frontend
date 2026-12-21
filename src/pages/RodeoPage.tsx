@@ -1,27 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate, useSearchParams } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 import { Button } from "@chakra-ui/react";
 import { IconStack2 } from "@tabler/icons-react";
-import { usePageState } from "@/hooks/usePageState";
 import { useMapaLotes } from "@/features/mapa/hooks/useMapaLotes";
 import { useRecomendaciones } from "@/features/mapa/hooks/useRecomendaciones";
-import { AgregarAnimalBotones } from "@/features/animales/components/AgregarAnimalBotones";
-import { LotesDrawer } from "@/features/lotes/components/LotesDrawer";
+import { CrearPotreroModal } from "@/features/lotes/components/CrearPotreroModal";
 import { getLotes } from "@/features/lotes/services/lotesService";
 import type { LoteOption } from "@/features/lotes/types";
 import type { RodeoContexto } from "@/features/rodeo/contexto";
 import "@/features/rodeo/rodeo.css";
 
 const TABS = [
-  { to: "/rodeo", label: "Animales", end: true },
-  { to: "/rodeo/mapa", label: "Lotes", end: false },
+  { to: "/potreros", label: "Potreros", end: true },
+  { to: "/potreros/historial", label: "Historial", end: false },
 ];
 
-/** Shell de Rodeo: trae los datos que comparten las dos pestañas (lotes del
+/** Shell de Rodeo: trae los datos que comparten las pestañas (potreros del
  * mapa y recomendaciones de movimiento) y arma la navegación entre ellas, con
  * la misma estrategia de pestañas-con-ruta que usa Ciclo reproductivo. */
 export function RodeoPage() {
-  const navigate = useNavigate();
   const { features, refetch: refetchLotes } = useMapaLotes();
   const {
     movimientos,
@@ -29,29 +26,7 @@ export function RodeoPage() {
     refetch: refetchRecomendaciones,
   } = useRecomendaciones();
 
-  const [, setLoteSeleccionadoId] = usePageState<number | null>(
-    "rodeo.lote",
-    null,
-  );
-
-  // /rodeo?lote=N (por ejemplo, desde el historial) abre ese lote.
-  const [params, setParams] = useSearchParams();
-  const loteDelLink = params.get("lote");
-  useEffect(() => {
-    if (!loteDelLink) return;
-    setLoteSeleccionadoId(Number(loteDelLink));
-    setParams(
-      (actual) => {
-        actual.delete("lote");
-        return actual;
-      },
-      { replace: true },
-    );
-  }, [loteDelLink, setLoteSeleccionadoId, setParams]);
-
-  // Lista simple de lotes (para selects/filtros) y el drawer para crearlos:
-  // "Crear lote" vive acá, en el header, no en el dashboard de Animales.
-  const [isLotesDrawerOpen, setIsLotesDrawerOpen] = useState(false);
+  // Lista simple de lotes, para selects/filtros de otras pestañas.
   const [lotesOptions, setLotesOptions] = useState<LoteOption[]>([]);
   const [loadingLotes, setLoadingLotes] = useState(true);
   const fetchLotesOptions = useCallback(() => {
@@ -63,6 +38,9 @@ export function RodeoPage() {
   useEffect(() => {
     void Promise.resolve().then(fetchLotesOptions);
   }, [fetchLotesOptions]);
+
+  // "Crear potrero" vive acá, en el header, no en la tabla de potreros.
+  const [isCrearPotreroOpen, setIsCrearPotreroOpen] = useState(false);
 
   const contexto: RodeoContexto = {
     features,
@@ -76,31 +54,26 @@ export function RodeoPage() {
 
   return (
     <div className="rodeo-shell">
-      <LotesDrawer
-        open={isLotesDrawerOpen}
-        onClose={() => setIsLotesDrawerOpen(false)}
-        lotes={lotesOptions}
+      <CrearPotreroModal
+        open={isCrearPotreroOpen}
+        onClose={() => setIsCrearPotreroOpen(false)}
         features={features}
-        onChanged={() => {
+        onCreado={() => {
           fetchLotesOptions();
           refetchLotes();
         }}
       />
       <div className="rodeo-shell__header">
-        <h1>Gestión de animales</h1>
+        <h1>Gestión de potreros</h1>
         <div className="rodeo-shell__header-acciones">
           <Button
             variant="outline"
             borderRadius="full"
-            onClick={() => setIsLotesDrawerOpen(true)}
+            onClick={() => setIsCrearPotreroOpen(true)}
           >
             <IconStack2 size={18} stroke={1.75} />
-            Crear lote
+            Crear potrero
           </Button>
-          <AgregarAnimalBotones
-            onAgregar={() => navigate("/rodeo/nuevo")}
-            onImportar={() => navigate("/rodeo/importar")}
-          />
         </div>
       </div>
       <nav className="rodeo-tabs" aria-label="Secciones de Rodeo">

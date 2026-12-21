@@ -10,8 +10,8 @@ export type RodeoContexto = {
   movimientos: Movimiento[];
   cargandoRecomendaciones: boolean;
   refetchRecomendaciones: () => void;
-  /** Lista simple de lotes (id/nombre) para selects y filtros; el drawer para
-   * crearlos vive en RodeoPage, así "Crear lote" puede estar en su header. */
+  /** Lista simple de lotes (id/nombre) para selects y filtros; el modal para
+   * crearlos vive en RodeoPage, así "Crear potrero" puede estar en su header. */
   lotesOptions: LoteOption[];
   loadingLotes: boolean;
 };

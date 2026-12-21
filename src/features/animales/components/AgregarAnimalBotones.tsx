@@ -1,43 +1,38 @@
-import { useNavigate } from "react-router-dom";
 import { Button, Menu, Portal } from "@chakra-ui/react";
 import {
   IconChevronDown,
   IconFileSpreadsheet,
-  IconSquareRoundedPlus,
   IconTable,
 } from "@tabler/icons-react";
 import "./agregar-animal-menu.css";
 
 type Props = {
-  onAgregar: () => void;
+  onCargaManual: () => void;
   onImportar: () => void;
 };
 
-/** "Agregar animal" como botón aparte, y "Cargar en tabla" / "Importar
- * archivo" agrupados en un botón "Importar datos" con su propio menú. */
-export function AgregarAnimalBotones({ onAgregar, onImportar }: Props) {
-  const navigate = useNavigate();
+/** Botón "Importar datos" con un menú para elegir entre cargar en tabla o
+ * importar desde un archivo. */
+export function AgregarAnimalBotones({ onCargaManual, onImportar }: Props) {
   return (
     <div className="agregar-animal__botones">
       <Menu.Root positioning={{ placement: "bottom-start", gutter: 10 }}>
         <Menu.Trigger asChild>
           <Button variant="outline" borderRadius="full">
             <IconFileSpreadsheet size={18} stroke={1.75} />
-            Importar datos
+            Agregar animales
             <IconChevronDown size={16} stroke={1.75} />
           </Button>
         </Menu.Trigger>
         <Portal>
           <Menu.Positioner>
             <Menu.Content className="agregar-animal__menu">
-              <Menu.Item
-                value="tabla"
-                onSelect={() => navigate("/rodeo/carga-tabla")}>
+              <Menu.Item value="tabla" onSelect={onCargaManual}>
                 <span className="agregar-animal__icono">
                   <IconTable size={18} stroke={1.75} />
                 </span>
                 <span className="agregar-animal__texto">
-                  <strong>Cargar en tabla</strong>
+                  <strong>Carga manual</strong>
                   <span>Varios animales en una tanda</span>
                 </span>
               </Menu.Item>
@@ -46,7 +41,7 @@ export function AgregarAnimalBotones({ onAgregar, onImportar }: Props) {
                   <IconFileSpreadsheet size={18} stroke={1.75} />
                 </span>
                 <span className="agregar-animal__texto">
-                  <strong>Importar desde archivo</strong>
+                  <strong>Importar datos</strong>
                   <span>Subí una planilla CSV o Excel</span>
                 </span>
               </Menu.Item>
@@ -54,10 +49,6 @@ export function AgregarAnimalBotones({ onAgregar, onImportar }: Props) {
           </Menu.Positioner>
         </Portal>
       </Menu.Root>
-      <Button colorPalette="brand" onClick={onAgregar}>
-        <IconSquareRoundedPlus size={18} stroke={1.75} />
-        Agregar animal
-      </Button>
     </div>
   );
 }

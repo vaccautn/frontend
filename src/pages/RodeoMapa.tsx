@@ -1,87 +1,28 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { usePageState } from "@/hooks/usePageState";
 import { useRodeo } from "@/features/rodeo/contexto";
-import { MapaLotes } from "@/features/mapa/components/MapaLotes";
-import { RodeoPanelLateral } from "@/features/rodeo/components/PanelLateral/RodeoPanelLateral";
-import type { CategoriaAnimal } from "@/features/animales/types";
+import { RodeoPanelLotes } from "@/features/rodeo/components/PanelLateral/RodeoPanelLotes";
 
-const DEBOUNCE_MS = 300;
-
-/** Pestaña "Lotes" de Rodeo: el mapa interactivo de lotes + el panel lateral
- * (antes los modos "docked"/"closed" de RodeoPage). */
+/** Pestaña "Potreros" de Rodeo: la tabla de potreros a pantalla completa
+ * (stats + editar/eliminar) — el detalle de un potrero vive en su propia
+ * página (/potreros/:loteId), no inline en este panel. */
 export function RodeoMapa() {
   const navigate = useNavigate();
-  const { features, movimientos, cargandoRecomendaciones } = useRodeo();
-
-  const [loteSeleccionadoId, setLoteSeleccionadoId] = usePageState<
-    number | null
-  >("rodeo.lote", null);
-  const [loteHoverId, setLoteHoverId] = useState<number | null>(null);
-  const [panelColapsado, setPanelColapsado] = usePageState(
-    "rodeo.mapa.colapsado",
-    false,
-  );
-
-  const [busquedaCaravana, setBusquedaCaravana] = usePageState(
-    "rodeo.busqueda",
-    "",
-  );
-  const [busquedaCaravanaDebounced, setBusquedaCaravanaDebounced] =
-    useState("");
-  const [categoriaLote, setCategoriaLote] =
-    usePageState<CategoriaAnimal | null>("rodeo.categoria", null);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setBusquedaCaravanaDebounced(busquedaCaravana);
-    }, DEBOUNCE_MS);
-    return () => window.clearTimeout(timer);
-  }, [busquedaCaravana]);
-
-  const handleLoteClick = useCallback(
-    (loteId: number) =>
-      setLoteSeleccionadoId((actual) => (actual === loteId ? null : loteId)),
-    [setLoteSeleccionadoId],
-  );
-  const handleDeselect = useCallback(
-    () => setLoteSeleccionadoId(null),
-    [setLoteSeleccionadoId],
-  );
+  const { features, refetchLotes } = useRodeo();
 
   const lotes = useMemo(() => features.map((f) => f.properties), [features]);
-  const loteSeleccionado = useMemo(
-    () => lotes.find((l) => l.id === loteSeleccionadoId) ?? null,
-    [lotes, loteSeleccionadoId],
-  );
+  const verDetalle = (loteId: number) => navigate(`/potreros/${loteId}`);
 
   return (
-    <div className="rodeo-layout">
-      <MapaLotes
-        features={features}
-        movimientos={movimientos}
-        cargandoRecomendaciones={cargandoRecomendaciones}
-        loteSeleccionadoId={loteSeleccionadoId}
-        loteHoverId={loteHoverId}
-        onLoteClick={handleLoteClick}
-        onDeselect={handleDeselect}
-      />
-      <RodeoPanelLateral
-        lote={loteSeleccionado}
+    <div className="rodeo-layout rodeo-layout--sin-mapa">
+      <RodeoPanelLotes
         lotes={lotes}
-        onLoteHover={setLoteHoverId}
-        busquedaCaravana={busquedaCaravana}
-        busquedaCaravanaDebounced={busquedaCaravanaDebounced}
-        categoriaLote={categoriaLote}
-        onCaravanaChange={setBusquedaCaravana}
-        onCategoriaLoteChange={setCategoriaLote}
-        colapsado={panelColapsado}
-        onToggle={() => setPanelColapsado((actual) => !actual)}
-        onExpand={() => navigate("/rodeo")}
-        onClose={() => navigate("/rodeo")}
-        onClearSeleccion={handleDeselect}
-        onAgregarAnimal={() => navigate("/rodeo/nuevo")}
-        onImportarAnimales={() => navigate("/rodeo/importar")}
+        features={features}
+        onSeleccionarLote={verDetalle}
+        onVerDetalle={verDetalle}
+        onCargaManual={(loteId) => navigate(`/potreros/${loteId}/carga-manual`)}
+        onImportar={(loteId) => navigate(`/potreros/${loteId}/importar`)}
+        onChanged={refetchLotes}
       />
     </div>
   );
