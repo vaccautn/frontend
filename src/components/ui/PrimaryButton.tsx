@@ -27,7 +27,7 @@ type PrimaryButtonProps = AsButton | AsLink;
  *   < PrimaryButton label="Registrar animal" onClick={handleClick} />
  *
  * Como link (navega a una ruta):
- *   < PrimaryButton label="Registrar animal" href="/rodeo/nuevo" />
+ *   < PrimaryButton label="Importar animales" href="/potreros/carga-tabla" />
  *
  * Deshabilitado (solo aplica cuando se usa como botón):
  *   < PrimaryButton label="Guardando..." onClick={handleClick} disabled />

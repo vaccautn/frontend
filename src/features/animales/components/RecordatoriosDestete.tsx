@@ -43,7 +43,7 @@ export function RecordatoriosDestete() {
       {items.map((r) => (
         <article key={r.id}>
           <p>
-            <Link to={`/rodeo/${r.animal_id}`}>Animal #{r.animal_id}</Link> ·{" "}
+            <Link to={`/animal/${r.animal_id}`}>Animal #{r.animal_id}</Link> ·{" "}
             {new Date(r.vencimiento).getTime() <= ahora
               ? "Reevaluación pendiente"
               : "Próxima reevaluación"}

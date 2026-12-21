@@ -5,8 +5,8 @@ import {
 } from "@/features/animales/utils/caravana";
 import "@/components/ui/gestion.css";
 import { Button, Input, NativeSelect, Table } from "@chakra-ui/react";
-import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { postJson } from "@/services/httpClient";
 import { getAccessToken } from "@/features/auth";
 import { getLotes } from "@/features/lotes/services/lotesService";
@@ -14,11 +14,23 @@ import type { LoteOption } from "@/features/lotes/types";
 import { usePageState } from "@/hooks/usePageState";
 import { CATEGORIAS_ANIMAL } from "@/features/animales/constants";
 import { toast } from "react-toastify";
+import { lecturaDeNavegacion } from "@/features/lector";
+import { useBreadcrumb } from "@/components/layout/breadcrumbContexto";
 import "@/features/animales/components/animales.css";
 
 type Fila = { caravana: string; lote_id: string; categoria: string };
-const vacia = (): Fila => ({ caravana: "", lote_id: "", categoria: "" });
+const vacia = (loteIdInicial = ""): Fila => ({
+  caravana: "",
+  lote_id: loteIdInicial,
+  categoria: "",
+});
+// El lote no cuenta como "dato ingresado": si solo quedó precargado de una
+// visita anterior desde otro potrero, está bien pisarlo con el nuevo.
+const sinDatosIngresados = (fila: Fila) => !fila.caravana && !fila.categoria;
+
 export function CargaTablaPage() {
+  const { loteId: loteIdParam } = useParams<{ loteId: string }>();
+  const location = useLocation();
   const [filas, setFilas] = usePageState<Fila[]>("cargaTabla.borrador", [
     vacia(),
   ]);
@@ -26,6 +38,8 @@ export function CargaTablaPage() {
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
   const navigate = useNavigate();
+  const precargaAplicada = useRef(false);
+
   useEffect(() => {
     getLotes()
       .then(setLotes)
@@ -35,6 +49,42 @@ export function CargaTablaPage() {
         ),
       );
   }, []);
+
+  // Precarga la primera fila solo si no hay caravana/categoría cargada, para
+  // no pisar datos sin guardar de otra sesión de carga en curso (el lote solo
+  // no cuenta como dato ingresado: puede ser la precarga de otro potrero).
+  useEffect(() => {
+    if (precargaAplicada.current) return;
+    precargaAplicada.current = true;
+    if (filas.length !== 1 || !sinDatosIngresados(filas[0])) return;
+
+    const lectura = lecturaDeNavegacion(location.state);
+    if (loteIdParam && lectura) return; // no deberían darse juntos hoy
+    if (loteIdParam) {
+      if (filas[0].lote_id !== loteIdParam) setFilas([vacia(loteIdParam)]);
+    } else if (lectura?.tipo === "caravana") {
+      setFilas([{ ...vacia(), caravana: normalizarCaravana(lectura.codigo) }]);
+    } else if (lectura?.tipo === "eid") {
+      toast.info(
+        `Leímos el EID ${lectura.codigo}: completá la caravana a mano, todavía no se puede precargar acá.`,
+      );
+    }
+    // Solo debe correr una vez al montar la página.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const lote = loteIdParam
+    ? lotes.find((l) => l.id === Number(loteIdParam))
+    : undefined;
+  useBreadcrumb(
+    loteIdParam && lote
+      ? [
+          { label: "Potreros", to: "/potreros" },
+          { label: lote.nombre, to: `/potreros/${loteIdParam}` },
+          { label: "Carga manual" },
+        ]
+      : [],
+  );
   const cambiar = (index: number, campo: keyof Fila, value: string) =>
     setFilas((prev) =>
       prev.map((f, i) =>
@@ -67,7 +117,7 @@ export function CargaTablaPage() {
         },
         getAccessToken(),
       );
-      setFilas([vacia()]);
+      setFilas([vacia(loteIdParam)]);
       toast.success(
         `${result.creados} animales cargados. La tanda quedó en el historial.`,
       );
@@ -84,7 +134,11 @@ export function CargaTablaPage() {
     <section className="gestion-page">
       <div className="section-header">
         <h1>Carga de animales en tabla</h1>
-        <Link to="/rodeo/importar">Importar CSV o Excel</Link>
+        {loteIdParam && (
+          <Link to={`/potreros/${loteIdParam}/importar`}>
+            Importar CSV o Excel
+          </Link>
+        )}
       </div>
       <p>
         Completá caravana y lote. La categoría se toma del lote si no elegís
@@ -187,7 +241,7 @@ export function CargaTablaPage() {
             variant="outline"
             type="button"
             disabled={filas.length >= 50 || guardando}
-            onClick={() => setFilas((prev) => [...prev, vacia()])}
+            onClick={() => setFilas((prev) => [...prev, vacia(loteIdParam)])}
           >
             + Agregar fila
           </Button>

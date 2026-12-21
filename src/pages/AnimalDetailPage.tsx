@@ -48,6 +48,7 @@ import {
   ESTADOS_FILTRO,
   sexoDeCategoria,
 } from "@/features/animales/constants";
+import { useBreadcrumb } from "@/components/layout/breadcrumbContexto";
 import { getLotes } from "@/features/lotes/services/lotesService";
 import type { LoteOption } from "@/features/lotes/types";
 import {
@@ -242,7 +243,7 @@ function DetalleAnimal() {
   }, [animal, fetchEvaluaciones]);
 
   const handleBajaSuccess = () => {
-    navigate("/rodeo", { state: { refresh: true } });
+    navigate("/potreros", { state: { refresh: true } });
   };
 
   const startEditingDetails = () => {
@@ -347,6 +348,19 @@ function DetalleAnimal() {
     };
   }, [animalId, fetchEvaluaciones, location.state]);
 
+  const loteDelAnimal = lotes.find((l) => l.id === animal?.lote_id);
+  useBreadcrumb(
+    animal
+      ? [
+          { label: "Potreros", to: "/potreros" },
+          ...(loteDelAnimal
+            ? [{ label: loteDelAnimal.nombre, to: `/potreros/${loteDelAnimal.id}` }]
+            : []),
+          { label: animal.caravana ?? `#${animal.id}` },
+        ]
+      : [],
+  );
+
   return (
     <section className="animal-page">
       <div className="animal-page__topbar">
@@ -357,7 +371,7 @@ function DetalleAnimal() {
           paddingInlineEnd="0.75rem"
           marginInlineStart="-0.75rem"
           className="animal-page__back-link"
-          onClick={() => navigate("/rodeo")}
+          onClick={() => navigate("/potreros")}
         >
           <IconArrowLeft size={16} stroke={1.5} />
           Volver

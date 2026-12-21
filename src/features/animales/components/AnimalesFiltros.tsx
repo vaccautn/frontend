@@ -17,7 +17,7 @@ import { RangoAltaDialog } from "./RangoAltaDialog";
 export type LoteFiltroOption = {
   id: number;
   nombre: string;
-  categoria: CategoriaAnimal;
+  categorias: CategoriaAnimal[];
 };
 
 const TODAS_RAZAS_VALUE = "__TODAS__";

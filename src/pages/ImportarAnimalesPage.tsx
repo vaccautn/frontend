@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button, FileUpload, Spinner } from "@chakra-ui/react";
+import { useBreadcrumb } from "@/components/layout/breadcrumbContexto";
 import {
   IconAlertTriangle,
   IconArrowLeft,
@@ -59,6 +60,8 @@ function mensajeDeError(error: unknown, porDefecto: string) {
  * todo al importar (confirmar). Ver backend/docs/routers/importacion.md. */
 export function ImportarAnimalesPage() {
   const navigate = useNavigate();
+  const { loteId: loteIdParam } = useParams<{ loteId: string }>();
+  const destino = loteIdParam ? `/potreros/${loteIdParam}` : "/potreros";
   const envioEnCurso = useRef(false);
   const [fase, setFase] = useState<Fase>("inicio");
   const [archivo, setArchivo] = useState<File | null>(null);
@@ -81,6 +84,19 @@ export function ImportarAnimalesPage() {
   }, []);
 
   useEffect(cargarLotes, [cargarLotes]);
+
+  const lote = loteIdParam
+    ? lotes.find((l) => l.id === Number(loteIdParam))
+    : undefined;
+  useBreadcrumb(
+    loteIdParam && lote
+      ? [
+          { label: "Potreros", to: "/potreros" },
+          { label: lote.nombre, to: `/potreros/${loteIdParam}` },
+          { label: "Importar datos" },
+        ]
+      : [],
+  );
 
   // Mientras se importa, avisar antes de cerrar o recargar la página.
   useEffect(() => {
@@ -141,7 +157,7 @@ export function ImportarAnimalesPage() {
       if (cargados > 0) {
         toast.success(`Se importaron ${cargados} ${cargados === 1 ? "animal" : "animales"}.`);
       }
-      if (analisis && armarArchivoErrores(analisis, respuesta).filas.length === 0) navigate("/rodeo");
+      if (analisis && armarArchivoErrores(analisis, respuesta).filas.length === 0) navigate(destino);
       cargarLotes();
     } catch (error) {
       toast.error(mensajeDeError(error, "No se pudo completar la importación. Probá nuevamente."));
@@ -167,7 +183,7 @@ export function ImportarAnimalesPage() {
 
   return (
     <section className="importar">
-      <Button variant="ghost" className="importar__volver" onClick={() => navigate("/rodeo")}>
+      <Button variant="ghost" className="importar__volver" onClick={() => navigate(destino)}>
         <IconArrowLeft size={16} stroke={1.5} />
         Volver al rodeo
       </Button>
@@ -191,7 +207,7 @@ export function ImportarAnimalesPage() {
               descargando={descargando}
               onDescargarErrores={descargarErrores}
               onSubirCorregido={reiniciar}
-              onTerminar={() => navigate("/rodeo", { state: { refresh: true } })}
+              onTerminar={() => navigate(destino, { state: { refresh: true } })}
             />
           ) : !archivo ? (
             <FileUpload.Root
@@ -364,7 +380,7 @@ export function ImportarAnimalesPage() {
                   ? "Las filas con errores no se importan: al terminar vas a poder descargarlas para corregirlas."
                   : "Todo listo para importar."}
           </span>
-          <Button variant="outline" disabled={fase === "importando"} onClick={() => navigate("/rodeo")}>
+          <Button variant="outline" disabled={fase === "importando"} onClick={() => navigate(destino)}>
             Cancelar
           </Button>
           {soloErrores && (

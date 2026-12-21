@@ -61,10 +61,10 @@ export function LectorProvider({ fuente: fuenteInicial, children }: Props) {
       try {
         const resultado = await resolverLectura(lectura);
         if (resultado.tipo === "animal") {
-          navigate(`/rodeo/${resultado.animal.id}`, { state });
+          navigate(`/animal/${resultado.animal.id}`, { state });
           escuchasLectura.current.forEach((escucha) => escucha());
         } else if (resultado.tipo === "nuevo") {
-          navigate("/rodeo/nuevo", { state });
+          navigate("/potreros/carga-tabla", { state });
           escuchasLectura.current.forEach((escucha) => escucha());
         } else {
           toast.error(resultado.mensaje);

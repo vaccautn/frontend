@@ -241,7 +241,7 @@ export function CicloParicion() {
                 {visibles.map((v) => (
                   <tr key={v.resultado_id}>
                     <th scope="row">
-                      <Link to={`/rodeo/${v.animal_id}`}>{v.caravana ?? `#${v.animal_id}`}</Link>
+                      <Link to={`/animal/${v.animal_id}`}>{v.caravana ?? `#${v.animal_id}`}</Link>
                       <small className={`paricion__grupo--${v.grupo}`}>{GRUPO_LABELS[v.grupo]}</small>
                     </th>
                     <td data-label="Preñez">

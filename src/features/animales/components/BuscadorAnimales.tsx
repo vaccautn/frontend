@@ -108,7 +108,7 @@ export function BuscadorAnimalesProvider({ children }: { children: ReactNode }) 
 
   const seleccionar = (animal: Animal) => {
     cerrar();
-    navigate(`/rodeo/${animal.id}`);
+    navigate(`/animal/${animal.id}`);
   };
 
   return (
