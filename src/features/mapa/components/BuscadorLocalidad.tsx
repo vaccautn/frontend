@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { IconLoader2, IconMapPin, IconSearch, IconX } from "@tabler/icons-react";
+// Las clases .mapa-buscador* viven en MapaLotes.css: se importa acá (no solo
+// desde MapaLotes.tsx) para que este componente ande también embebido en
+// páginas que nunca cargan ese módulo (p. ej. LoteFormaEditor).
+import "./MapaLotes.css";
 
 type LocalidadGeoref = {
   id: string;

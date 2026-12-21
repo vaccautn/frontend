@@ -11,7 +11,7 @@
  * Animales: Mapa no tiene título propio. */
 .rodeo-shell__header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex: 0 0 auto;
@@ -77,85 +77,76 @@
   min-height: 0;
 }
 
+/* ── Shell de la pestaña Mapa: sub-tabs Animales/Cultivos ────────────────── */
+
+.rodeo-mapa-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.rodeo-mapa-page__outlet {
+  flex: 1;
+  min-height: 0;
+}
+
 /* ── Layout general: mapa + panel lateral acoplado ──────────────────────── */
 
 .rodeo-layout {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   width: 100%;
   height: 100%;
   overflow: hidden;
 }
 
+/* Pestaña Lotes: sin mapa, la tabla ocupa todo el ancho. */
+.rodeo-layout--sin-mapa {
+  grid-template-columns: 1fr;
+}
+
 .rodeo-layout .mapa-page {
-  flex: 1 1 0%;
+  margin: 1rem 0 1rem 2.5rem;
+  border-radius: var(--radius-lg);
   width: auto;
   height: 100%;
   min-width: 0;
 }
 
-/* El panel anima su ancho al colapsarse; el contenido mantiene 460px anclado
- * a la derecha, así no se reacomoda durante la animación y al colapsar queda
- * a la vista solo el botón que lo vuelve a abrir. */
-.rodeo-panel {
-  --rodeo-panel-ancho: 460px;
-  position: relative;
-  flex: 0 0 var(--rodeo-panel-ancho);
-  height: 100%;
-  background: var(--panel);
-  border-left: 1px solid var(--border);
-  overflow: hidden;
-  animation: rodeo-panel-in 240ms var(--ease-out);
-  transition: flex-basis 280ms var(--ease-out);
+/* En pantalla completa el navegador ya estira el elemento a todo el
+ * viewport (y resetea el margin) — solo falta sacarle el border-radius
+ * para que no queden esquinas redondeadas sobre el fondo negro del modo. */
+.rodeo-layout .mapa-page:fullscreen {
+  margin: 0;
+  border-radius: 0;
 }
 
-.rodeo-panel--colapsado {
-  flex-basis: 68px;
+.rodeo-panel {
+  position: relative;
+
+  height: 100%;
+  padding: 1rem 2.5rem;
+  overflow: hidden;
+  animation: rodeo-panel-in 240ms var(--ease-out);
 }
 
 .rodeo-panel__contenido {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: var(--rodeo-panel-ancho);
+  /* No "width: 100%": en un ancestro con padding, un absoluto al 100% del
+   * padding-box pero posicionado en el content-box (posición estática,
+   * sin left/top) se corre 1 padding entero afuera del borde — con "inset: 0"
+   * en cambio se estira al padding-box completo sin desbordar. */
+  inset: 0;
+  padding: 1rem 2.5rem;
   display: flex;
   flex-direction: column;
   overflow: auto;
 }
 
-.rodeo-panel--colapsado .rodeo-panel__contenido {
-  overflow: hidden;
-}
-
-/* Envoltorio sin caja propia: solo agrupa lo que se oculta al colapsar. */
-.rodeo-panel__colapsable {
-  display: contents;
-}
-
-.rodeo-panel__colapsable > * {
-  transition: opacity 200ms var(--ease-out);
-}
-
-.rodeo-panel--colapsado .rodeo-panel__colapsable > * {
-  opacity: 0;
-}
-
-/* Colapsado, los botones se apilan: la × (volver al dashboard) arriba y el
- * de abrir el panel debajo, centrados en la franja. */
-.rodeo-panel--colapsado .rodeo-panel__header-botones {
-  flex-direction: column;
-}
-
-.rodeo-panel--colapsado .rodeo-panel__cerrar {
-  order: -1;
-}
-
-.rodeo-panel--colapsado .rodeo-panel__header {
-  border-bottom-color: transparent;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .rodeo-panel,
-  .rodeo-panel__colapsable > * {
+  .rodeo-panel {
     transition: none;
   }
 }
@@ -171,54 +162,11 @@
   }
 }
 
-/* ── Breadcrumb ("Todo el rodeo › Lote X") ───────────────────────────────── */
+/* ── Detalle de un lote (reemplaza a la lista de la página mientras hay uno
+ * seleccionado: volver / nombre / categorías / hectáreas / stats / sus
+ * movimientos recomendados) ─────────────────────────────────────────────── */
 
-.rodeo-breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-}
-
-.rodeo-breadcrumb__todo {
-  cursor: pointer;
-  color: var(--accent-strong);
-  font-weight: 600;
-}
-
-.rodeo-breadcrumb__separador {
-  color: var(--text);
-  opacity: 0.6;
-}
-
-/* ── Header del panel (breadcrumb + botones ⤢ ×) ─────────────────────────── */
-
-.rodeo-panel__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 22px;
-  border-bottom: 1px solid var(--border);
-  flex: 0 0 auto;
-  background-color: var(--panel);
-  position: sticky;
-  top: 0;
-}
-
-.rodeo-panel__header-botones {
-  display: flex;
-  gap: 4px;
-  margin-right: -8px;
-}
-
-/* Mismo botón fantasma de 40px que el toggle del sidebar (IconButton ghost md). */
-.rodeo-panel__header-boton {
-  color: var(--text-h);
-}
-
-/* ── Resumen (lote seleccionado o rodeo completo) ────────────────────────── */
-
-.rodeo-panel__resumen {
+.rodeo-panel__detalle {
   padding: 18px 22px;
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -227,6 +175,7 @@
   flex: 0 0 auto;
 }
 
+/* Usada también por RodeoResumenCompacto (dashboard de Animales). */
 .rodeo-panel__badge {
   align-self: flex-start;
   font-size: 11px;
@@ -235,24 +184,54 @@
   border-radius: var(--radius-full);
 }
 
-.rodeo-panel__lote-nombre {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--text-h);
-}
-
-.rodeo-panel__lote-meta {
+.rodeo-panel__volver {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--accent-strong);
+  font-family: inherit;
   font-size: 13px;
-  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.rodeo-panel__resumen-titulo {
-  font-size: 22px;
+.rodeo-panel__volver:hover {
+  text-decoration: underline;
+}
+
+.rodeo-panel__detalle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rodeo-panel__detalle-nombre {
+  font-size: 28px;
   font-weight: 800;
   color: var(--text-h);
 }
 
-.rodeo-panel__resumen-subtitulo {
+.rodeo-panel__detalle-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rodeo-panel__categoria-chip {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--tile-bg);
+  color: var(--text-h);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.rodeo-panel__detalle-ha {
   font-size: 13px;
   color: var(--text);
 }
@@ -288,92 +267,80 @@
   font-weight: 500;
 }
 
-/* ── NDVI del lote (última lectura + actualización manual) ───────────────── */
+/* ── Sub-tab Cultivos (lista agrupada por cultivo) ───────────────────────── */
 
-.rodeo-panel__ndvi {
+.rodeo-panel__cultivo-lista {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rodeo-panel__cultivo-grupo {
   border-radius: var(--radius-md);
+  padding: 10px 12px;
   background: var(--tile-bg);
   box-shadow: var(--shadow-tile);
 }
 
-.rodeo-panel__ndvi-info {
+/* Mismo criterio que .tabla__row--clickeable: la tarjeta entera centra el
+ * mapa en todos sus potreros; los links de potrero individual adentro paran
+ * la propagación para no disparar también este click. */
+.rodeo-panel__cultivo-grupo--clickeable {
+  cursor: pointer;
+  transition: background 160ms var(--ease-out);
+}
+
+.rodeo-panel__cultivo-grupo--clickeable:hover {
+  background: color-mix(in srgb, var(--piedra) 70%, transparent);
+}
+
+.rodeo-panel__cultivo-grupo--clickeable:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.rodeo-panel__cultivo-grupo-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rodeo-panel__cultivo-color {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  flex: 0 0 auto;
+}
+
+.rodeo-panel__cultivo-grupo-nombre {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.rodeo-panel__cultivo-grupo-meta {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text);
+}
+
+.rodeo-panel__cultivo-potreros {
+  margin-top: 6px;
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  min-width: 0;
+  gap: 2px;
 }
 
-.rodeo-panel__ndvi-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text);
-}
-
-.rodeo-panel__ndvi-valor {
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--text-h);
-}
-
-.rodeo-panel__ndvi-meta {
-  overflow: hidden;
-  font-size: 11px;
-  color: var(--text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rodeo-panel__ndvi-meta--error {
-  color: var(--rojo-alerta);
-}
-
-.rodeo-panel__ndvi-btn {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  background: var(--panel);
-  color: var(--text-h);
-  font-family: inherit;
+.rodeo-panel__cultivo-potrero-link {
   font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background 160ms var(--ease-out),
-    opacity 160ms var(--ease-out);
+  color: var(--text);
+  text-align: left;
+  padding: 2px 0;
 }
 
-.rodeo-panel__ndvi-btn:hover:not(:disabled) {
-  background: var(--bg);
-}
-
-.rodeo-panel__ndvi-btn:disabled {
-  cursor: default;
-  opacity: 0.6;
-}
-
-.rodeo-panel__ndvi-btn svg {
-  flex-shrink: 0;
-}
-
-.rodeo-panel__ndvi-spinner {
-  animation: rodeo-ndvi-spin 1s linear infinite;
-}
-
-@keyframes rodeo-ndvi-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.rodeo-panel__cultivo-potrero-link:hover {
+  color: var(--text-h);
+  text-decoration: underline;
 }
 
 .rodeo-panel__cabecera {
@@ -410,92 +377,148 @@
   white-space: nowrap;
 }
 
-/* ── Filtros (buscar caravana, sexo, categoría) ──────────────────────────── */
+/* ── Tab Lotes (tabla con stats + editar/eliminar) ───────────────────────── */
 
-.rodeo-panel__filtros {
-  padding: 12px 22px;
-  border-bottom: 1px solid var(--border);
-  flex: 0 0 auto;
-  position: sticky;
-  top: 0;
-  background-color: var(--panel);
-}
-
-.rodeo-panel__filtros {
+.rodeo-panel__lotes {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1rem 2.5rem;
 }
 
-.rodeo-panel__filtros .animales-filtros {
-  flex: 1 1 auto;
-  min-width: 0;
-  flex-wrap: wrap;
-}
-
-/* Con el botón de agregar al lado, los dos campos entran en una fila. */
-.rodeo-panel__filtros .animales-filtros__campo {
-  flex-basis: 0;
-  min-width: 140px;
-}
-
-/* ── Lista de animales ────────────────────────────────────────────────────── */
-
-.rodeo-panel__lista-header {
+.rodeo-panel__lotes-header {
   padding: 10px 22px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  background: var(--panel);
   flex: 0 0 auto;
 }
 
-.rodeo-panel__lista-header span:first-child {
+.rodeo-panel__lotes-header span {
   font-size: 12px;
   font-weight: 700;
   color: var(--text-h);
 }
 
-.rodeo-panel__lista-header span:last-child {
-  font-size: 12px;
-  color: var(--text);
-}
-
-.rodeo-panel__lista-scroll {
-  flex: 1;
-}
-
-.rodeo-panel__lista-scroll > .status-message {
-  padding: 12px 22px;
-}
-
-.rodeo-panel__animal {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 70px 36px;
+.rodeo-panel__lotes-nombre {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 22px;
-  border-bottom: 1px solid var(--border);
-}
-
-.rodeo-panel__animal-info {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.rodeo-panel__animal-tag {
-  font-size: 15px;
-  font-weight: 800;
+  gap: 8px;
+  font-weight: 700;
   color: var(--text-h);
 }
 
-.rodeo-panel__animal-cat {
-  font-size: 11px;
-  color: var(--text);
+.rodeo-panel__lotes-tags {
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rodeo-panel__agregar-animales {
+  display: inline-flex;
   align-items: center;
   gap: 5px;
+
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--accent-strong);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms var(--ease-out);
 }
+
+.rodeo-panel__agregar-animales:hover {
+  background: var(--tile-bg);
+}
+
+.rodeo-panel__lotes-acciones {
+  width: 136px;
+}
+
+.rodeo-panel__lote-item-acciones {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.rodeo-panel__lote-item-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-h);
+  cursor: pointer;
+  transition: background 160ms var(--ease-out);
+}
+
+.rodeo-panel__lote-item-boton:hover {
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  color: var(--accent-strong);
+}
+
+.rodeo-panel__lote-item-boton--danger:hover {
+  background: var(--rojo-alerta);
+  color: #fff;
+}
+
+/* ── Título de una sección del panel (mismo criterio que .gestion-card h2:
+ * h2 propio, no un <p>/<Text> suelto), con una acción opcional al lado. ── */
+
+.rodeo-panel__titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.rodeo-panel__titulo h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+/* ── Estado vacío de una lista del panel: ocupa el espacio que sobra (si su
+ * contenedor es flex) y explica la situación, no solo una línea suelta. ── */
+
+.rodeo-panel__vacio {
+  flex: 1;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text);
+}
+
+.rodeo-panel__vacio svg {
+  color: var(--verde-bosque);
+  margin-bottom: 6px;
+}
+
+.rodeo-panel__vacio h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.rodeo-panel__vacio p {
+  margin: 0;
+  max-width: 32ch;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* ── Punto de color de estado (reusado en la tabla de lotes) ─────────────── */
 
 .rodeo-panel__animal-dot {
   width: 7px;
@@ -503,38 +526,6 @@
   border-radius: 50%;
   flex-shrink: 0;
   display: inline-block;
-}
-
-.rodeo-panel__animal-barra {
-  height: 6px;
-  background: var(--border);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.rodeo-panel__animal-barra-rellena {
-  height: 100%;
-}
-
-.rodeo-panel__animal-valor {
-  text-align: right;
-  font-weight: 800;
-  font-size: 14px;
-  color: var(--text-h);
-}
-
-/* ── Footer ───────────────────────────────────────────────────────────────── */
-
-.rodeo-panel__footer {
-  padding: 14px 22px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 0 0 auto;
-  position: sticky;
-  bottom: 0;
-  background-color: var(--panel);
 }
 
 /* ── Modo pantalla completa: dashboard fusionado ─────────────────────────── */
@@ -547,7 +538,7 @@
 
 .rodeo-dashboard-full__inner {
   margin: 0 auto;
-  padding: 0px 2.5rem;
+
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -665,7 +656,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-block: 18px;
+  padding-block: 1rem;
 
   flex-wrap: wrap;
 }

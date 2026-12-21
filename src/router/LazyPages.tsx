@@ -10,13 +10,28 @@ export const InicioPage = lazy(() =>
 export const RodeoPage = lazy(() =>
   import("@/pages/RodeoPage").then((module) => ({ default: module.RodeoPage })),
 );
-export const RodeoAnimales = lazy(() =>
-  import("@/pages/RodeoAnimales").then((module) => ({
-    default: module.RodeoAnimales,
-  })),
-);
 export const RodeoMapa = lazy(() =>
   import("@/pages/RodeoMapa").then((module) => ({ default: module.RodeoMapa })),
+);
+export const RodeoPotreroDetalle = lazy(() =>
+  import("@/pages/RodeoPotreroDetalle").then((module) => ({
+    default: module.RodeoPotreroDetalle,
+  })),
+);
+export const RodeoMapaPage = lazy(() =>
+  import("@/pages/RodeoMapaPage").then((module) => ({
+    default: module.RodeoMapaPage,
+  })),
+);
+export const RodeoMapaAnimales = lazy(() =>
+  import("@/pages/RodeoMapaAnimales").then((module) => ({
+    default: module.RodeoMapaAnimales,
+  })),
+);
+export const RodeoMapaCultivos = lazy(() =>
+  import("@/pages/RodeoMapaCultivos").then((module) => ({
+    default: module.RodeoMapaCultivos,
+  })),
 );
 export const AnimalDetailPage = lazy(() =>
   import("@/pages/AnimalDetailPage").then((module) => ({
@@ -43,7 +58,6 @@ export const CrearReservicioPage = lazy(() =>
     default: module.CrearReservicioPage,
   })),
 );
-export const AnimalesNuevoPage = lazy(() => import("@/pages/AnimalesNuevoPage"));
 export const ImportarAnimalesPage = lazy(() =>
   import("@/pages/ImportarAnimalesPage").then((module) => ({
     default: module.ImportarAnimalesPage,

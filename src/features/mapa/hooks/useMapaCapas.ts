@@ -58,11 +58,17 @@ export function estiloLote(
   feature: FeatureLike,
   loteSeleccionadoId: number | null,
   loteHoverId: number | null = null,
+  colorPorLote?: (propiedades: LotePotreroPropiedades) => string,
 ): Style {
   const propiedades = feature.get("propiedades") as LotePotreroPropiedades | undefined;
-  const color = propiedades ? colorPorEstadoLote(propiedades.estado) : "#a0aec0";
+  const color = propiedades
+    ? (colorPorLote ?? ((p: LotePotreroPropiedades) => colorPorEstadoLote(p.estado)))(propiedades)
+    : "#a0aec0";
   const seleccionado = propiedades !== undefined && propiedades.id === loteSeleccionadoId;
   const enHover = !seleccionado && propiedades !== undefined && propiedades.id === loteHoverId;
+  const texto = propiedades
+    ? `${propiedades.nombre}\n${propiedades.cantidad_animales} animales`
+    : "";
   return new Style({
     stroke: new Stroke({
       color: seleccionado || enHover ? "#ffffff" : color,
@@ -70,7 +76,7 @@ export function estiloLote(
     }),
     fill: new Fill({ color: hexConAlpha(color, enHover ? 0.4 : 0.28) }),
     text: new Text({
-      text: propiedades?.nombre ?? "",
+      text: texto,
       font: "12px sans-serif",
       fill: new Fill({ color: "#1a202c" }),
       stroke: new Stroke({ color: "#ffffff", width: 3 }),
@@ -86,6 +92,9 @@ type UseMapaCapasOpciones = {
   onLoteClick?: (loteId: number) => void;
   loteSeleccionadoId?: number | null;
   loteHoverId?: number | null;
+  /** Reemplaza el color por defecto (según `estado`) — p. ej. para colorear por
+   * cultivo en la sub-tab de Cultivos en vez de por estado de salud. */
+  colorPorLote?: (propiedades: LotePotreroPropiedades) => string;
   tipoCapaBase?: TipoCapaBase;
   centro?: [number, number];
   zoom?: number;
@@ -114,6 +123,7 @@ export function useMapaCapas({
   onLoteClick,
   loteSeleccionadoId = null,
   loteHoverId = null,
+  colorPorLote,
   tipoCapaBase = "satelite",
   centro = [-64, -34],
   zoom = 6,
@@ -128,6 +138,7 @@ export function useMapaCapas({
   const loteSeleccionadoIdRef = useRef(loteSeleccionadoId);
   const loteHoverIdRef = useRef(loteHoverId);
   const onLoteClickRef = useRef(onLoteClick);
+  const colorPorLoteRef = useRef(colorPorLote);
 
   useEffect(() => {
     loteSeleccionadoIdRef.current = loteSeleccionadoId;
@@ -142,6 +153,11 @@ export function useMapaCapas({
   useEffect(() => {
     onLoteClickRef.current = onLoteClick;
   }, [onLoteClick]);
+
+  useEffect(() => {
+    colorPorLoteRef.current = colorPorLote;
+    lotesSourceRef.current.changed();
+  }, [colorPorLote]);
 
   // ── Inicialización del mapa (una sola vez) ──────────────────────────────────
   useEffect(() => {
@@ -158,7 +174,12 @@ export function useMapaCapas({
         new VectorLayer({
           source: lotesSourceRef.current,
           style: (feature) =>
-            estiloLote(feature, loteSeleccionadoIdRef.current, loteHoverIdRef.current),
+            estiloLote(
+              feature,
+              loteSeleccionadoIdRef.current,
+              loteHoverIdRef.current,
+              colorPorLoteRef.current,
+            ),
         }),
       ],
       view: new View({ center: fromLonLat(centro), zoom, minZoom, maxZoom }),

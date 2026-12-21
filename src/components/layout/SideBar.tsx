@@ -11,8 +11,8 @@ import {
 import {
   IconAlertTriangle,
   IconCalendarEvent,
-  IconHistory,
   IconHome,
+  IconMap2,
   IconMenu2,
   IconSearch,
   IconSelector,
@@ -34,8 +34,8 @@ const formatRol = (rol: string) =>
   rol.charAt(0).toUpperCase() + rol.slice(1).toLowerCase();
 
 // A Inicio también se llega con el logo de arriba. Sesiones y servicios se
-// recorren desde el ciclo reproductivo; Campo, Historial y Configuración están
-// en el menú de la cuenta.
+// recorren desde el ciclo reproductivo; Campo y Configuración están en el
+// menú de la cuenta. Historial vive como tab dentro de Potreros.
 const navItems = [
   {
     label: "Inicio",
@@ -43,9 +43,14 @@ const navItems = [
     icon: <IconHome size={20} stroke={1.5} />,
   },
   {
-    label: "Rodeo",
-    to: "/rodeo",
+    label: "Potreros",
+    to: "/potreros",
     icon: <VacaIcon size={20} />,
+  },
+  {
+    label: "Mapa",
+    to: "/mapa",
+    icon: <IconMap2 size={20} stroke={1.5} />,
   },
   {
     label: "Ciclo reproductivo",
@@ -53,11 +58,6 @@ const navItems = [
     icon: <IconTimelineEvent size={20} stroke={1.5} />,
     // Las pantallas de sesiones y servicios cuelgan del ciclo.
     tambien: ["/sesiones", "/servicios"],
-  },
-  {
-    label: "Historial",
-    to: "/historial",
-    icon: <IconHistory size={20} stroke={1.5} />,
   },
 ];
 

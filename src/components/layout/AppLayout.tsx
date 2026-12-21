@@ -7,6 +7,7 @@ import { BuscadorAnimalesProvider } from "@/features/animales/components/Buscado
 import { useAvisoServicio } from "@/features/ciclo/useAvisoServicio";
 import { LectorProvider } from "@/features/lector";
 import { CampoActivoProvider, CampoActual } from "@/features/campo/CampoActivo";
+import { Breadcrumb, BreadcrumbProvider } from "./Breadcrumb";
 import { ToastContainer, type IconProps } from "react-toastify";
 import {
   IconAlertTriangle,
@@ -82,13 +83,12 @@ export default function AppLayout() {
       main.removeEventListener("scroll", guardarScroll);
     };
   }, [scrollKey]);
-  // Full-bleed para las pestañas de Rodeo (animales y mapa) y su drawer hijo
-  // "nuevo" — NO para /rodeo/importar ni /rodeo/:id (detalle de animal), que son
-  // páginas hermanas con layout normal.
+  // Full-bleed para la tabla de Potreros y para la página Mapa (con sus
+  // sub-tabs Animales/Cultivos) — NO para /potreros/historial,
+  // /potreros/importar, /potreros/:id ni /animal/:id (detalles), que son
+  // páginas con layout normal.
   const isFullBleed =
-    pathname === "/rodeo" ||
-    pathname === "/rodeo/mapa" ||
-    pathname.startsWith("/rodeo/nuevo");
+    pathname === "/potreros" || pathname.startsWith("/mapa");
   // Configuración maneja su propio scroll interno: la nav de secciones queda
   // fija y solo el panel de contenido (a la derecha) scrollea.
   const isFitContent = pathname.startsWith("/configuracion");
@@ -97,39 +97,40 @@ export default function AppLayout() {
     <CampoActivoProvider>
       <LectorProvider>
         <BuscadorAnimalesProvider>
-          <div className="app-shell">
-            <Sidebar
-              aviso={aviso}
-              mostrarAviso={visibleEnBanda}
-              onCerrarAviso={ocultar}
-              isOpen={isSidebarOpen}
-              onToggle={() => setIsSidebarOpen((open) => !open)}
-            />
-            <div className="app-shell__main">
-              <div className="app-shell__card">
-                <header className="app-shell__topbar">
-                  <CampoActual />
-                </header>
-                <main
-                  ref={contentRef}
-                  className={`app-shell__content${isFullBleed ? " app-shell__content--full" : ""}`}
-                >
-                  <div
-                    ref={contentInnerRef}
-                    className={`app-shell__content-inner${isFullBleed ? " app-shell__content-inner--full" : isFitContent ? " app-shell__content-inner--fit" : ""}`}
-                  >
-                    <Outlet />
-                  </div>
-                </main>
+          <BreadcrumbProvider>
+            <div className="app-shell">
+              <Sidebar
+                aviso={aviso}
+                mostrarAviso={visibleEnBanda}
+                onCerrarAviso={ocultar}
+                isOpen={isSidebarOpen}
+                onToggle={() => setIsSidebarOpen((open) => !open)}
+              />
+              <div className="app-shell__main">
+                <div className="app-shell__card">
+                  <header className="app-shell__topbar">
+                    <Breadcrumb />
+                    <CampoActual />
+                  </header>
+                  <main
+                    ref={contentRef}
+                    className={`app-shell__content${isFullBleed ? " app-shell__content--full" : ""}`}>
+                    <div
+                      ref={contentInnerRef}
+                      className={`app-shell__content-inner ${isFullBleed ? "app-shell__content-inner--full" : isFitContent ? " app-shell__content-inner--fit" : ""}`}>
+                      <Outlet />
+                    </div>
+                  </main>
+                </div>
+                <BottomNav cicloConAviso={cicloConAviso} />
               </div>
-              <BottomNav cicloConAviso={cicloConAviso} />
+              <ToastContainer
+                position="bottom-right"
+                autoClose={3000}
+                icon={ToastIcono}
+              />
             </div>
-            <ToastContainer
-              position="bottom-right"
-              autoClose={3000}
-              icon={ToastIcono}
-            />
-          </div>
+          </BreadcrumbProvider>
         </BuscadorAnimalesProvider>
       </LectorProvider>
     </CampoActivoProvider>

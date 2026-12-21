@@ -11,8 +11,8 @@ const navItems = [
     icon: <VaccaIsotipo size={22} variante="mono" />,
   },
   {
-    label: "Rodeo",
-    to: "/rodeo",
+    label: "Potreros",
+    to: "/potreros",
     icon: <VacaIcon size={22} />,
   },
   {

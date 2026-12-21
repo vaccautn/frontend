@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { IconFocusCentered, IconMinus, IconPlus } from "@tabler/icons-react";
+import {
+  IconFocusCentered,
+  IconMaximize,
+  IconMinimize,
+  IconMinus,
+  IconPlus,
+} from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import "ol/ol.css";
 import OSM from "ol/source/OSM";
@@ -16,13 +22,14 @@ import Fill from "ol/style/Fill";
 import Stroke from "ol/style/Stroke";
 import RegularShape from "ol/style/RegularShape";
 import { fromLonLat } from "ol/proj";
-import { isEmpty } from "ol/extent";
+import { createEmpty, extend, isEmpty } from "ol/extent";
 
 import { useMapaCapas, type TipoCapaBase } from "../hooks/useMapaCapas";
-import type { LotePotreroFeature, Movimiento } from "../types";
+import type { LotePotreroFeature, LotePotreroPropiedades, Movimiento } from "../types";
+import { colorPorCultivo } from "../utils/cultivoColor";
 
 import { LeyendaCarga } from "./LeyendaCarga";
-import { RecomendacionesPanel } from "./RecomendacionesPanel";
+import { LeyendaCultivos } from "./LeyendaCultivos";
 import { BuscadorLocalidad } from "./BuscadorLocalidad";
 import "./MapaLotes.css";
 
@@ -51,10 +58,19 @@ function estiloMovimiento(feature: FeatureLike): Style[] {
 
 type Props = {
   features: LotePotreroFeature[];
-  movimientos: Movimiento[];
-  cargandoRecomendaciones: boolean;
+  /** Solo aplica en modo "estado" (recomendaciones de movimiento por CC). */
+  movimientos?: Movimiento[];
+  /** "estado" (default): colorea por salud del lote y dibuja las flechas de
+   * movimiento recomendado. "cultivo": colorea por tipo de cultivo asignado
+   * (primer valor de `cultivos`) y no dibuja flechas — usado en la sub-tab
+   * de Cultivos. */
+  modo?: "estado" | "cultivo";
   loteSeleccionadoId: number | null;
   loteHoverId?: number | null;
+  /** Centra/ajusta el zoom para que entren todos estos lotes a la vez (p. ej.
+   * al elegir un grupo de cultivo en la lista) — independiente de
+   * `loteSeleccionadoId`, que es el resaltado de un único lote. */
+  loteIdsEnfoque?: number[] | null;
   onLoteClick: (loteId: number) => void;
   onDeselect: () => void;
 };
@@ -65,14 +81,16 @@ type Props = {
  * (LoteFormaEditor), no acá. */
 export function MapaLotes({
   features,
-  movimientos,
-  cargandoRecomendaciones,
+  movimientos = [],
+  modo = "estado",
   loteSeleccionadoId,
   loteHoverId = null,
+  loteIdsEnfoque = null,
   onLoteClick,
   onDeselect,
 }: Props) {
   const mapDivRef = useRef<HTMLDivElement | null>(null);
+  const mapaPageRef = useRef<HTMLDivElement | null>(null);
   const recomendacionesSourceRef = useRef(new VectorSource());
   const onDeselectRef = useRef(onDeselect);
 
@@ -83,26 +101,53 @@ export function MapaLotes({
     onLoteClick,
     loteSeleccionadoId,
     loteHoverId,
+    colorPorLote:
+      modo === "cultivo"
+        ? (p: LotePotreroPropiedades) => colorPorCultivo(p.cultivos[0])
+        : undefined,
   });
 
   const [tipoCapaBase, setTipoCapaBase] = useState<TipoCapaBase>("satelite");
-  const [mostrarRecomendaciones, setMostrarRecomendaciones] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
     onDeselectRef.current = onDeselect;
   }, [onDeselect]);
 
-  // ── Capa propia del mapa grande (recomendaciones) y el click para
-  // deseleccionar al tocar fuera de un lote. ──────────────────────────────
+  // ── Pantalla completa: sincronizar el estado con el cambio real (el
+  // usuario también puede salir con Esc, no solo con el botón). ───────────
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsFullscreen(document.fullscreenElement === mapaPageRef.current);
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      mapaPageRef.current
+        ?.requestFullscreen()
+        .catch(() => toast.error("No se pudo activar la pantalla completa."));
+    }
+  };
+
+  // ── Capa propia del mapa grande (recomendaciones, solo en modo "estado") y
+  // el click para deseleccionar al tocar fuera de un lote. ────────────────
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
-    const recomendacionesLayer = new VectorLayer({
-      source: recomendacionesSourceRef.current,
-      style: estiloMovimiento,
-    });
-    map.addLayer(recomendacionesLayer);
+    const recomendacionesLayer =
+      modo === "estado"
+        ? new VectorLayer({
+            source: recomendacionesSourceRef.current,
+            style: estiloMovimiento,
+          })
+        : null;
+    if (recomendacionesLayer) map.addLayer(recomendacionesLayer);
 
     const clickKey = map.on("click", (evento) => {
       const loteFeature = map.forEachFeatureAtPixel(
@@ -117,10 +162,10 @@ export function MapaLotes({
 
     return () => {
       unByKey(clickKey);
-      map.removeLayer(recomendacionesLayer);
+      if (recomendacionesLayer) map.removeLayer(recomendacionesLayer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- se agrega una sola vez, junto con el mapa
-  }, [mapRef]);
+  }, [mapRef, modo]);
 
   // ── Actualizar capa base (Satélite Esri / Calles OSM) ──────────────────────
   useEffect(() => {
@@ -140,7 +185,6 @@ export function MapaLotes({
   // ── Sincronizar las recomendaciones con la capa de flechas ──────────────────
   useEffect(() => {
     recomendacionesSourceRef.current.clear();
-    if (!mostrarRecomendaciones) return;
     movimientos.forEach((movimiento) => {
       if (!movimiento.origen_centroide || !movimiento.destino_centroide) return;
       const origen = fromLonLat(
@@ -154,7 +198,40 @@ export function MapaLotes({
       });
       recomendacionesSourceRef.current.addFeature(feature);
     });
-  }, [movimientos, mostrarRecomendaciones]);
+  }, [movimientos]);
+
+  // ── Centrar el lote al seleccionarlo (desde el mapa o desde la tabla) ──────
+  useEffect(() => {
+    if (loteSeleccionadoId === null) return;
+    const geometry = lotesSourceRef.current.getFeatureById(loteSeleccionadoId)?.getGeometry();
+    const extent = geometry?.getExtent();
+    if (!extent || isEmpty(extent)) return;
+    mapRef.current?.updateSize();
+    mapRef.current?.getView().fit(extent, {
+      padding: [80, 80, 80, 80],
+      maxZoom: 17,
+      duration: 600,
+    });
+  }, [loteSeleccionadoId, features, mapRef, lotesSourceRef]);
+
+  // ── Centrar/ajustar para que entren todos los lotes de un grupo (p. ej.
+  // al elegir un cultivo en la lista) ─────────────────────────────────────
+  useEffect(() => {
+    if (!loteIdsEnfoque || loteIdsEnfoque.length === 0) return;
+    const extentTotal = createEmpty();
+    for (const loteId of loteIdsEnfoque) {
+      const geometry = lotesSourceRef.current.getFeatureById(loteId)?.getGeometry();
+      const extent = geometry?.getExtent();
+      if (extent) extend(extentTotal, extent);
+    }
+    if (isEmpty(extentTotal)) return;
+    mapRef.current?.updateSize();
+    mapRef.current?.getView().fit(extentTotal, {
+      padding: [80, 80, 80, 80],
+      maxZoom: 17,
+      duration: 600,
+    });
+  }, [loteIdsEnfoque, features, mapRef, lotesSourceRef]);
 
   const centrarEnMiCampo = () => {
     const extent = lotesSourceRef.current.getExtent();
@@ -198,7 +275,7 @@ export function MapaLotes({
   };
 
   return (
-    <div className="mapa-page">
+    <div className="mapa-page" ref={mapaPageRef}>
       <div ref={mapDivRef} className="mapa-page__mapa" />
 
       <div className="mapa-page__overlay-top">
@@ -228,6 +305,18 @@ export function MapaLotes({
         <button
           type="button"
           className="mapa-page__control-btn"
+          onClick={toggleFullscreen}
+          title={isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
+          aria-pressed={isFullscreen}>
+          {isFullscreen ? (
+            <IconMinimize size={20} stroke={1.75} />
+          ) : (
+            <IconMaximize size={20} stroke={1.75} />
+          )}
+        </button>
+        <button
+          type="button"
+          className="mapa-page__control-btn"
           onClick={centrarEnMiCampo}
           title="Centrar en mi campo">
           <IconFocusCentered size={20} stroke={1.75} />
@@ -251,14 +340,7 @@ export function MapaLotes({
         </div>
       </div>
 
-      <LeyendaCarga />
-
-      <RecomendacionesPanel
-        movimientos={movimientos}
-        loading={cargandoRecomendaciones}
-        visible={mostrarRecomendaciones}
-        onToggleVisible={() => setMostrarRecomendaciones((valor) => !valor)}
-      />
+      {modo === "cultivo" ? <LeyendaCultivos /> : <LeyendaCarga />}
     </div>
   );
 }
