@@ -493,7 +493,6 @@ button.sidebar__link {
 .app-shell__content-inner {
   flex: 1 0 auto;
   margin: 0;
-  padding: 2.5rem;
 
   background: var(--contenido-bg);
 }
