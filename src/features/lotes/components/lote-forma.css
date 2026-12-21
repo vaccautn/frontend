@@ -6,6 +6,25 @@
   gap: 10px;
 }
 
+.lote-forma__intro {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+/* Buscador en flujo normal, arriba del mapa (no flotando encima) — misma
+ * cápsula que .mapa-busqueda-pill en el mapa grande de Rodeo. */
+.lote-forma__buscador-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  border-radius: var(--radius-full);
+  height: 48px;
+  padding: 0 10px 0 18px;
+  box-shadow: var(--mapa-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.15));
+}
+
 .lote-forma__mapa-wrap {
   position: relative;
   width: 100%;
@@ -18,14 +37,6 @@
 .lote-forma__mapa {
   position: absolute;
   inset: 0;
-}
-
-.lote-forma__buscador {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
-  z-index: 10;
 }
 
 .lote-forma__opciones {

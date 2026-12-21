@@ -269,11 +269,14 @@ export function LoteFormaEditor({
 
   return (
     <div className="lote-forma">
+      <p className="lote-forma__intro">
+        Buscá por localidad o coordenadas tu potrero, o cargá un archivo KML.
+      </p>
+      <div className="lote-forma__buscador-fila">
+        <BuscadorLocalidad onSelectLocalidad={handleSelectLocalidad} />
+      </div>
       <div className="lote-forma__mapa-wrap">
         <div ref={mapDivRef} className="lote-forma__mapa" />
-        <div className="lote-forma__buscador">
-          <BuscadorLocalidad onSelectLocalidad={handleSelectLocalidad} />
-        </div>
       </div>
 
       {modo === "elegir" && (
@@ -294,7 +297,7 @@ export function LoteFormaEditor({
           <span>
             {poligonoPendiente
               ? "Forma dibujada. Guardá o volvé a dibujarla."
-              : "Dibujá el contorno del lote sobre el mapa (doble clic para terminar)."}
+              : "Hacé clic en cada punto del contorno del potrero y doble clic en el último para cerrar la forma."}
           </span>
           <div className="lote-forma__ayuda-acciones">
             {poligonoPendiente && (

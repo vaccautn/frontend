@@ -11,6 +11,7 @@ export type LotePayload = {
   nombre: string;
   descripcion: string;
   categorias: string[];
+  cultivos: string[];
   usuario_administrador_id: number;
   activo: boolean;
 };
@@ -24,6 +25,7 @@ export type LoteUpdatePayload = {
   nombre?: string;
   descripcion?: string;
   categorias?: string[];
+  cultivos?: string[];
   activo?: boolean;
 };
 
