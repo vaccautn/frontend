@@ -25,6 +25,8 @@ type Props<T> = {
   /** Si viene, la fila es clickeable y accesible por teclado (Enter/Espacio). */
   onFilaClick?: (item: T) => void;
   ariaLabelFila?: (item: T) => string;
+  /** Clase extra por fila (p. ej. para atenuar una fila sin dejar de usar la tabla compartida). */
+  filaClassName?: (item: T) => string | undefined;
   loading?: boolean;
   error?: string;
   mensajeVacio?: string;
@@ -47,6 +49,7 @@ export function Tabla<T>({
   error = "",
   mensajeVacio = "No se encontraron resultados.",
   seleccion,
+  filaClassName,
 }: Props<T>) {
   const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, item: T) => {
     if (!onFilaClick) return;
@@ -112,10 +115,11 @@ export function Tabla<T>({
           ) : (
             filas.map((item) => {
               const id = seleccion?.obtenerId(item);
+              const extra = filaClassName?.(item);
               return (
                 <Table.Row
                   key={obtenerKey(item)}
-                  className={`tabla__row${onFilaClick ? " tabla__row--clickeable" : ""}`}
+                  className={`tabla__row${onFilaClick ? " tabla__row--clickeable" : ""}${extra ? ` ${extra}` : ""}`}
                   tabIndex={onFilaClick ? 0 : undefined}
                   role={onFilaClick ? "button" : undefined}
                   aria-label={ariaLabelFila?.(item)}
