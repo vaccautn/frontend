@@ -1,6 +1,7 @@
 import "./layout.css";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { IconButton } from "@chakra-ui/react";
 import { Sidebar } from "./SideBar";
 import { BottomNav } from "./BottomNav";
 import { BuscadorAnimalesProvider } from "@/features/animales/components/BuscadorAnimales";
@@ -13,6 +14,7 @@ import {
   IconAlertTriangle,
   IconCheck,
   IconInfoSmall,
+  IconMenu2,
   IconX,
 } from "@tabler/icons-react";
 
@@ -92,6 +94,9 @@ export default function AppLayout() {
   // Configuración maneja su propio scroll interno: la nav de secciones queda
   // fija y solo el panel de contenido (a la derecha) scrollea.
   const isFitContent = pathname.startsWith("/configuracion");
+  const toggleSidebarLabel = isSidebarOpen
+    ? "Contraer menú lateral"
+    : "Expandir menú lateral";
 
   return (
     <CampoActivoProvider>
@@ -104,11 +109,19 @@ export default function AppLayout() {
                 mostrarAviso={visibleEnBanda}
                 onCerrarAviso={ocultar}
                 isOpen={isSidebarOpen}
-                onToggle={() => setIsSidebarOpen((open) => !open)}
               />
               <div className="app-shell__main">
                 <div className="app-shell__card">
                   <header className="app-shell__topbar">
+                    <IconButton
+                      aria-label={toggleSidebarLabel}
+                      title={toggleSidebarLabel}
+                      variant="ghost"
+                      size="md"
+                      className="app-shell__sidebar-toggle"
+                      onClick={() => setIsSidebarOpen((open) => !open)}>
+                      <IconMenu2 size={22} stroke={1.75} />
+                    </IconButton>
                     <Breadcrumb />
                     <CampoActual />
                   </header>

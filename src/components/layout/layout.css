@@ -81,15 +81,6 @@
   line-height: 1;
 }
 
-.sidebar__toggle {
-  color: var(--nav-text);
-}
-
-.sidebar__toggle:hover {
-  background: var(--nav-hover);
-  color: var(--nav-text-strong);
-}
-
 .sidebar__nav {
   display: flex;
   flex-direction: column;
@@ -403,6 +394,7 @@ button.sidebar__link {
 .app-shell__topbar {
   display: flex;
   align-items: center;
+  gap: 4px;
   padding: 0 2.5rem;
   background: var(--contenido-bg);
   border-bottom: 1px solid var(--border);
@@ -411,6 +403,15 @@ button.sidebar__link {
     padding: 12px;
     margin-block: 12px;
   }
+}
+
+.app-shell__sidebar-toggle {
+  margin-left: -12px;
+  color: var(--text);
+}
+
+.app-shell__sidebar-toggle:hover {
+  color: var(--text-h);
 }
 
 /* La tarjeta flota: margen arriba, abajo y a la derecha (a la izquierda la

@@ -1,10 +1,9 @@
-
-
 .sesion-detail {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-}.sesion-detail__state h2,
+}
+.sesion-detail__state h2,
 .sesion-detail__empty h2 {
   margin: 0;
   color: var(--text-h);
@@ -197,6 +196,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  padding: 1.75rem 2.5rem;
 }
 
 .carga-sesion__hero {

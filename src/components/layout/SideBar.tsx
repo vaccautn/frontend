@@ -1,19 +1,11 @@
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import {
-  Avatar,
-  Dialog,
-  IconButton,
-  Menu,
-  Portal,
-  Tooltip,
-} from "@chakra-ui/react";
+import { Avatar, Dialog, Menu, Portal, Tooltip } from "@chakra-ui/react";
 import {
   IconAlertTriangle,
   IconCalendarEvent,
   IconHome,
   IconMap2,
-  IconMenu2,
   IconSearch,
   IconSelector,
   IconSettings,
@@ -25,7 +17,10 @@ import { useBuscadorAnimales } from "@/features/animales/components/buscadorAnim
 import { getStoredUser, useAuth } from "@/features/auth";
 import { useCampoActivo } from "@/features/campo/contexto";
 import { AvisoServicio } from "@/features/ciclo/components/AvisoServicio";
-import { rutaDefinirServicio, type AvisoServicio as Aviso } from "@/features/ciclo/types";
+import {
+  rutaDefinirServicio,
+  type AvisoServicio as Aviso,
+} from "@/features/ciclo/types";
 import { VaccaIsotipo } from "@/components/ui/VaccaIsotipo";
 import { VacaIcon } from "@/utils/icons";
 
@@ -68,7 +63,6 @@ type SidebarProps = {
   mostrarAviso?: boolean;
   onCerrarAviso?: () => void;
   isOpen: boolean;
-  onToggle: () => void;
 };
 
 function getInitials(nombre: string, apellido: string) {
@@ -80,7 +74,6 @@ export function Sidebar({
   mostrarAviso = false,
   onCerrarAviso,
   isOpen,
-  onToggle,
 }: SidebarProps) {
   const cicloConAviso =
     aviso?.nivel === "ADVERTENCIA" || aviso?.nivel === "URGENTE";
@@ -93,10 +86,6 @@ export function Sidebar({
   const { logout } = useAuth();
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-  const toggleLabel = isOpen
-    ? "Contraer menú lateral"
-    : "Expandir menú lateral";
 
   const handleConfirmLogout = async () => {
     setIsLoggingOut(true);
@@ -111,15 +100,13 @@ export function Sidebar({
   return (
     <aside
       className={`sidebar${isOpen ? "" : " sidebar--collapsed"}`}
-      aria-label="Navegación principal"
-    >
+      aria-label="Navegación principal">
       <div className="sidebar__top">
         <NavLink
           to="/inicio"
           className="sidebar__brand"
           aria-label="Vacca, ir al inicio"
-          title="Inicio"
-        >
+          title="Inicio">
           <VaccaIsotipo size={32} conContorno />
           {isOpen && (
             <span className="sidebar__brand-texto">
@@ -128,31 +115,19 @@ export function Sidebar({
             </span>
           )}
         </NavLink>
-        <IconButton
-          aria-label={toggleLabel}
-          title={toggleLabel}
-          variant="ghost"
-          size="md"
-          className="sidebar__toggle"
-          onClick={onToggle}
-        >
-          <IconMenu2 size={24} stroke={1.75} />
-        </IconButton>
       </div>
 
       <nav className="sidebar__nav">
         <Tooltip.Root
           disabled={isOpen}
           openDelay={100}
-          positioning={{ placement: "right" }}
-        >
+          positioning={{ placement: "right" }}>
           <Tooltip.Trigger asChild>
             <button
               type="button"
               className="sidebar__link sidebar__buscador"
               aria-label="Buscar animales por caravana o RFID"
-              onClick={abrirBuscador}
-            >
+              onClick={abrirBuscador}>
               <span className="sidebar__icon">
                 <IconSearch size={20} stroke={1.5} />
               </span>
@@ -177,13 +152,11 @@ export function Sidebar({
               key={to}
               disabled={isOpen}
               openDelay={100}
-              positioning={{ placement: "right" }}
-            >
+              positioning={{ placement: "right" }}>
               <Tooltip.Trigger asChild>
                 <NavLink
                   to={to}
-                  className={`sidebar__link${isActive ? " sidebar__link--active" : ""}`}
-                >
+                  className={`sidebar__link${isActive ? " sidebar__link--active" : ""}`}>
                   <span className="sidebar__icon">
                     {icon}
                     {conAviso && (
@@ -223,8 +196,7 @@ export function Sidebar({
               to={rutaDefinirServicio(aviso.ciclo_id)}
               className="sidebar__link"
               aria-label="Falta definir el servicio"
-              title="Falta definir el servicio"
-            >
+              title="Falta definir el servicio">
               <span className="sidebar__icon">
                 {aviso.nivel === "URGENTE" ? (
                   <IconAlertTriangle size={20} stroke={1.5} />
@@ -259,8 +231,7 @@ export function Sidebar({
                         void responderInvitacion(inv.id, "aceptar").finally(
                           () => setRespondiendo(false),
                         );
-                      }}
-                    >
+                      }}>
                       Aceptar
                     </button>
                     <button
@@ -271,8 +242,7 @@ export function Sidebar({
                         void responderInvitacion(inv.id, "rechazar").finally(
                           () => setRespondiendo(false),
                         );
-                      }}
-                    >
+                      }}>
                       Rechazar
                     </button>
                   </div>
@@ -283,8 +253,7 @@ export function Sidebar({
                   to="/configuracion?seccion=campos"
                   className="sidebar__link"
                   aria-label="Tenés invitaciones a campos"
-                  title="Tenés invitaciones a campos"
-                >
+                  title="Tenés invitaciones a campos">
                   <span className="sidebar__icon">
                     <IconMail size={20} stroke={1.5} />
                     <span className="sidebar__aviso" />
@@ -298,22 +267,19 @@ export function Sidebar({
               placement: isOpen ? "top" : "right-end",
               sameWidth: isOpen,
               gutter: 8,
-            }}
-          >
+            }}>
             <Menu.Trigger asChild>
               <button
                 type="button"
                 className="sidebar__user"
                 aria-label={`Cuenta de ${user.nombre} ${user.apellido}`}
-                title={isOpen ? undefined : `${user.nombre} ${user.apellido}`}
-              >
+                title={isOpen ? undefined : `${user.nombre} ${user.apellido}`}>
                 <span className="sidebar__icon">
                   <Avatar.Root
                     size="sm"
                     variant="solid"
                     colorPalette="brand"
-                    className="sidebar__avatar"
-                  >
+                    className="sidebar__avatar">
                     <Avatar.Fallback>
                       {getInitials(user.nombre, user.apellido)}
                     </Avatar.Fallback>
@@ -351,8 +317,7 @@ export function Sidebar({
                   </Menu.Item> */}
                   <Menu.Item
                     value="configuracion"
-                    onSelect={() => navigate("/configuracion")}
-                  >
+                    onSelect={() => navigate("/configuracion")}>
                     <IconSettings stroke={1.5} size={18} />
                     Configuración
                   </Menu.Item>
@@ -360,8 +325,7 @@ export function Sidebar({
                   <Menu.Item
                     value="cerrar-sesion"
                     className="sidebar__user-menu-item--danger"
-                    onSelect={() => setIsLogoutConfirmOpen(true)}
-                  >
+                    onSelect={() => setIsLogoutConfirmOpen(true)}>
                     <IconLogout stroke={1.5} size={18} />
                     Cerrar sesión
                   </Menu.Item>
@@ -375,8 +339,7 @@ export function Sidebar({
       <Dialog.Root
         open={isLogoutConfirmOpen}
         onOpenChange={(details) => setIsLogoutConfirmOpen(details.open)}
-        role="alertdialog"
-      >
+        role="alertdialog">
         <Portal>
           <Dialog.Backdrop className="logout-confirm__backdrop" />
           <Dialog.Positioner>
@@ -392,16 +355,14 @@ export function Sidebar({
                   type="button"
                   className="logout-confirm__cancel"
                   onClick={() => setIsLogoutConfirmOpen(false)}
-                  disabled={isLoggingOut}
-                >
+                  disabled={isLoggingOut}>
                   Cancelar
                 </button>
                 <button
                   type="button"
                   className="logout-confirm__confirm"
                   onClick={handleConfirmLogout}
-                  disabled={isLoggingOut}
-                >
+                  disabled={isLoggingOut}>
                   {isLoggingOut ? "Cerrando..." : "Cerrar sesión"}
                 </button>
               </Dialog.Footer>
