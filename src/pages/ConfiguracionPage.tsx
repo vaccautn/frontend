@@ -6,6 +6,7 @@ import { normalizeBackendDetail, updateStoredUser, useAuth } from "@/features/au
 import { actualizarConfiguracion, getConfiguracion } from "@/features/ciclo/cicloService";
 import type { Configuracion, ConfiguracionCiclo } from "@/features/ciclo/types";
 import { ApiError } from "@/services/httpClient";
+import { ColoresCultivoCard } from "@/features/configuracion/components/ColoresCultivoCard";
 import { CamposPage } from "./CamposPage";
 import { BotonLector } from "@/features/lector";
 import "@/features/configuracion/configuracion.css";
@@ -114,7 +115,10 @@ function SeccionesConDatos({ seccion }: { seccion: "ciclo" | "visualizacion" }) 
   return seccion === "ciclo" ? (
     <FormCiclo config={config} onGuardado={setConfig} />
   ) : (
-    <SeccionEscala config={config} onGuardado={setConfig} />
+    <div className="configuracion__secciones">
+      <SeccionEscala config={config} onGuardado={setConfig} />
+      <ColoresCultivoCard />
+    </div>
   );
 }
 

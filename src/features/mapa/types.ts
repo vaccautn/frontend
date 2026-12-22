@@ -2,11 +2,24 @@ import type { CategoriaAnimal } from "@/features/animales/types";
 
 export type EstadoLote = "ROJO" | "AMARILLO" | "VERDE" | "SIN_DATOS";
 
+/** El cultivo de un lote: un potrero tiene uno solo, nunca varios a la vez.
+ * Con sus propias hectáreas y fechas — ya no un simple string de tipo. Solo
+ * llega si está activo (fecha_fin nula o futura); una vez cosechado
+ * desaparece de acá sin dejar rastro en esta vista (no hay historial
+ * todavía). */
+export type CultivoLoteDetalle = {
+  lote_id: number;
+  tipo_cultivo: string;
+  hectareas: number | null;
+  fecha_siembra: string | null;
+  fecha_fin: string | null;
+};
+
 export type LotePotreroPropiedades = {
   id: number;
   nombre: string;
   categorias: CategoriaAnimal[];
-  cultivos: string[];
+  cultivo: CultivoLoteDetalle | null;
   superficie_ha: number | null;
   cantidad_animales: number;
   animales_por_categoria: Record<string, number>;

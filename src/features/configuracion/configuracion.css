@@ -1,8 +1,10 @@
 .configuracion {
   display: flex;
+  gap: 1.25rem;
   flex-direction: column;
   min-height: 0;
   height: 100%;
+  padding: 1.75rem 2.5rem;
 }
 
 .configuracion__layout {
@@ -40,7 +42,9 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background 160ms var(--ease-out), color 160ms var(--ease-out);
+  transition:
+    background 160ms var(--ease-out),
+    color 160ms var(--ease-out);
 }
 
 .configuracion__tab:hover {
@@ -167,6 +171,28 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.configuracion__secciones {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.configuracion__colores-cultivo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.configuracion__color-cultivo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-h);
+  font-weight: 600;
 }
 
 @media (max-width: 800px) {

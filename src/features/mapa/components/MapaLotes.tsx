@@ -25,6 +25,7 @@ import { fromLonLat } from "ol/proj";
 import { createEmpty, extend, isEmpty } from "ol/extent";
 
 import { useMapaCapas, type TipoCapaBase } from "../hooks/useMapaCapas";
+import { useColoresCultivo } from "../hooks/useColoresCultivo";
 import type { LotePotreroFeature, LotePotreroPropiedades, Movimiento } from "../types";
 import { colorPorCultivo } from "../utils/cultivoColor";
 
@@ -93,6 +94,7 @@ export function MapaLotes({
   const mapaPageRef = useRef<HTMLDivElement | null>(null);
   const recomendacionesSourceRef = useRef(new VectorSource());
   const onDeselectRef = useRef(onDeselect);
+  const { colores: coloresCultivo } = useColoresCultivo();
 
   const { mapRef, lotesSourceRef, baseTileLayerRef } = useMapaCapas({
     mapDivRef,
@@ -103,7 +105,7 @@ export function MapaLotes({
     loteHoverId,
     colorPorLote:
       modo === "cultivo"
-        ? (p: LotePotreroPropiedades) => colorPorCultivo(p.cultivos[0])
+        ? (p: LotePotreroPropiedades) => colorPorCultivo(p.cultivo?.tipo_cultivo, coloresCultivo)
         : undefined,
   });
 
@@ -340,7 +342,7 @@ export function MapaLotes({
         </div>
       </div>
 
-      {modo === "cultivo" ? <LeyendaCultivos /> : <LeyendaCarga />}
+      {modo === "cultivo" ? <LeyendaCultivos colores={coloresCultivo} /> : <LeyendaCarga />}
     </div>
   );
 }

@@ -5,22 +5,17 @@ import { MapaLotes } from "@/features/mapa/components/MapaLotes";
 import { RodeoPanelCultivos } from "@/features/rodeo/components/PanelLateral/RodeoPanelCultivos";
 
 /** Sub-tab "Cultivos" de Mapa: el mapa de lotes coloreado por cultivo
- * asignado (en vez de por estado de salud). Tocar un potrero en el mapa solo
- * hace zoom hacia él — el editor de cultivos del panel lateral se abre
- * aparte, eligiendo su nombre en la lista. */
+ * asignado (en vez de por estado de salud). Tocar un potrero en el mapa o su
+ * nombre en la lista solo hace zoom hacia él — el modal de edición vive en
+ * el lápiz de cada fila de la lista. */
 export function RodeoMapaCultivos() {
   const { features, refetchLotes } = useMapaPageContexto();
 
-  // Zoom/resaltado del mapa: lo dispara un click en el mapa o elegir un
-  // potrero de la lista — por sí solo no abre el editor.
   const [loteSeleccionadoId, setLoteSeleccionadoId] = usePageState<
     number | null
   >("rodeo.cultivos.lote", null);
-  // Editor de cultivos del panel: solo lo abre elegir un potrero de la
-  // lista, nunca un click en el mapa.
-  const [loteEditandoId, setLoteEditandoId] = useState<number | null>(null);
   // Encuadre de un grupo entero de cultivo (tarjeta de la lista): centra el
-  // mapa en todos sus potreros, sin afectar la selección/edición de uno solo.
+  // mapa en todos sus potreros, sin afectar la selección de uno solo.
   const [loteIdsEnfoque, setLoteIdsEnfoque] = useState<number[] | null>(null);
 
   const handleLoteClickMapa = useCallback(
@@ -32,24 +27,12 @@ export function RodeoMapaCultivos() {
     () => setLoteSeleccionadoId(null),
     [setLoteSeleccionadoId],
   );
-  const handleSeleccionarDesdeLista = useCallback(
-    (loteId: number) => {
-      setLoteSeleccionadoId(loteId);
-      setLoteEditandoId(loteId);
-    },
-    [setLoteSeleccionadoId],
-  );
-  const handleVolverALista = useCallback(() => setLoteEditandoId(null), []);
   const handleSeleccionarGrupo = useCallback(
     (loteIds: number[]) => setLoteIdsEnfoque([...loteIds]),
     [],
   );
 
   const lotes = useMemo(() => features.map((f) => f.properties), [features]);
-  const loteEditando = useMemo(
-    () => lotes.find((l) => l.id === loteEditandoId) ?? null,
-    [lotes, loteEditandoId],
-  );
 
   return (
     <div className="rodeo-layout">
@@ -63,14 +46,9 @@ export function RodeoMapaCultivos() {
       />
       <RodeoPanelCultivos
         lotes={lotes}
-        loteSeleccionado={loteEditando}
-        onVolver={handleVolverALista}
-        onSeleccionarLote={handleSeleccionarDesdeLista}
+        onSeleccionarLote={handleLoteClickMapa}
         onSeleccionarGrupo={handleSeleccionarGrupo}
-        onGuardado={() => {
-          refetchLotes();
-          handleVolverALista();
-        }}
+        onGuardado={refetchLotes}
       />
     </div>
   );
