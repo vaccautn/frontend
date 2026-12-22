@@ -4,6 +4,7 @@ import { Button } from "@chakra-ui/react";
 import { IconPlus } from "@tabler/icons-react";
 import { formatCC } from "@/features/configuracion/escalaCC";
 // import { Indicador, IndicadorCC } from "./Indicador";
+import { CicloVacioCC } from "./CicloVacioCC";
 import { ProximoPaso } from "./ProximoPaso";
 import { SeccionLista } from "./SeccionLista";
 import { BarraSemaforo } from "./Semaforo";
@@ -29,7 +30,7 @@ export function CicloSesiones({ momento }: { momento: MomentoCC }) {
   const { detalle } = useCiclo();
   const navigate = useNavigate();
   const { anterior, sesiones, hoy } = detalle;
-  const { iniciar, iniciando, dialogo } = useIniciarSesion();
+  const { iniciar, iniciando, dialogo } = useIniciarSesion(momento);
   const { etapa: clave, indicador } = DEL_MOMENTO[momento];
   const etapa = detalle.etapas.find((e) => e.clave === clave);
   const estado = etapa ? estadoEtapa(etapa.desde, etapa.hasta, hoy) : "proxima";
@@ -57,25 +58,26 @@ export function CicloSesiones({ momento }: { momento: MomentoCC }) {
             </Button>
           }
         />
+      ) : cerradas.length === 0 ? (
+        <CicloVacioCC
+          momento={momento}
+          nombre={nombre}
+          estado={estado}
+          etapa={etapa}
+          onIniciar={iniciar}
+          iniciando={iniciando}
+        />
       ) : (
         <ProximoPaso
           chip={estado === "actual" ? "Ahora" : estado === "proxima" ? "Próxima" : "Hecha"}
           tono={estado === "actual" ? "ok" : "neutro"}
           titulo={`Cargar la CC ${nombre}`}
           detalle={
-            (cerradas.length
-              ? `${plural(cerradas.length, "sesión cerrada", "sesiones cerradas")} en este ciclo.`
-              : `Todavía no hay sesiones ${nombre} en este ciclo.`) +
+            `${plural(cerradas.length, "sesión cerrada", "sesiones cerradas")} en este ciclo.` +
             (etapa ? ` Planificada para el ${formatDiaMes(etapa.desde)}.` : "")
           }
           acciones={
-            <Button
-              size="md"
-              colorPalette={estado === "pasada" ? undefined : "brand"}
-              variant={estado === "pasada" ? "outline" : "solid"}
-              bg={estado === "pasada" ? "var(--panel)" : undefined}
-              onClick={iniciar}
-              loading={iniciando}>
+            <Button size="md" colorPalette="brand" onClick={iniciar} loading={iniciando}>
               <IconPlus size={18} stroke={2.25} />
               Iniciar sesión
             </Button>
@@ -100,19 +102,20 @@ export function CicloSesiones({ momento }: { momento: MomentoCC }) {
       </div>
       */}
 
-      <ListaSesiones
-        id={`sesiones-${momento}`}
-        sesiones={cerradas}
-        derecha={
-          previo?.promedio != null &&
-          anterior && (
-            <span className="vientres__nada">
-              {anioCorto(anterior.anio)}: CC {formatCC(previo.promedio, 1)}
-            </span>
-          )
-        }
-        vacio={estado === "pasada" ? `No hubo sesión ${nombre}.` : "Las sesiones de esas fechas se suman solas."}
-      />
+      {cerradas.length > 0 && (
+        <ListaSesiones
+          id={`sesiones-${momento}`}
+          sesiones={cerradas}
+          derecha={
+            previo?.promedio != null &&
+            anterior && (
+              <span className="vientres__nada">
+                {anioCorto(anterior.anio)}: CC {formatCC(previo.promedio, 1)}
+              </span>
+            )
+          }
+        />
+      )}
 
       {dialogo}
     </>
@@ -126,12 +129,10 @@ function ListaSesiones({
   id,
   sesiones,
   derecha,
-  vacio,
 }: {
   id: string;
   sesiones: SesionCiclo[];
   derecha?: ReactNode;
-  vacio: string;
 }) {
   const { base } = useCiclo();
   const [filtro, setFiltro] = useState<FiltroSesion>("TODAS");
@@ -157,7 +158,7 @@ function ListaSesiones({
       filtro={filtro}
       onFiltro={setFiltro}>
       {visibles.length === 0 ? (
-        <p className="ciclo-etapa__vacio">{sesiones.length ? "No hay sesiones con ese filtro." : vacio}</p>
+        <p className="ciclo-etapa__vacio">No hay sesiones con ese filtro.</p>
       ) : (
         <div className="vientres__scroll">
           <table className="vientres__tabla">

@@ -45,6 +45,12 @@
 
 .ciclo__indicadores {
   display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ciclo__indicadores_inicio {
+  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
@@ -117,6 +123,134 @@
   color: var(--text);
   font-size: 0.85rem;
   line-height: 1.45;
+}
+
+/* ── Empty state de una pestaña de CC (pre-parto/pre-servicio) sin ninguna
+ * sesión cargada todavía: ilustración, badge de estado, título, texto, CTA y
+ * una guía de 3 pasos. ──────────────────────────────────────────────────── */
+
+.ciclo-vacio-cc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 40px 32px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+}
+
+.ciclo-vacio-cc__ilustracion {
+  color: var(--piedra-oscuro);
+  margin-bottom: 4px;
+}
+
+.ciclo-vacio-cc__ilustracion-destacado--atrasada {
+  fill: var(--warning-bg);
+  stroke: var(--warning);
+}
+
+.ciclo-vacio-cc__ilustracion-destacado--proxima {
+  fill: var(--indicador-neutro-bg);
+  stroke: var(--indicador-neutro);
+}
+
+.ciclo-vacio-cc__ilustracion-destacado--ahora {
+  fill: color-mix(in srgb, var(--verde-vacca) 18%, var(--card-bg));
+  stroke: var(--verde-vacca);
+}
+
+.ciclo-vacio-cc__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ciclo-vacio-cc__badge--atrasada {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.ciclo-vacio-cc__badge--proxima {
+  background: var(--indicador-neutro-bg);
+  color: var(--marron-cuero);
+}
+
+.ciclo-vacio-cc__badge--ahora {
+  background: color-mix(in srgb, var(--verde-vacca) 15%, var(--card-bg));
+  color: var(--verde-bosque);
+}
+
+.ciclo-vacio-cc__titulo {
+  color: var(--text-h);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.ciclo-vacio-cc__texto {
+  color: var(--text);
+  max-width: 60ch;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+.ciclo-vacio-cc__pasos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin: 20px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  list-style: none;
+}
+
+.ciclo-vacio-cc__paso {
+  display: flex;
+  gap: 10px;
+}
+
+.ciclo-vacio-cc__paso-numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ciclo-vacio-cc__paso-titulo {
+  display: block;
+  color: var(--text-h);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.ciclo-vacio-cc__paso-texto {
+  display: block;
+  color: var(--text);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+  .ciclo-vacio-cc__pasos {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ── Línea de tiempo: el Gantt del inicio del ciclo. Una fila por etapa con
@@ -580,7 +714,8 @@ a.ciclo-linea__banda:focus-visible,
 }
 
 @media (max-width: 900px) {
-  .ciclo__indicadores {
+  .ciclo__indicadores,
+  .ciclo__indicadores_inicio {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

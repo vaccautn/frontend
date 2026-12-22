@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+} from "react";
 import { Button } from "@chakra-ui/react";
+import { IconArrowRight, IconUpload, IconVideo } from "@tabler/icons-react";
 import { ApiError } from "@/services/httpClient";
 import { getStoredUser } from "@/features/auth";
 import {
@@ -28,6 +35,8 @@ import {
   seleccionarAnalisisVisible,
 } from "@/features/sesiones/services/analisisVideoUtils";
 import { crearAnalisisVideoRecovery } from "@/features/sesiones/services/analisisVideoRecovery";
+import { GrabadorVideoCamara } from "@/features/sesiones/components/carga/GrabadorVideoCamara";
+import { VideoListoPreview } from "@/features/sesiones/components/carga/VideoListoPreview";
 import type { AnalisisVideoRecovery } from "@/features/sesiones/services/analisisVideoRecovery";
 import type { AnalisisVideo } from "@/features/sesiones/types/analisisVideo";
 import "@/features/sesiones/components/analisisVideo.css";
@@ -39,9 +48,13 @@ type Props = {
   entradasCount: number;
   onResultadosActualizados: () => Promise<void>;
   onRegistrarRefrescoEntradas: (request: (() => Promise<void>) | null) => void;
+  /** Para que un paso de "resultados" fuera de este componente pueda
+   * renderizar `resultados[]` sin duplicar el polling/recovery de acá. */
+  onAnalisisVisibleCambiado?: (analisis: AnalisisVideo | undefined) => void;
 };
 
 const ESPERA_POLL_MS = 4000;
+
 function mensajeError(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 409) {
@@ -62,9 +75,15 @@ export function AnalisisVideoSesion({
   entradasCount,
   onResultadosActualizados,
   onRegistrarRefrescoEntradas,
+  onAnalisisVisibleCambiado,
 }: Props) {
   const usuarioId = getStoredUser()?.id ?? 0;
+  const [modo, setModo] = useState<"archivo" | "camara">("archivo");
   const [archivo, setArchivo] = useState<File | null>(null);
+  const [origenArchivo, setOrigenArchivo] = useState<
+    "archivo" | "camara" | null
+  >(null);
+  const [arrastrando, setArrastrando] = useState(false);
   const [analisis, setAnalisis] = useState<AnalisisVideo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [estadoRecuperado, setEstadoRecuperado] = useState(false);
@@ -128,9 +147,23 @@ export function AnalisisVideoSesion({
 
   const activo = analisisActivo(analisis);
   const analisisVisible = seleccionarAnalisisVisible(analisis);
+
+  useEffect(() => {
+    onAnalisisVisibleCambiado?.(analisisVisible);
+  }, [analisisVisible, onAnalisisVisibleCambiado]);
+  const estadoTexto = analisisVisible
+    ? analisisVisible.acceso_restringido
+      ? analisisVisible.requiere_cancelacion_sesion
+        ? mensajeEstadoAnalisis(analisisVisible)
+        : "Este análisis conserva su estado, pero el acceso a sus datos fue revocado. Podés resolver el bloqueo sin consultar el contenido."
+      : mensajeEstadoAnalisis(analisisVisible)
+    : null;
   const erroresRetenidos = analisis.filter(
-    (item) => (puedeResolverAnalisis(item) || puedeDescartarAnalisis(item) ||
-      (item.acceso_restringido && item.requiere_cancelacion_sesion)) && item.id !== analisisVisible?.id,
+    (item) =>
+      (puedeResolverAnalisis(item) ||
+        puedeDescartarAnalisis(item) ||
+        (item.acceso_restringido && item.requiere_cancelacion_sesion)) &&
+      item.id !== analisisVisible?.id,
   );
   const discrepancia = analisis.find(
     (item) => !item.acceso_restringido && puedeDescartarAnalisis(item),
@@ -151,17 +184,26 @@ export function AnalisisVideoSesion({
     : coincideArchivoPendiente;
   const rechazoAdmisionRetenido = Boolean(
     activo?.estado === "ERROR" &&
-      activo.error_code === "ia_admision_rechazada" &&
-      activo.limpieza === "RETENIDA",
+    activo.error_code === "ia_admision_rechazada" &&
+    activo.limpieza === "RETENIDA",
   );
   const reintentarRechazoAdmision = Boolean(
     rechazoAdmisionRetenido && mismoIntento,
   );
   const puedeReenviarEnvioIncierto = Boolean(
     archivo &&
-      (activo?.estado === "ENVIANDO" || reintentarRechazoAdmision) &&
-      mismoIntento,
+    (activo?.estado === "ENVIANDO" || reintentarRechazoAdmision) &&
+    mismoIntento,
   );
+  const inputDeshabilitado =
+    !sesionAbierta ||
+    !ordenDisponible ||
+    entradasCount === 0 ||
+    activo?.acceso_restringido === true ||
+    (activo != null &&
+      activo.estado !== "ENVIANDO" &&
+      !rechazoAdmisionRetenido) ||
+    enviando;
   const puedeEnviar = puedeIniciarCarga({
     archivoValido: Boolean(archivo && !errorArchivo),
     sesionAbierta,
@@ -175,6 +217,19 @@ export function AnalisisVideoSesion({
     resultadosYaAplicados,
     enviando,
   });
+
+  const elegirArchivo = (file: File, origen: "archivo" | "camara") => {
+    setArchivo(file);
+    setOrigenArchivo(origen);
+    setError(null);
+  };
+
+  const limpiarArchivoElegido = () => {
+    setArchivo(null);
+    setOrigenArchivo(null);
+    const input = document.getElementById(inputId) as HTMLInputElement | null;
+    if (input) input.value = "";
+  };
 
   const enviar = async () => {
     if (!archivo || !puedeEnviar || enviando) return;
@@ -206,9 +261,7 @@ export function AnalisisVideoSesion({
           );
         }
       }
-      setArchivo(null);
-      const input = document.getElementById(inputId) as HTMLInputElement | null;
-      if (input) input.value = "";
+      limpiarArchivoElegido();
     } catch (uploadError) {
       setError(mensajeError(uploadError));
       try {
@@ -236,10 +289,17 @@ export function AnalisisVideoSesion({
     setError(null);
   };
 
-  const accionar = async (item: AnalisisVideo, accion: "retry" | "resolve" | "discard") => {
-    if (accion === "discard" && !window.confirm(
-      "Se descartará este análisis para permitir otra carga. Se conservarán la sesión, los ingresos, las evaluaciones manuales y los archivos de auditoría. Si existen valores históricos sin procedencia verificable, el servidor rechazará el descarte. ¿Desea continuar?",
-    )) return;
+  const accionar = async (
+    item: AnalisisVideo,
+    accion: "retry" | "resolve" | "discard",
+  ) => {
+    if (
+      accion === "discard" &&
+      !window.confirm(
+        "Se descartará este análisis para permitir otra carga. Se conservarán la sesión, los ingresos, las evaluaciones manuales y los archivos de auditoría. Si existen valores históricos sin procedencia verificable, el servidor rechazará el descarte. ¿Desea continuar?",
+      )
+    )
+      return;
     if (
       accion === "resolve" &&
       !window.confirm(
@@ -261,7 +321,8 @@ export function AnalisisVideoSesion({
           ),
         );
       } else {
-        if (accion === "discard") await descartarAnalisisVideo(sesionId, item.id);
+        if (accion === "discard")
+          await descartarAnalisisVideo(sesionId, item.id);
         else await resolverAnalisisVideo(sesionId, item.id);
         const respuesta = await listarAnalisisVideo(sesionId);
         setAnalisis(respuesta.items);
@@ -269,7 +330,9 @@ export function AnalisisVideoSesion({
           try {
             await actualizarTabla();
           } catch {
-            setAvisoRefresco("El análisis se descartó, pero no se pudo actualizar la tabla. Se volverá a intentar automáticamente.");
+            setAvisoRefresco(
+              "El análisis se descartó, pero no se pudo actualizar la tabla. Se volverá a intentar automáticamente.",
+            );
           }
         }
       }
@@ -283,12 +346,37 @@ export function AnalisisVideoSesion({
   return (
     <section
       className="analisis-video"
-      aria-labelledby={`video-title-${sesionId}`}
-    >
+      aria-labelledby={`video-title-${sesionId}`}>
       <div className="analisis-video__encabezado">
         <div>
-          <p className="analisis-video__eyebrow">Análisis de la sesión</p>
-          <h2 id={`video-title-${sesionId}`}>VACCA · Cargar video</h2>
+          <h2 id={`video-title-${sesionId}`}>Video de la manga</h2>
+          <p className="orden-tanda__ayuda">
+            Filmá a los animales pasando por la manga, en el orden que fue
+            establecido previamente. Calcularemos la CC de cada uno.
+          </p>
+        </div>
+        <div
+          className="analisis-video__fuente-tabs"
+          role="tablist"
+          aria-label="Origen del video">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={modo === "archivo"}
+            disabled={Boolean(archivo)}
+            onClick={() => setModo("archivo")}>
+            <IconUpload size={16} stroke={2} />
+            Subir archivo
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={modo === "camara"}
+            disabled={Boolean(archivo)}
+            onClick={() => setModo("camara")}>
+            <IconVideo size={16} stroke={2} />
+            Grabar con cámara
+          </button>
         </div>
       </div>
 
@@ -319,92 +407,140 @@ export function AnalisisVideoSesion({
           </p>
         )}
 
-      <div className="analisis-video__carga">
-        <label htmlFor={inputId}>Archivo MP4 o MOV (máximo 50 MiB)</label>
-        <input
-          id={inputId}
-          type="file"
-          accept="video/mp4,video/quicktime,.mp4,.mov"
-          disabled={
-            !sesionAbierta ||
-            !ordenDisponible ||
-            entradasCount === 0 ||
-            activo?.acceso_restringido === true ||
-            (activo != null &&
-              activo.estado !== "ENVIANDO" &&
-              !rechazoAdmisionRetenido) ||
-            enviando
-          }
-          onChange={(event) => {
-            setArchivo(event.currentTarget.files?.[0] ?? null);
-            setError(null);
-          }}
-        />
-        {archivo && (
-          <span className="analisis-video__archivo">
-            {archivo.name} · {(archivo.size / (1024 * 1024)).toFixed(1)} MiB
-          </span>
-        )}
-        {errorArchivo && (
-          <p className="analisis-video__alerta" role="alert">
-            {errorArchivo}
-          </p>
-        )}
-        {clavePendiente &&
-          archivo &&
-          !coincideArchivoPendiente &&
-          !recoveryKeyCompatible && (
-            <div className="analisis-video__alerta" role="alert">
-              <p>
-                Hay un intento incierto asociado a otro archivo. No se generará
-                una clave nueva automáticamente.
-              </p>
-            </div>
+      <div className="analisis-video__panel">
+        <div className="analisis-video__columna-principal">
+          {archivo ? (
+            <VideoListoPreview
+              file={archivo}
+              origen={origenArchivo ?? "archivo"}
+              onRehacer={limpiarArchivoElegido}
+            />
+          ) : modo === "archivo" ? (
+            <label
+              htmlFor={inputId}
+              className="analisis-video__dropzone"
+              data-disabled={inputDeshabilitado || undefined}
+              data-arrastrando={arrastrando || undefined}
+              onDragOver={(event: DragEvent<HTMLLabelElement>) => {
+                event.preventDefault();
+                if (!inputDeshabilitado) setArrastrando(true);
+              }}
+              onDragLeave={() => setArrastrando(false)}
+              onDrop={(event: DragEvent<HTMLLabelElement>) => {
+                event.preventDefault();
+                setArrastrando(false);
+                if (inputDeshabilitado) return;
+                const file = event.dataTransfer.files?.[0];
+                if (file) elegirArchivo(file, "archivo");
+              }}>
+              <IconUpload size={28} stroke={1.5} />
+              <strong>Elegí o arrastrá un video</strong>
+              <span>MP4, MOV o WEBM — hasta 50 MiB</span>
+              <input
+                id={inputId}
+                type="file"
+                accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
+                disabled={inputDeshabilitado}
+                aria-label="Elegí o arrastrá un video (MP4, MOV o WEBM, máximo 50 MiB)"
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) elegirArchivo(file, "archivo");
+                }}
+              />
+            </label>
+          ) : (
+            <GrabadorVideoCamara
+              disabled={inputDeshabilitado}
+              onGrabado={(file) => elegirArchivo(file, "camara")}
+            />
           )}
-        {clavePendiente && !activo && estadoRecuperado && (
-          <Button size="sm" variant="outline" onClick={descartarClavePendiente}>
-            Descartar clave pendiente
-          </Button>
-        )}
-        {(activo?.estado === "ENVIANDO" || rechazoAdmisionRetenido) &&
-          archivo &&
-          !puedeReenviarEnvioIncierto && (
+
+          {errorArchivo && (
             <p className="analisis-video__alerta" role="alert">
-              Para recuperar este intento tenés que seleccionar el mismo archivo
-              que originó la solicitud.
+              {errorArchivo}
             </p>
           )}
+          {clavePendiente &&
+            archivo &&
+            !coincideArchivoPendiente &&
+            !recoveryKeyCompatible && (
+              <div className="analisis-video__alerta" role="alert">
+                <p>
+                  Hay un intento incierto asociado a otro archivo. No se
+                  generará una clave nueva automáticamente.
+                </p>
+              </div>
+            )}
+          {clavePendiente && !activo && estadoRecuperado && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={descartarClavePendiente}>
+              Descartar clave pendiente
+            </Button>
+          )}
+          {(activo?.estado === "ENVIANDO" || rechazoAdmisionRetenido) &&
+            archivo &&
+            !puedeReenviarEnvioIncierto && (
+              <p className="analisis-video__alerta" role="alert">
+                Para recuperar este intento tenés que seleccionar el mismo
+                archivo que originó la solicitud.
+              </p>
+            )}
+        </div>
+      </div>
+
+      <div className="analisis-video__acciones-envio">
+        {!cargando && !enviando && estadoTexto && (
+          <span
+            className="analisis-video__estado-texto"
+            role="status"
+            aria-live="polite">
+            {estadoTexto}
+          </span>
+        )}
+        {archivo && (
+          <button
+            type="button"
+            className="analisis-video__descartar"
+            onClick={limpiarArchivoElegido}>
+            Descartar video
+          </button>
+        )}
         <Button
           colorPalette="brand"
           onClick={enviar}
           disabled={!puedeEnviar}
           loading={enviando}
-          loadingText="Enviando video..."
-        >
-          {enviando
-            ? "Enviando video..."
-            : reintentarRechazoAdmision
-              ? "Reintentar admisión del mismo video"
-              : puedeReenviarEnvioIncierto
-                ? "Reintentar el mismo envío"
-                : "Enviar video"}
+          loadingText="Cargando video...">
+          {enviando ? (
+            "Cargando video..."
+          ) : reintentarRechazoAdmision ? (
+            "Reintentar admisión del mismo video"
+          ) : puedeReenviarEnvioIncierto ? (
+            "Reintentar el mismo envío"
+          ) : (
+            <>
+              Cargar video y analizar
+              <IconArrowRight size={16} stroke={2} />
+            </>
+          )}
         </Button>
-        {enviando && (
-          <div
-            className="analisis-video__progreso"
-            role="status"
-            aria-live="polite"
-          >
-            <span>Subiendo video…</span>
-            <div
-              className="analisis-video__barra"
-              role="progressbar"
-              aria-label="Subiendo video"
-              aria-valuetext="Progreso indeterminado"
-            />
-          </div>
-        )}
       </div>
+      {enviando && (
+        <div
+          className="analisis-video__progreso"
+          role="status"
+          aria-live="polite">
+          <span>Subiendo video…</span>
+          <div
+            className="analisis-video__barra"
+            role="progressbar"
+            aria-label="Subiendo video"
+            aria-valuetext="Progreso indeterminado"
+          />
+        </div>
+      )}
 
       {errorConsulta && (
         <p className="analisis-video__alerta" role="alert">
@@ -424,25 +560,13 @@ export function AnalisisVideoSesion({
             variant="outline"
             onClick={() => {
               void recoveryRef.current?.requestEntriesRefresh().catch(() => {});
-            }}
-          >
+            }}>
             Reintentar actualización de ingresos
           </Button>
         </div>
       )}
       {!cargando && analisisVisible && !enviando && (
-        <div
-          className="analisis-video__estado"
-          role="status"
-          aria-live="polite"
-        >
-          <span>
-            {analisisVisible.acceso_restringido
-              ? analisisVisible.requiere_cancelacion_sesion
-                ? mensajeEstadoAnalisis(analisisVisible)
-                : "Este análisis conserva su estado, pero el acceso a sus datos fue revocado. Podés resolver el bloqueo sin consultar el contenido."
-              : mensajeEstadoAnalisis(analisisVisible)}
-          </span>
+        <>
           {!["COMPLETADO", "ERROR"].includes(analisisVisible.estado) &&
             !(
               analisisVisible.estado === "IMPORTANDO" &&
@@ -465,8 +589,7 @@ export function AnalisisVideoSesion({
                   size="sm"
                   variant="outline"
                   onClick={() => void accionar(analisisVisible, "discard")}
-                  loading={accionId === analisisVisible.id}
-                >
+                  loading={accionId === analisisVisible.id}>
                   Descartar análisis y cargar otro video
                 </Button>
               )}
@@ -475,8 +598,7 @@ export function AnalisisVideoSesion({
                   <Button
                     size="sm"
                     onClick={() => void accionar(analisisVisible, "retry")}
-                    loading={accionId === analisisVisible.id}
-                  >
+                    loading={accionId === analisisVisible.id}>
                     Reintentar
                   </Button>
                 )}
@@ -485,14 +607,13 @@ export function AnalisisVideoSesion({
                   size="sm"
                   variant="outline"
                   onClick={() => void accionar(analisisVisible, "resolve")}
-                  loading={accionId === analisisVisible.id}
-                >
+                  loading={accionId === analisisVisible.id}>
                   Resolver error
                 </Button>
               )}
             </div>
           )}
-        </div>
+        </>
       )}
       {discrepancia && !discrepancia.acceso_restringido && (
         <p className="analisis-video__alerta">
@@ -520,8 +641,7 @@ export function AnalisisVideoSesion({
                 size="sm"
                 variant="outline"
                 onClick={() => void accionar(item, "discard")}
-                loading={accionId === item.id}
-              >
+                loading={accionId === item.id}>
                 Descartar análisis y cargar otro video
               </Button>
             )}
@@ -529,8 +649,7 @@ export function AnalisisVideoSesion({
               <Button
                 size="sm"
                 onClick={() => void accionar(item, "retry")}
-                loading={accionId === item.id}
-              >
+                loading={accionId === item.id}>
                 Reintentar
               </Button>
             )}
@@ -539,8 +658,7 @@ export function AnalisisVideoSesion({
                 size="sm"
                 variant="outline"
                 onClick={() => void accionar(item, "resolve")}
-                loading={accionId === item.id}
-              >
+                loading={accionId === item.id}>
                 Resolver error
               </Button>
             )}

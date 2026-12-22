@@ -1,57 +1,34 @@
-import { Paginador } from "@/components/ui/Paginador";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Button, Dialog, Portal, Table } from "@chakra-ui/react";
+import { Button, Dialog, Portal } from "@chakra-ui/react";
 import { toast } from "react-toastify";
-import { IconCheck, IconChevronRight, IconTrash } from "@tabler/icons-react";
+import { IconCheck, IconTrash } from "@tabler/icons-react";
 import { getSesion } from "@/features/sesiones/services/sesionesService";
 import {
-  getAnimalesAgrupadosPorLote,
   getEntradasSesion,
   registrarEvaluacionCCCompleta,
   updateEvaluacionCcEnSesion,
 } from "@/features/animales/services/animalesService";
-import { getLotes } from "@/features/lotes/services/lotesService";
 import {
   actualizarSesion,
   eliminarSesion,
 } from "@/features/sesiones/services/sesionesService";
-import { AnimalesFiltros } from "@/features/animales/components/AnimalesFiltros";
-import { useAnimalesFiltros } from "@/features/animales/hooks/useAnimalesFiltros";
 import {
   RegistrarEvaluacionCCDialog,
   type EvaluacionCCPendiente,
 } from "@/features/animales/components/RegistrarEvaluacionCCDialog"; // ajustar ruta real
+import { CargaTandaWizard } from "@/features/sesiones/components/carga/CargaTandaWizard";
 import type { SesionCapturaRead } from "@/features/sesiones/types";
-import type {
-  Animal,
-  AnimalLoteGroup,
-  EvaluacionCC,
-} from "@/features/animales/types";
+import type { Animal, EvaluacionCC } from "@/features/animales/types";
 import type { EntradasSesionRead } from "@/features/animales/types";
-import type { LoteOption } from "@/features/lotes/types";
 import { localNaiveNow } from "@/utils/localDateTime";
 import { getStoredUser, normalizeBackendDetail } from "@/features/auth";
 import { ApiError } from "@/services/httpClient";
-import {
-  labelsDeCategorias,
-  CATEGORIAS_VACA,
-} from "@/features/animales/constants";
-import { nivelCC } from "@/features/animales/utils/ccColor";
-import { AnalisisVideoSesion } from "@/features/sesiones/components/AnalisisVideoSesion";
 import { aplicarEntradasVideoRefrescadas } from "@/features/sesiones/services/analisisVideoRecovery";
 import { FechaInput } from "@/components/FechaInput";
+import { formatCC } from "@/features/configuracion/escalaCC";
 import "@/features/animales/components/animales.css";
 import "@/features/sesiones/components/sesiones.css";
-import { formatCC } from "@/features/configuracion/escalaCC";
-
-type Vista = "todos" | "pendientes" | "evaluados";
-
-const VISTAS: { value: Vista; label: string }[] = [
-  { value: "todos", label: "Todos" },
-  { value: "pendientes", label: "Pendientes" },
-  { value: "evaluados", label: "Registrados" },
-];
 
 /** "27 de octubre de 2026" a partir de un "YYYY-MM-DD..." (sin zona horaria:
  * se arma la fecha al mediodía para que no cambie de día). */
@@ -70,23 +47,17 @@ export function CargarEvaluacionesPage() {
   const sesionId = Number(id);
   const usuarioId = getStoredUser()?.id ?? 0;
 
-  const [paginaAnimales, setPaginaAnimales] = useState(0);
   const [sesion, setSesion] = useState<SesionCapturaRead | null>(null);
-  const [grupos, setGrupos] = useState<AnimalLoteGroup[]>([]);
-  const [lotes, setLotes] = useState<LoteOption[]>([]);
-  const [loadingLotes, setLoadingLotes] = useState(true);
   const [animalSeleccionado, setAnimalSeleccionado] = useState<Animal | null>(
     null,
   );
   const animalSeleccionadoRef = useRef<Animal | null>(null);
   const [loading, setLoading] = useState(true);
-  const [refetchingGrupos, setRefetchingGrupos] = useState(false);
   const [isFinalizando, setIsFinalizando] = useState(false);
   const [confirmDeleteSesion, setConfirmDeleteSesion] = useState(false);
   const [isDeletingSesion, setIsDeletingSesion] = useState(false);
   const [fechaSesionInput, setFechaSesionInput] = useState("");
   const [isActualizandoFecha, setIsActualizandoFecha] = useState(false);
-  const [vista, setVista] = useState<Vista>("todos");
 
   const [evaluacionesPersistidas, setEvaluacionesPersistidas] = useState<
     Map<number, EvaluacionCC>
@@ -143,26 +114,6 @@ export function CargarEvaluacionesPage() {
     [],
   );
 
-  const {
-    caravanaInput,
-    raza,
-    estado,
-    loteId,
-    categoriaLote,
-    setCaravanaInput,
-    setRaza,
-    setEstado,
-    setLoteId,
-    setCategoriaLote,
-    params: filtrosParams,
-  } = useAnimalesFiltros();
-
-  useEffect(() => {
-    getLotes()
-      .then(setLotes)
-      .finally(() => setLoadingLotes(false));
-  }, []);
-
   const [sesionEnCarga, setSesionEnCarga] = useState(sesionId);
   if (sesionEnCarga !== sesionId) {
     setSesionEnCarga(sesionId);
@@ -197,48 +148,13 @@ export function CargarEvaluacionesPage() {
       });
   }, [sesionId]);
 
-  // Los mismos filtros que la página de animales (caravana, raza, estado,
-  // lote), para encontrar rápido a quién falta evaluar en la sesión.
-  const [filtrosEnCarga, setFiltrosEnCarga] = useState(filtrosParams);
-  if (filtrosEnCarga !== filtrosParams) {
-    setFiltrosEnCarga(filtrosParams);
-    setRefetchingGrupos(true);
-  }
-  useEffect(() => {
-    let active = true;
-    getAnimalesAgrupadosPorLote(filtrosParams)
-      .then((data) => { if (active) setGrupos(data); })
-      .catch(() => { if (active) toast.error("No se pudieron cargar los animales."); })
-      .finally(() => { if (active) setRefetchingGrupos(false); });
-    return () => { active = false; };
-  }, [filtrosParams]);
-
-  // El backend no filtra por categoría de lote, así que se aplica acá sobre
-  // los grupos ya cargados (cada grupo trae su lote completo, con categoría).
-  // Solo se listan vacas: son las únicas que se evalúan por condición
-  // corporal.
-  const gruposFiltrados = useMemo(() => {
-    const delLote = categoriaLote
-      ? grupos.filter((grupo) => grupo.lote?.categorias.includes(categoriaLote))
-      : grupos;
-    return delLote
-      .map((grupo) => ({
-        ...grupo,
-        animales: grupo.animales.filter((animal) =>
-          CATEGORIAS_VACA.includes(animal.categoria),
-        ),
-      }))
-      .filter((grupo) => grupo.animales.length > 0);
-  }, [grupos, categoriaLote]);
-
-  const hoyStr = useMemo(() => localNaiveNow().slice(0, 10), []);
+  const hoyStr = localNaiveNow().slice(0, 10);
 
   // Fecha con la que se registra cada evaluación nueva: el día elegido para
   // la sesión (para simular carga histórica), con la hora actual.
-  const fechaEvaluacionBase = useMemo(() => {
-    if (!sesion) return localNaiveNow();
-    return `${sesion.fecha_inicio.slice(0, 10)}${localNaiveNow().slice(10)}`;
-  }, [sesion]);
+  const fechaEvaluacionBase = sesion
+    ? `${sesion.fecha_inicio.slice(0, 10)}${localNaiveNow().slice(10)}`
+    : localNaiveNow();
 
   const handleConfirmarFechaSesion = async () => {
     if (!sesion || !fechaSesionInput) return;
@@ -391,23 +307,6 @@ export function CargarEvaluacionesPage() {
   const fechaGuardada = sesion.fecha_inicio.slice(0, 10);
   const fechaCambiada =
     !!fechaSesionInput && fechaSesionInput !== fechaGuardada;
-
-  const animalesListados = gruposFiltrados.flatMap((grupo) =>
-    grupo.animales.map((animal) => ({ animal, lote: grupo.lote })),
-  );
-  const evaluadosListados = animalesListados.filter(({ animal }) =>
-    evaluacionesPersistidas.has(animal.id),
-  ).length;
-  const pendientesListados = animalesListados.length - evaluadosListados;
-  const porcentaje =
-    animalesListados.length > 0
-      ? Math.round((evaluadosListados / animalesListados.length) * 100)
-      : 0;
-  const filas = animalesListados.filter(({ animal }) => {
-    if (vista === "todos") return true;
-    const evaluado = evaluacionesPersistidas.has(animal.id);
-    return vista === "evaluados" ? evaluado : !evaluado;
-  });
   const cantidadEvaluaciones = evaluacionesPersistidas.size;
 
   return (
@@ -440,6 +339,11 @@ export function CargarEvaluacionesPage() {
               </Button>
             )}
           </div>
+          <p className="carga-sesion__contador">
+            {cantidadEvaluaciones === 0
+              ? "Todavía no hay animales en esta tanda."
+              : `${cantidadEvaluaciones} ${cantidadEvaluaciones === 1 ? "animal" : "animales"} en esta tanda.`}
+          </p>
         </div>
         <div className="carga-sesion__acciones">
           <button
@@ -472,213 +376,15 @@ export function CargarEvaluacionesPage() {
         </div>
       </header>
 
-      <div className="carga-sesion__progreso">
-        <div className="carga-sesion__progreso-numero">
-          <strong>{cantidadEvaluaciones}</strong>
-          <span>
-            {cantidadEvaluaciones === 1
-              ? "ingreso registrado"
-              : "ingresos registrados"}
-          </span>
-        </div>
-        <div className="carga-sesion__progreso-detalle">
-          <div className="carga-sesion__progreso-texto">
-            <span>
-              {pendientesListados === 0 && animalesListados.length > 0
-                ? "Todos los animales de la lista tienen un ingreso registrado"
-                : `Faltan ${pendientesListados} de ${animalesListados.length} ${
-                    animalesListados.length === 1 ? "animal" : "animales"
-                  } de la lista`}
-            </span>
-            <strong>{porcentaje}%</strong>
-          </div>
-          <div
-            className="carga-sesion__barra"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={porcentaje}
-            aria-label="Animales de la lista evaluados"
-          >
-            <div style={{ width: `${porcentaje}%` }} />
-          </div>
-        </div>
-      </div>
-
-      <AnalisisVideoSesion
+      <CargaTandaWizard
         key={`${usuarioId}-${sesionId}`}
         sesionId={sesionId}
         sesionAbierta={sesion.estado === "ABIERTA"}
-        ordenDisponible={entradasSesion.orden_disponible}
-        entradasCount={
-          entradasSesion.items.filter((item) => item.estado !== "ANULADA")
-            .length
-        }
-        onResultadosActualizados={refrescarEntradasVideo}
+        entradasSesion={entradasSesion}
+        onEntradasSesionCambiadas={refrescarEntradasVideo}
         onRegistrarRefrescoEntradas={registrarRefrescoEntradasVideo}
+        onEditarAnimal={seleccionarAnimal}
       />
-
-      <div className="carga-sesion__lista">
-        <div className="carga-sesion__toolbar">
-          <div
-            className="carga-sesion__vistas"
-            role="group"
-            aria-label="Mostrar"
-          >
-            {VISTAS.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={vista === value}
-                data-activo={vista === value}
-                onClick={() => setVista(value)}
-              >
-                {label}
-                <span className="carga-sesion__vistas-cantidad">
-                  {value === "todos"
-                    ? animalesListados.length
-                    : value === "evaluados"
-                      ? evaluadosListados
-                      : pendientesListados}
-                </span>
-              </button>
-            ))}
-          </div>
-          <AnimalesFiltros
-            caravanaInput={caravanaInput}
-            raza={raza}
-            estado={estado}
-            loteId={loteId}
-            categoriaLote={categoriaLote}
-            lotes={lotes}
-            loadingLotes={loadingLotes}
-            onCaravanaChange={setCaravanaInput}
-            onRazaChange={setRaza}
-            onEstadoChange={setEstado}
-            onLoteChange={setLoteId}
-            onCategoriaLoteChange={setCategoriaLote}
-          />
-        </div>
-
-        <div
-          className="carga-sesion__tabla"
-          style={{
-            opacity: refetchingGrupos ? 0.6 : 1,
-            transition: "opacity 160ms",
-          }}
-        >
-          <Paginador
-            pagina={Math.min(
-              paginaAnimales,
-              Math.max(0, Math.ceil(filas.length / 50) - 1),
-            )}
-            total={filas.length}
-            onChange={setPaginaAnimales}
-          />
-          <Table.Root className="animales-table" interactive>
-            <Table.Header>
-              <Table.Row>
-                <Table.ColumnHeader>Ingreso</Table.ColumnHeader>
-                <Table.ColumnHeader>Caravana</Table.ColumnHeader>
-                <Table.ColumnHeader>Raza</Table.ColumnHeader>
-                <Table.ColumnHeader>Lote</Table.ColumnHeader>
-                <Table.ColumnHeader>Categoría del lote</Table.ColumnHeader>
-                <Table.ColumnHeader>Condición corporal</Table.ColumnHeader>
-                <Table.ColumnHeader aria-label="Acción" />
-              </Table.Row>
-            </Table.Header>
-            <Table.Body>
-              {filas.length === 0 ? (
-                <Table.Row>
-                  <Table.Cell colSpan={7} className="carga-sesion__vacio">
-                    {vista === "pendientes" && animalesListados.length > 0
-                      ? "No quedan animales pendientes en la lista."
-                      : vista === "evaluados"
-                        ? "Todavía no hay animales evaluados en la lista."
-                        : "No se encontraron animales con los filtros aplicados."}
-                  </Table.Cell>
-                </Table.Row>
-              ) : (
-                filas
-                  .slice(
-                    Math.min(
-                      paginaAnimales,
-                      Math.max(0, Math.ceil(filas.length / 50) - 1),
-                    ) * 50,
-                    (Math.min(
-                      paginaAnimales,
-                      Math.max(0, Math.ceil(filas.length / 50) - 1),
-                    ) +
-                      1) *
-                      50,
-                  )
-                  .map(({ animal, lote }) => {
-                    const evaluacion = evaluacionesPersistidas.get(animal.id);
-                    const caravana = animal.caravana ?? `#${animal.id}`;
-                    return (
-                      <Table.Row
-                        key={animal.id}
-                        className={`animales-table__row carga-sesion__fila${
-                          evaluacion ? " carga-sesion__fila--evaluada" : ""
-                        }`}
-                        tabIndex={0}
-                        role="button"
-                        aria-label={`${evaluacion ? "Editar" : "Evaluar"} a ${caravana}`}
-                        onClick={() => seleccionarAnimal(animal)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            seleccionarAnimal(animal);
-                          }
-                        }}
-                      >
-                        <Table.Cell>
-                          {evaluacion?.orden_entrada != null
-                            ? `#${evaluacion.orden_entrada}`
-                            : evaluacion
-                              ? "Orden histórico desconocido"
-                              : "—"}
-                        </Table.Cell>
-                        <Table.Cell className="carga-sesion__caravana">
-                          {caravana}
-                        </Table.Cell>
-                        <Table.Cell>{animal.raza}</Table.Cell>
-                        <Table.Cell>{lote?.nombre ?? "Sin lote"}</Table.Cell>
-                        <Table.Cell>
-                          {lote ? labelsDeCategorias(lote.categorias) : "—"}
-                        </Table.Cell>
-                        <Table.Cell>
-                          {evaluacion?.valor_cc != null ? (
-                            <span
-                              className={`animal-evaluaciones-table__cc animal-evaluaciones-table__cc--${nivelCC(
-                                evaluacion.valor_cc,
-                                evaluacion.fecha,
-                              )}`}
-                            >
-                              CC {formatCC(evaluacion.valor_cc)}
-                            </span>
-                          ) : evaluacion ? (
-                            <span className="carga-sesion__sin-evaluar">
-                              Pendiente de CC
-                            </span>
-                          ) : (
-                            <span className="carga-sesion__sin-evaluar">
-                              Sin evaluar
-                            </span>
-                          )}
-                        </Table.Cell>
-                        <Table.Cell className="carga-sesion__accion">
-                          <span>{evaluacion ? "Editar" : "Evaluar"}</span>
-                          <IconChevronRight size={16} stroke={1.75} />
-                        </Table.Cell>
-                      </Table.Row>
-                    );
-                  })
-              )}
-            </Table.Body>
-          </Table.Root>
-        </div>
-      </div>
 
       <RegistrarEvaluacionCCDialog
         animal={animalSeleccionado}

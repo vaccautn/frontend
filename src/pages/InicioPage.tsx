@@ -11,6 +11,7 @@ import { useAnimalesDashboard } from "@/features/animales/hooks/useAnimalesDashb
 import { DashboardHistograma } from "@/features/animales/components/dashboard/DashboardHistograma";
 import { DashboardCategorias } from "@/features/animales/components/dashboard/DashboardCategorias";
 import { RodeoLoteSelector } from "@/features/rodeo/components/DashboardCompleto/RodeoLoteSelector";
+import { PotreroSelector } from "@/features/rodeo/components/DashboardCompleto/PotreroSelector";
 import { RodeoMinimapa } from "@/features/rodeo/components/DashboardCompleto/RodeoMinimapa";
 import { AccionesRecomendadas } from "@/features/dashboard/components/AccionesRecomendadas";
 import "@/features/rodeo/rodeo.css";
@@ -103,40 +104,36 @@ export function InicioPage() {
             loadingLotes={loadingLotes}
           />
           <CicloResumenInicio />
-          <section className="inicio__seccion">
-            <div className="inicio__rodeo">
-              <Box className="rodeo-dashboard-full__card">
-                <DashboardHistograma
-                  histograma={dashboard?.histograma ?? []}
-                  loading={loadingDashboard}
-                  fecha={fechaReferencia}
-                  accesorio={
-                    <RodeoLoteSelector
-                      lotes={lotes}
-                      loteSeleccionadoId={loteIdHistograma}
-                      totalAnimales={totalAnimales}
-                      onSelect={setLoteIdHistograma}
-                    />
-                  }
+          <Box className="rodeo-dashboard-full__card">
+            <DashboardHistograma
+              histograma={dashboard?.histograma ?? []}
+              loading={loadingDashboard}
+              fecha={fechaReferencia}
+              accesorio={
+                <RodeoLoteSelector
+                  lotes={lotes}
+                  loteSeleccionadoId={loteIdHistograma}
+                  totalAnimales={totalAnimales}
+                  onSelect={setLoteIdHistograma}
                 />
-              </Box>
-              <Box className="rodeo-dashboard-full__card">
-                <DashboardCategorias
-                  distribucion={distribucionCategorias}
-                  total={totalAnimalesCategorias}
-                  loading={loadingLotes}
-                  accesorio={
-                    <RodeoLoteSelector
-                      lotes={lotes}
-                      loteSeleccionadoId={loteIdCategorias}
-                      totalAnimales={totalAnimales}
-                      onSelect={setLoteIdCategorias}
-                    />
-                  }
+              }
+            />
+          </Box>
+          <Box className="rodeo-dashboard-full__card">
+            <DashboardCategorias
+              distribucion={distribucionCategorias}
+              total={totalAnimalesCategorias}
+              loading={loadingLotes}
+              accesorio={
+                <PotreroSelector
+                  lotes={lotes}
+                  loteSeleccionadoId={loteIdCategorias}
+                  totalAnimales={totalAnimales}
+                  onSelect={setLoteIdCategorias}
                 />
-              </Box>
-            </div>
-          </section>
+              }
+            />
+          </Box>
         </div>
         <div className="inicio__acciones-col">
           <RodeoMinimapa

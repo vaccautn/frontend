@@ -135,15 +135,6 @@ export function CicloPage() {
                 {nombreCiclo(anterior.anio)}
               </Button>
             )}
-            {id && !enCurso && (
-              <Button
-                variant="outline"
-                bg="var(--panel)"
-                size="sm"
-                onClick={() => irA()}>
-                Ciclo actual
-              </Button>
-            )}
             {detalle.siguiente_id && (
               <Button
                 variant="outline"

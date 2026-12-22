@@ -1249,7 +1249,7 @@
 /* ── AnimalDetailPage — full-page layout ── */
 
 .animal-page {
-  /* intentionally no max-width constraint here; the AppLayout already caps at 1400 px */
+  padding: 1.75rem 2.5rem;
 }
 
 .animal-page__topbar {

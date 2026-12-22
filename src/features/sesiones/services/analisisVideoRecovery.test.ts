@@ -175,7 +175,13 @@ function deferred<T>() {
 test("validates format, MIME and the backend's exact 50 MiB video limit", () => {
   assert.equal(validarArchivoVideo(crearArchivo()), null);
   assert.equal(validarArchivoVideo(crearArchivo("corrales.mov", { type: "video/quicktime" })), null);
-  assert.match(validarArchivoVideo(crearArchivo("photo.jpg")) ?? "", /MP4 o MOV/);
+  assert.equal(validarArchivoVideo(crearArchivo("grabacion.webm", { type: "video/webm" })), null);
+  // GrabadorVideoCamara deja el mimeType completo de MediaRecorder, con códec.
+  assert.equal(
+    validarArchivoVideo(crearArchivo("grabacion-manga.webm", { type: "video/webm;codecs=vp9,opus" })),
+    null,
+  );
+  assert.match(validarArchivoVideo(crearArchivo("photo.jpg")) ?? "", /MP4, MOV o WEBM/);
   assert.match(validarArchivoVideo(crearArchivo("corrales.mp4", { type: "video/quicktime" })) ?? "", /no coincide/);
   const tooLarge = new File([new Uint8Array(50 * 1024 * 1024 + 1)], "large.mp4", { type: "video/mp4" });
   assert.match(validarArchivoVideo(tooLarge) ?? "", /50 MiB/);

@@ -1,5 +1,13 @@
 export const LIMITE_VIDEO_BYTES = 50 * 1024 * 1024;
 
+/** Mp4/mov son lo que acepta "Subir archivo"; webm es lo que suele producir
+ * `MediaRecorder` al grabar con la cámara del navegador — ver GrabadorVideoCamara. */
+const TIPOS_VIDEO: Record<string, string> = {
+  mp4: "video/mp4",
+  mov: "video/quicktime",
+  webm: "video/webm",
+};
+
 const ESTADOS_ACTIVOS = new Set([
   "ENVIANDO",
   "EN_COLA",
@@ -11,17 +19,21 @@ export function validarArchivoVideo(
   file: Pick<File, "name" | "size" | "type">,
 ): string | null {
   const extension = file.name.split(".").pop()?.toLowerCase();
-  if (extension !== "mp4" && extension !== "mov") {
-    return "Elegí un archivo de video MP4 o MOV.";
+  const tipoEsperado = extension ? TIPOS_VIDEO[extension] : undefined;
+  if (!tipoEsperado) {
+    return "Elegí un archivo de video MP4, MOV o WEBM.";
   }
   if (file.size > LIMITE_VIDEO_BYTES) {
     return "El video supera el límite de 50 MiB.";
   }
-  const tipoEsperado = extension === "mp4" ? "video/mp4" : "video/quicktime";
+  // `MediaRecorder` (GrabadorVideoCamara) deja el mimeType completo en
+  // `file.type`, con parámetros de códec (p. ej. "video/webm;codecs=vp9,opus");
+  // un archivo elegido a mano nunca los trae. Se compara solo el tipo base.
+  const tipoBase = file.type.split(";")[0];
   if (
-    file.type &&
-    file.type !== tipoEsperado &&
-    file.type !== "application/octet-stream"
+    tipoBase &&
+    tipoBase !== tipoEsperado &&
+    tipoBase !== "application/octet-stream"
   ) {
     return "El formato del archivo no coincide con su extensión.";
   }

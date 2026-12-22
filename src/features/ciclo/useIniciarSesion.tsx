@@ -3,13 +3,19 @@ import { useNavigate } from "react-router-dom";
 import { Button, Dialog, Portal } from "@chakra-ui/react";
 import { toast } from "react-toastify";
 import { crearSesion, eliminarSesion } from "@/features/sesiones/services/sesionesService";
+import type { MomentoSesion } from "@/features/ciclo/types";
 import { ApiError } from "@/services/httpClient";
 import { localNaiveNow } from "@/utils/localDateTime";
 
 /** Iniciar una sesión de CC y abrir su carga. Si ya hay una abierta, el
  * diálogo pregunta si seguirla o descartarla. Lo usan la pestaña de cada CC y
- * el Resumen. */
-export function useIniciarSesion() {
+ * el Resumen.
+ *
+ * `momento`, si se pasa, fija el momento de la sesión (lo usan las pestañas
+ * de CC pre-parto/pre-servicio): sin esto, el momento se infiere de la fecha
+ * contra la ventana del ciclo, y una carga atrasada (fuera de ventana) queda
+ * clasificada "Otro momento" — invisible después en esa misma pestaña. */
+export function useIniciarSesion(momento?: MomentoSesion) {
   const navigate = useNavigate();
   const [iniciando, setIniciando] = useState(false);
   const [abierta, setAbierta] = useState<number | null>(null);
@@ -18,7 +24,7 @@ export function useIniciarSesion() {
     setIniciando(true);
     try {
       if (descartar !== undefined) await eliminarSesion(descartar);
-      const nueva = await crearSesion({ fecha_inicio: localNaiveNow() });
+      const nueva = await crearSesion({ fecha_inicio: localNaiveNow(), momento });
       navigate(`/sesiones/${nueva.id}/cargar`);
     } catch (error) {
       if (error instanceof ApiError && error.status === 409 && error.data?.sesion_id) {

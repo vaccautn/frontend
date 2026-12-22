@@ -236,13 +236,7 @@ export function AccionesRecomendadas({
   return (
     <div className="rodeo-dashboard-full__card acciones-recomendadas">
       <div className="rodeo-dashboard-full__card-titulo">
-        <Text
-          as="h2"
-          fontSize="0.78rem"
-          fontWeight="700"
-          textTransform="uppercase"
-          letterSpacing="0.03em"
-          color="var(--text)">
+        <Text as="h2" fontSize="1.15rem" fontWeight="700" color="var(--text-h)">
           Acciones recomendadas
           {items.length > 0 && (
             <span className="acciones-recomendadas__badge">{items.length}</span>

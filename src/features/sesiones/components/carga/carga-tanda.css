@@ -1,0 +1,588 @@
+/* ── Wizard de 3 pasos de una tanda: orden → video → resultados ─────────── */
+
+.carga-tanda__pasos {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.carga-tanda__pasos button {
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+
+.carga-tanda__pasos button:disabled {
+  color: var(--piedra-oscuro);
+  cursor: not-allowed;
+}
+
+.carga-tanda__pasos button[aria-selected="true"] {
+  color: var(--text-h);
+  border-bottom-color: var(--verde-bosque);
+}
+
+/* ── Paso 1: orden de la tanda ────────────────────────────────────────── */
+
+.orden-tanda {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.orden-tanda__encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.orden-tanda__eyebrow {
+  color: var(--verde-vacca);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.orden-tanda__encabezado h2 {
+  margin: 2px 0 4px;
+  color: var(--text-h);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.orden-tanda__ayuda {
+  color: var(--text);
+  font-size: 0.85rem;
+  max-width: 56ch;
+}
+
+.orden-tanda__vaccahub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-full);
+  background: var(--tile-bg);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.orden-tanda__vaccahub:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.orden-tanda__vacio {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--tile-bg);
+  color: var(--text);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.orden-tanda__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.orden-tanda__fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+}
+
+.orden-tanda__posicion {
+  flex: 0 0 auto;
+  min-width: 28px;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.orden-tanda__animal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.orden-tanda__caravana {
+  color: var(--text-h);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.orden-tanda__detalle {
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.orden-tanda__quitar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.orden-tanda__quitar:hover {
+  background: var(--danger-bg);
+}
+
+.orden-tanda__quitar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.orden-tanda__continuar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.orden-tanda__nota {
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+/* ── Buscador inline (agregar a la tanda) ────────────────────────────── */
+
+.buscador-orden {
+  position: relative;
+}
+
+.buscador-orden__barra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+
+.buscador-orden__icono {
+  color: var(--text);
+  flex: 0 0 auto;
+}
+
+.buscador-orden__input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-h);
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.buscador-orden__input:disabled {
+  color: var(--piedra-oscuro);
+}
+
+.buscador-orden__lista {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow: auto;
+  background: var(--panel);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+  padding: 4px;
+}
+
+.buscador-orden__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-item);
+  cursor: pointer;
+}
+
+.buscador-orden__item:hover,
+.buscador-orden__item[data-highlighted] {
+  background: var(--bg);
+}
+
+.buscador-orden__caravana {
+  flex: 1;
+  color: var(--text-h);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.buscador-orden__meta {
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.buscador-orden__vacio {
+  padding: 14px;
+  color: var(--text);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* ── Paso 3: resultados ───────────────────────────────────────────────── */
+
+.resultados-tanda {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.resultados-tanda__eyebrow {
+  color: var(--verde-vacca);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.resultados-tanda__encabezado h2 {
+  margin: 2px 0 4px;
+  color: var(--text-h);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.resultados-tanda__ayuda {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.resultados-tanda__advertencias,
+.resultados-tanda__nota {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 0.82rem;
+}
+
+.resultados-tanda__advertencias strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.resultados-tanda__advertencias ul {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.resultados-tanda__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.resultados-tanda__fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+}
+
+.resultados-tanda__posicion {
+  flex: 0 0 auto;
+  min-width: 28px;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.resultados-tanda__imagen {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--tile-bg);
+}
+
+.resultados-tanda__imagen--vacia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  font-size: 0.65rem;
+  text-align: center;
+}
+
+.resultados-tanda__texto {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.resultados-tanda__caravana {
+  color: var(--text-h);
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-basis: 100%;
+}
+
+.resultados-tanda__cc {
+  color: var(--text-h);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.resultados-tanda__badge {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.resultados-tanda__badge--aplicada {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.resultados-tanda__badge--conservada {
+  background: var(--indicador-neutro-bg);
+  color: var(--indicador-neutro);
+}
+
+.resultados-tanda__badge--sin_cc {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.resultados-tanda__imagen-estado,
+.resultados-tanda__motivo {
+  color: var(--text);
+  font-size: 0.76rem;
+}
+
+/* ── Toggle archivo/cámara + grabador de video (paso 2) ──────────────────── */
+
+.analisis-video__fuente-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.analisis-video__fuente-tabs button {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.analisis-video__fuente-tabs button[aria-selected="true"] {
+  background: var(--verde-vacca);
+  border-color: var(--verde-vacca);
+  color: #fff;
+}
+
+.grabador-camara {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.grabador-camara--vacio {
+  padding: 32px 20px;
+  border-radius: var(--radius-md);
+  background: var(--tile-bg);
+  color: var(--text);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.grabador-camara--vacio svg {
+  color: var(--piedra-oscuro);
+  margin-bottom: 8px;
+}
+
+.grabador-camara__preview {
+  width: 100%;
+  max-width: 420px;
+  border-radius: var(--radius-md);
+  background: #000;
+}
+
+.grabador-camara__acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.grabador-camara__tiempo {
+  color: var(--text-h);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Vista previa "lista para enviar", compartida por archivo y cámara ──── */
+
+.video-listo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.video-listo__preview {
+  position: relative;
+  min-height: 260px;
+  border-radius: var(--radius-lg);
+  background: #000;
+  overflow: hidden;
+}
+
+.video-listo__video {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  object-fit: contain;
+  background: #000;
+}
+
+.video-listo__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.video-listo__punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rojo-alerta, #c94c4c);
+}
+
+.video-listo__etiqueta {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.video-listo__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--verde-bosque);
+  cursor: pointer;
+}
+
+.video-listo__barra-fila {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.video-listo__barra {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+}
+
+.video-listo__barra-relleno {
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+
+.video-listo__rehacer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.video-listo__rehacer span {
+  color: var(--text);
+  font-size: 0.82rem;
+}

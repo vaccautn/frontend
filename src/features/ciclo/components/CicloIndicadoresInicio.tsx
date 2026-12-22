@@ -29,11 +29,11 @@ export function CicloIndicadoresInicio({ totalAnimales, totalLotes, loadingLotes
   );
 
   if (error || !detalle) {
-    return <div className="ciclo__indicadores">{rodeo}</div>;
+    return <div className="ciclo__indicadores_inicio">{rodeo}</div>;
   }
   const { anterior } = detalle;
   if (!anterior) {
-    return <div className="ciclo__indicadores">{rodeo}</div>;
+    return <div className="ciclo__indicadores_inicio">{rodeo}</div>;
   }
 
   const { prenez, cc_preservicio } = anterior;
@@ -42,7 +42,7 @@ export function CicloIndicadoresInicio({ totalAnimales, totalLotes, loadingLotes
 
   if (total === 0) {
     return (
-      <div className="ciclo__indicadores">
+      <div className="ciclo__indicadores_inicio">
         <Indicador titulo="Eficiencia de preñez" valor="—" pie={`Sin datos · ${subtitulo}`} />
         <Indicador titulo="Vacas evaluadas (CC)" valor="—" pie={`Sin datos · ${subtitulo}`} />
         {rodeo}
@@ -54,7 +54,7 @@ export function CicloIndicadoresInicio({ totalAnimales, totalLotes, loadingLotes
   const pctEvaluadas = Math.round((cc_preservicio.evaluaciones / total) * 100);
 
   return (
-    <div className="ciclo__indicadores">
+    <div className="ciclo__indicadores_inicio">
       <Indicador
         titulo="Eficiencia de preñez"
         valor={`${pctPrenez}%`}
