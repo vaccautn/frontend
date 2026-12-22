@@ -45,7 +45,7 @@
 
 .ciclo__indicadores {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -56,7 +56,7 @@
   padding: 16px 18px;
   border-radius: var(--radius-lg);
   background: var(--card-bg);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
 }
 
 .ciclo-indicador__titulo {
@@ -129,8 +129,12 @@
   gap: 12px;
 }
 
+/* Sin scroll: la pista (minmax(0, 1fr) en .ciclo-linea__fila) ya se achica
+ * sola al ancho disponible. "hidden" (no "auto") de paso absorbe el medio
+ * píxel de redondeo que a veces se cuela en los porcentajes de las fechas,
+ * sin que aparezca una barra de scroll por eso. */
 .ciclo-linea__scroll {
-  overflow-x: auto;
+  overflow-x: hidden;
 }
 
 .ciclo-linea__grilla {
@@ -138,7 +142,6 @@
   --carril-alto: 14px;
   --pad: 14px;
   position: relative;
-  min-width: 680px;
 }
 
 .ciclo-linea__fila {
@@ -181,7 +184,7 @@
   justify-content: center;
   min-width: 0;
   padding: 6px 10px 6px 0;
-  background: var(--card-bg);
+
   color: var(--text);
   font-size: 0.76rem;
   text-decoration: none;
@@ -193,9 +196,10 @@
   align-items: center;
   gap: 6px;
   overflow: hidden;
-  color: var(--text-h);
+  color: var(--text);
   font-size: 0.86rem;
   text-overflow: ellipsis;
+  transition: color 160ms var(--ease-out);
 }
 
 .ciclo-linea__etiqueta > span {
@@ -207,9 +211,18 @@ a.ciclo-linea__etiqueta:hover strong {
   text-decoration: underline;
 }
 
-.ciclo-linea__fila--actual .ciclo-linea__etiqueta,
+/* Fuera de la etapa en curso (que ya se destaca en verde), el nombre de la
+ * etapa va más claro y recién se oscurece al pasar el mouse. */
+.ciclo-linea__fila:not(.ciclo-linea__fila--actual)
+  .ciclo-linea__etiqueta:hover
+  strong {
+  color: var(--text-h);
+}
+
+/* Solo el título se destaca; la fecha/estado de la fila actual queda igual
+ * que en las demás filas. */
 .ciclo-linea__fila--actual .ciclo-linea__etiqueta strong {
-  color: var(--verde-vacca);
+  color: var(--verde-bosque);
 }
 
 .ciclo-linea__fila--actual .ciclo-linea__etiqueta strong::before {
@@ -368,7 +381,6 @@ a.ciclo-linea__banda:focus-visible,
 
   .ciclo-linea__grilla {
     --pad: 8px;
-    min-width: 0;
     padding-right: 14px;
   }
 
@@ -613,10 +625,7 @@ a.ciclo-linea__banda:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 22px 24px 18px;
-  border-radius: var(--radius-lg);
-  background: var(--card-bg);
-  box-shadow: var(--shadow-card);
+  padding: 1.75rem 2.5rem 0;
 }
 
 .ciclo-banda__cabecera {
@@ -639,7 +648,8 @@ a.ciclo-linea__banda:focus-visible,
 }
 
 .ciclo-banda__nombre h1 {
-  margin: 4px 0 0;
+  font-size: 28px;
+  font-weight: 800;
 }
 
 .ciclo-banda__chip {
@@ -665,6 +675,7 @@ a.ciclo-linea__banda:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  padding: 0 2.5rem 2.5rem;
 }
 
 .ciclo-volver {
@@ -683,10 +694,13 @@ a.ciclo-linea__banda:focus-visible,
 
 /* ── Pestañas del ciclo: texto con subrayado, sutiles. La etapa en curso
  * lleva un punto verde; la elegida, el subrayado oscuro. ── */
+/* Se escapa del padding de .ciclo-banda para que el border-bottom llegue de
+ * punta a punta del contenedor, como .rodeo-tabs. */
 .ciclo-tabs {
   display: flex;
   gap: 4px;
-  margin: 0 -4px;
+  margin: 0 -2.5rem;
+  padding: 0 2.5rem;
   overflow-x: auto;
   border-bottom: 1px solid var(--border);
   scrollbar-width: none;
@@ -931,6 +945,11 @@ a.ciclo-linea__banda:focus-visible,
     padding: 14px 16px;
   }
 
+  .ciclo-tabs {
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+
   .ciclo-corta {
     flex-direction: column;
     align-items: stretch;
@@ -973,7 +992,7 @@ a.ciclo-linea__banda:focus-visible,
   padding: 20px 22px;
   border-radius: var(--radius-lg);
   background: var(--card-bg);
-  box-shadow: var(--shadow-raised);
+  border: 1px solid var(--border);
 }
 
 .ciclo-paso--neutro {
@@ -1156,9 +1175,6 @@ a.ciclo-linea__banda:focus-visible,
 }
 
 /* ── Detalle de sesión ───────────────────────────────────────────────── */
-
-
-
 
 .ciclo__eyebrow button {
   display: inline;
@@ -1606,7 +1622,9 @@ a.ciclo-linea__banda:focus-visible,
   padding: 20px 22px;
   border-radius: var(--radius-lg);
   background: var(--card-bg);
-  box-shadow: var(--shadow-card), inset 0 0 0 2px var(--verde-vacca);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 0 0 2px var(--verde-vacca);
 }
 
 .definir-servicio header h2 {
@@ -1783,68 +1801,6 @@ a.ciclo-linea__banda:focus-visible,
 .animal-ciclos tbody th a:hover {
   text-decoration: underline;
 }
-
-/* ── Resumen en Inicio ──────────────────────────────────────────────────── */
-
-.ciclo-mini {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ciclo-mini__etapa {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--card-bg);
-  box-shadow: var(--shadow-tile);
-  font-size: 0.82rem;
-  color: var(--text);
-}
-
-.ciclo-mini__etapa strong {
-  color: var(--text-h);
-  font-size: 0.92rem;
-}
-
-.ciclo-mini__etapa--actual {
-  box-shadow: var(--shadow-tile), inset 0 0 0 2px var(--verde-vacca);
-}
-
-.ciclo-mini__etapa--pasada {
-  background: var(--tile-bg);
-  box-shadow: none;
-  opacity: 0.8;
-}
-
-.ciclo-mini__estado {
-  color: var(--verde-vacca);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.ciclo-mini__etapa--proxima .ciclo-mini__estado {
-  color: var(--marron-cuero);
-}
-
-.ciclo-mini__cuando {
-  color: var(--marron-cuero);
-  font-weight: 700;
-}
-
-@media (max-width: 900px) {
-  .ciclo-mini {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 
 /* Lo que se carga desde el próximo paso (un parto, por ejemplo) va adentro
  * de la tarjeta, de punta a punta. */

@@ -1,8 +1,8 @@
 .inicio {
   display: flex;
   flex-direction: column;
-  gap: 2.75rem;
-  padding: 1.7rem 2.5rem;
+  gap: 1.5rem;
+  padding: 1.75rem 2.5rem;
 }
 
 .inicio__header h1 {
@@ -49,26 +49,38 @@
   gap: 1rem;
 }
 
+.col-left-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Ciclo (más ancho, por el Gantt) junto a las Acciones recomendadas. */
+.inicio__ciclo-acciones {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.inicio__acciones-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (max-width: 1100px) {
+  .inicio__ciclo-acciones {
+    grid-template-columns: 1fr;
+  }
+}
+
 .inicio__vacio {
   padding: 2.5rem 2rem;
   border-radius: var(--radius-lg);
   background: rgba(23, 38, 28, 0.035);
   color: var(--text);
   text-align: center;
-}
-
-/* Las tarjetas se elevan al pasar el mouse (solo con mouse, no en touch). */
-@media (hover: hover) {
-  .inicio .rodeo-dashboard-full__card {
-    transition:
-      transform 220ms var(--ease-out),
-      box-shadow 220ms var(--ease-out);
-  }
-
-  .inicio .rodeo-dashboard-full__card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-raised);
-  }
 }
 
 @media (max-width: 900px) {

@@ -93,7 +93,7 @@ export function CicloPage() {
   const enCurso =
     diaDe(ciclo.fecha_inicio) <= diaDe(hoy) &&
     diaDe(hoy) <= diaDe(ciclo.fecha_tacto);
-  const futuro = diaDe(hoy) < diaDe(ciclo.fecha_inicio);
+  // const futuro = diaDe(hoy) < diaDe(ciclo.fecha_inicio);
   const etapaActual = detalle.etapas.find(
     (e) => estadoEtapa(e.desde, e.hasta, hoy) === "actual",
   );
@@ -112,10 +112,6 @@ export function CicloPage() {
           <div className="ciclo-banda__texto">
             <div className="ciclo-banda__nombre">
               <h1>{nombreCiclo(ciclo.anio)}</h1>
-              <span
-                className={`ciclo-banda__chip${enCurso ? " ciclo-banda__chip--actual" : ""}`}>
-                {enCurso ? "Ciclo actual" : futuro ? "Próximo" : "Terminado"}
-              </span>
             </div>
             <p className="ciclo__meta">
               {formatRangoConAnio(ciclo.fecha_inicio, ciclo.fecha_tacto)}

@@ -1,56 +1,76 @@
 import { RecordatoriosDestete } from "@/features/animales/components/RecordatoriosDestete";
 import { CicloResumenInicio } from "@/features/ciclo/components/CicloResumenInicio";
-import { useEffect, useMemo, useState } from "react";
+import { CicloIndicadoresInicio } from "@/features/ciclo/components/CicloIndicadoresInicio";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Button } from "@chakra-ui/react";
-import { IconArrowRight } from "@tabler/icons-react";
+import { Box } from "@chakra-ui/react";
 import { getStoredUser } from "@/features/auth";
 import { useMapaLotes } from "@/features/mapa/hooks/useMapaLotes";
 import { useRecomendaciones } from "@/features/mapa/hooks/useRecomendaciones";
 import { useAnimalesDashboard } from "@/features/animales/hooks/useAnimalesDashboard";
-import { useVacasPrenadas } from "@/features/animales/hooks/useVacasPrenadas";
 import { DashboardHistograma } from "@/features/animales/components/dashboard/DashboardHistograma";
-import { DashboardEvolucion } from "@/features/animales/components/dashboard/DashboardEvolucion";
+import { DashboardCategorias } from "@/features/animales/components/dashboard/DashboardCategorias";
 import { RodeoLoteSelector } from "@/features/rodeo/components/DashboardCompleto/RodeoLoteSelector";
-import { RodeoResumenCompacto } from "@/features/rodeo/components/Resumen/RodeoResumenCompacto";
-import { RodeoMovimientosCard } from "@/features/rodeo/components/Resumen/RodeoMovimientosCard";
-import { SesionDashboard } from "@/features/sesiones/components/dashboard/SesionDashboard";
-import { useSesionDashboard } from "@/features/sesiones/hooks/useSesionDashboard";
-import { getSesionesConResumen } from "@/features/sesiones/services/sesionesService";
-import type { SesionCapturaConResumen } from "@/features/sesiones/types";
-import { getRecomendacionesSesion } from "@/features/recomendaciones/services/recomendacionesService";
-import type { AptitudVaca } from "@/features/recomendaciones/types";
-import { formatEventDate } from "@/utils/localDateTime";
+import { RodeoMinimapa } from "@/features/rodeo/components/DashboardCompleto/RodeoMinimapa";
+import { AccionesRecomendadas } from "@/features/dashboard/components/AccionesRecomendadas";
 import "@/features/rodeo/rodeo.css";
-import "@/features/sesiones/components/sesiones.css";
 import "./inicio.css";
 
-/** Inicio: dónde está el ciclo reproductivo, las estadísticas generales del
- * rodeo y las de la última sesión de evaluación cerrada. */
+/** Inicio: dónde está el ciclo reproductivo, las acciones recomendadas con
+ * el minimapa del campo, y las estadísticas generales del rodeo. */
 export function InicioPage() {
   const user = getStoredUser();
   const navigate = useNavigate();
 
-  const { features } = useMapaLotes();
+  const { features, loading: loadingLotes } = useMapaLotes();
   const {
     movimientos,
     loading: cargandoMovimientos,
     refetch: refetchMovimientos,
   } = useRecomendaciones();
 
-  const [loteId, setLoteId] = useState<number | null>(null);
+  // Cada tarjeta tiene su propio filtro de lote: elegir uno en "Distribución
+  // de CC" no tiene que mover el de "Distribución por categoría", y
+  // viceversa. El minimapa sigue atado al de CC (ya lo acompañaba antes).
+  const [loteIdHistograma, setLoteIdHistograma] = useState<number | null>(null);
+  const [loteIdCategorias, setLoteIdCategorias] = useState<number | null>(null);
   const lotes = useMemo(() => features.map((f) => f.properties), [features]);
-  const lote = lotes.find((l) => l.id === loteId) ?? null;
-  const totalHa = lotes.reduce((suma, l) => suma + (l.superficie_ha ?? 0), 0);
   const totalAnimales = lotes.reduce(
     (suma, l) => suma + l.cantidad_animales,
     0,
   );
 
+  // Suma la cuenta de animales por categoría que cada lote ya trae de
+  // /lotes/mapa — sin pedir nada nuevo al backend. Si hay un lote elegido en
+  // esta tarjeta, se filtra a ese solo.
+  const lotesParaCategorias = useMemo(
+    () =>
+      loteIdCategorias === null
+        ? lotes
+        : lotes.filter((l) => l.id === loteIdCategorias),
+    [lotes, loteIdCategorias],
+  );
+  const distribucionCategorias = useMemo(() => {
+    const totales = new Map<string, number>();
+    for (const l of lotesParaCategorias) {
+      for (const [categoria, cantidad] of Object.entries(
+        l.animales_por_categoria,
+      )) {
+        totales.set(categoria, (totales.get(categoria) ?? 0) + cantidad);
+      }
+    }
+    return [...totales.entries()].map(([categoria, cantidad]) => ({
+      categoria,
+      cantidad,
+    }));
+  }, [lotesParaCategorias]);
+  const totalAnimalesCategorias = lotesParaCategorias.reduce(
+    (suma, l) => suma + l.cantidad_animales,
+    0,
+  );
+
   const { data: dashboard, loading: loadingDashboard } =
-    useAnimalesDashboard(loteId);
-  const { count: vacasPrenadas, loading: loadingVacasPrenadas } =
-    useVacasPrenadas(loteId);
+    useAnimalesDashboard(loteIdHistograma);
 
   // El histograma agrega evaluaciones de cualquier mes; el semáforo se
   // resuelve con el mes de la evaluación más reciente.
@@ -59,17 +79,6 @@ export function InicioPage() {
     evolucion.length > 0
       ? `${evolucion[evolucion.length - 1].periodo}-01`
       : new Date().toISOString();
-
-  const [ultimaSesion, setUltimaSesion] =
-    useState<SesionCapturaConResumen | null>(null);
-  const [cargandoSesiones, setCargandoSesiones] = useState(true);
-  const [errorSesiones, setErrorSesiones] = useState("");
-  useEffect(() => {
-    getSesionesConResumen({ estado: "CERRADA", limit: 1 })
-      .then(({ items }) => setUltimaSesion(items[0] ?? null))
-      .catch(() => setErrorSesiones("No se pudo cargar la última sesión."))
-      .finally(() => setCargandoSesiones(false));
-  }, []);
 
   const hoy = new Date().toLocaleDateString("es-AR", {
     weekday: "long",
@@ -85,121 +94,63 @@ export function InicioPage() {
         <h1>{user ? `Hola, ${user.nombre}` : "Inicio"}</h1>
       </header>
 
-      <CicloResumenInicio />
-
-      <section className="inicio__seccion" aria-labelledby="inicio-rodeo">
-        <div className="inicio__seccion-header">
-          <h2 id="inicio-rodeo">Rodeo</h2>
-          <RodeoLoteSelector
-            lotes={lotes}
-            loteSeleccionadoId={loteId}
+      <div className="inicio__ciclo-acciones">
+        <div className="col-left-dashboard">
+          <CicloIndicadoresInicio
             totalAnimales={totalAnimales}
-            onSelect={setLoteId}
-          />
-        </div>
-
-        <div className="inicio__rodeo">
-          <RodeoResumenCompacto
-            lote={lote}
             totalLotes={lotes.length}
-            totalHa={totalHa}
-            dashboard={dashboard}
-            loadingDashboard={loadingDashboard}
-            vacasPrenadas={vacasPrenadas}
-            loadingVacasPrenadas={loadingVacasPrenadas}
+            loadingLotes={loadingLotes}
           />
-          <RodeoMovimientosCard
+          <CicloResumenInicio />
+          <section className="inicio__seccion">
+            <div className="inicio__rodeo">
+              <Box className="rodeo-dashboard-full__card">
+                <DashboardHistograma
+                  histograma={dashboard?.histograma ?? []}
+                  loading={loadingDashboard}
+                  fecha={fechaReferencia}
+                  accesorio={
+                    <RodeoLoteSelector
+                      lotes={lotes}
+                      loteSeleccionadoId={loteIdHistograma}
+                      totalAnimales={totalAnimales}
+                      onSelect={setLoteIdHistograma}
+                    />
+                  }
+                />
+              </Box>
+              <Box className="rodeo-dashboard-full__card">
+                <DashboardCategorias
+                  distribucion={distribucionCategorias}
+                  total={totalAnimalesCategorias}
+                  loading={loadingLotes}
+                  accesorio={
+                    <RodeoLoteSelector
+                      lotes={lotes}
+                      loteSeleccionadoId={loteIdCategorias}
+                      totalAnimales={totalAnimales}
+                      onSelect={setLoteIdCategorias}
+                    />
+                  }
+                />
+              </Box>
+            </div>
+          </section>
+        </div>
+        <div className="inicio__acciones-col">
+          <RodeoMinimapa
+            features={features}
+            loteSeleccionadoId={loteIdHistograma}
+            onLoteClick={setLoteIdHistograma}
+            onAbrirMapa={() => navigate("/mapa")}
+          />
+          <AccionesRecomendadas
             movimientos={movimientos}
-            loading={cargandoMovimientos}
-            onRefrescar={refetchMovimientos}
+            loadingMovimientos={cargandoMovimientos}
+            onRefrescarMovimientos={refetchMovimientos}
           />
-          <Box className="rodeo-dashboard-full__card">
-            <DashboardHistograma
-              histograma={dashboard?.histograma ?? []}
-              loading={loadingDashboard}
-              fecha={fechaReferencia}
-            />
-          </Box>
-          <Box className="rodeo-dashboard-full__card">
-            <DashboardEvolucion
-              evolucion={evolucion}
-              loading={loadingDashboard}
-            />
-          </Box>
         </div>
-      </section>
-
-      <section className="inicio__seccion" aria-labelledby="inicio-sesion">
-        <div className="inicio__seccion-header">
-          <div>
-            <h2 id="inicio-sesion">Última sesión de evaluación</h2>
-            {ultimaSesion && (
-              <p className="inicio__seccion-meta">
-                {formatEventDate(ultimaSesion.fecha_inicio)} ·{" "}
-                {ultimaSesion.evaluaciones_count}{" "}
-                {ultimaSesion.evaluaciones_count === 1
-                  ? "evaluación"
-                  : "evaluaciones"}
-              </p>
-            )}
-          </div>
-          {ultimaSesion && (
-            <Button
-              variant="outline"
-              bg="var(--panel)"
-              onClick={() => navigate(`/sesiones/${ultimaSesion.id}`)}
-            >
-              Ver sesión
-              <IconArrowRight size={16} stroke={1.75} />
-            </Button>
-          )}
-        </div>
-
-        {cargandoSesiones && <p className="inicio__vacio">Cargando…</p>}
-        {errorSesiones && (
-          <p className="status-message error">{errorSesiones}</p>
-        )}
-        {!cargandoSesiones && !errorSesiones && !ultimaSesion && (
-          <p className="inicio__vacio">Todavía no hay sesiones cerradas.</p>
-        )}
-        {ultimaSesion && <UltimaSesionDashboard sesion={ultimaSesion} />}
-      </section>
+      </div>
     </section>
-  );
-}
-
-/** Mismo dashboard que el detalle de la sesión, con las vacas que todavía
- * tienen una recomendación pendiente. */
-function UltimaSesionDashboard({
-  sesion,
-}: {
-  sesion: SesionCapturaConResumen;
-}) {
-  const dashboard = useSesionDashboard(sesion.id);
-  const [pendientes, setPendientes] = useState<AptitudVaca[]>([]);
-  const [cargandoPendientes, setCargandoPendientes] = useState(true);
-
-  useEffect(() => {
-    getRecomendacionesSesion(sesion.id)
-      .then((vacas) =>
-        setPendientes(
-          vacas.filter((vaca) =>
-            vaca.recomendaciones.some((r) => r.estado === "PENDIENTE"),
-          ),
-        ),
-      )
-      .catch(() => setPendientes([]))
-      .finally(() => setCargandoPendientes(false));
-  }, [sesion.id]);
-
-  return (
-    <SesionDashboard
-      data={dashboard.data}
-      loading={dashboard.loading}
-      error={dashboard.error}
-      fecha={sesion.fecha_inicio}
-      requierenMedida={pendientes}
-      requierenMedidaLoading={cargandoPendientes}
-    />
   );
 }
