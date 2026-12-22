@@ -46,7 +46,7 @@ backend. El navegador solo se comunica con la API autenticada; no sube archivos
 directamente a IA ni a R2.
 
 1. Registrá y ordená los ingresos de los animales en la sesión.
-2. Elegí un archivo MP4 o MOV de hasta 50 MiB y enviá el video.
+2. Elegí un archivo MP4, MOV o WEBM de hasta 50 MiB (o grabá con la cámara) y enviá el video.
 3. La interfaz muestra el estado actual con un mensaje breve y una barra de
    progreso indeterminada; al completar, confirma que los resultados están en
    la sesión. Si la conexión se interrumpe durante el envío, volvé a seleccionar

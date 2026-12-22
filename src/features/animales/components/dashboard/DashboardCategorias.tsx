@@ -30,14 +30,7 @@ export function DashboardCategorias({
     <Box>
       <div className="rodeo-dashboard-full__card-header">
         <div>
-          <Text
-            as="h2"
-            fontSize="0.78rem"
-            fontWeight="700"
-            textTransform="uppercase"
-            letterSpacing="0.03em"
-            color="var(--text)"
-            mb="1">
+          <Text as="h2" fontSize="1.15rem" fontWeight="700" color="var(--text-h)" mb="1">
             Distribución por categoría
           </Text>
           <Text fontSize="0.74rem" color="var(--text)" mb="2">

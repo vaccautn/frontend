@@ -40,6 +40,7 @@ export interface PaginatedSesionesResumenResponse {
 
 export interface SesionCapturaCreatePayload {
   fecha_inicio?: string;
+  momento?: MomentoSesion;
 }
 
 export interface SesionCapturaUpdatePayload {

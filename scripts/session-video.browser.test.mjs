@@ -245,7 +245,7 @@ async function openSessionPage(fixture) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${baseUrl}/sesiones/${sesion.id}/cargar`);
-  await page.getByRole("heading", { name: "Cargar video" }).waitFor();
+  await page.getByRole("heading", { name: "Video de la manga" }).waitFor();
   return { context, page, errors };
 }
 
@@ -291,7 +291,7 @@ test("discard confirmation can be cancelled; confirmed discard enables file inpu
   fixture.analysisItems = [mismatchJob()];
   const { page } = await openRecoveryTest(t, fixture);
   const discard = page.getByRole("button", { name: "Descartar análisis y cargar otro video" });
-  const input = page.getByLabel("Archivo MP4 o MOV (máximo 50 MiB)");
+  const input = page.getByLabel("Elegí o arrastrá un video (MP4, MOV o WEBM, máximo 50 MiB)");
   await discard.waitFor();
   assert.equal(await input.isDisabled(), true);
   await page.getByText("Ingresos esperados: 1. Pasajes detectados: 0.", { exact: false }).waitFor();
@@ -311,7 +311,7 @@ test("discard confirmation can be cancelled; confirmed discard enables file inpu
   await input.setInputFiles({ name: "replacement.mp4", mimeType: "video/mp4", buffer: Buffer.from("synthetic-valid-video") });
   const accepted = page.waitForResponse((response) =>
     response.request().method() === "POST" && response.url().endsWith("/analisis-video"));
-  await page.getByRole("button", { name: "Enviar video", exact: true }).click();
+  await page.getByRole("button", { name: "Enviar video y analizar", exact: true }).click();
   const acceptedResponse = await accepted;
   assert.equal(acceptedResponse.status(), 202);
   assert.notEqual((await acceptedResponse.json()).id, "analysis-browser-1");
@@ -350,7 +350,7 @@ test("legacy discard 409 preserves a manual dialog edited while the response is 
   assert.equal(fixture.uploads.length, 0);
   await dialog.getByRole("button", { name: "Cerrar", exact: true }).click();
   await page.getByRole("alert").filter({ hasText: "requiere una revisión manual auditada" }).waitFor();
-  assert.equal(await page.getByLabel("Archivo MP4 o MOV (máximo 50 MiB)").isDisabled(), true);
+  assert.equal(await page.getByLabel("Elegí o arrastrá un video (MP4, MOV o WEBM, máximo 50 MiB)").isDisabled(), true);
 });
 
 test("discard refresh failure remains visible and explicit recovery preserves a manual draft", { timeout: 30000 }, async (t) => {
@@ -365,7 +365,7 @@ test("discard refresh failure remains visible and explicit recovery preserves a 
   await retry.waitFor();
   assert.ok(fixture.entriesRequests > initialRequests);
   assert.equal(fixture.discards, 1);
-  assert.equal(await page.getByLabel("Archivo MP4 o MOV (máximo 50 MiB)").isDisabled(), false);
+  assert.equal(await page.getByLabel("Elegí o arrastrá un video (MP4, MOV o WEBM, máximo 50 MiB)").isDisabled(), false);
   fixture.failEntries = false;
   const recovered = page.waitForResponse((response) => response.url().endsWith("/entradas") && response.ok());
   await retry.click();
@@ -393,7 +393,7 @@ test("restricted terminal mismatch offers owner cancellation guidance, not impos
   assert.equal(await page.getByRole("button", { name: "Resolver error" }).count(), 0);
   assert.equal(await page.getByRole("button", { name: "Descartar análisis y cargar otro video" }).count(), 0);
   assert.equal(await page.getByRole("button", { name: "Reintentar", exact: true }).count(), 0);
-  assert.equal(await page.getByLabel("Archivo MP4 o MOV (máximo 50 MiB)").isDisabled(), true);
+  assert.equal(await page.getByLabel("Elegí o arrastrá un video (MP4, MOV o WEBM, máximo 50 MiB)").isDisabled(), true);
   assert.equal(await page.getByText("Ingresos esperados:", { exact: false }).count(), 0);
   await page.getByRole("button", { name: "Eliminar sesión", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Cancelar", exact: true }).click();
@@ -420,7 +420,7 @@ test("exhausted import renders terminal recovery actions without an active progr
   assert.equal(await page.getByRole("button", { name: "Resolver error", exact: true }).isVisible(), true);
   assert.equal(await page.getByRole("button", { name: "Descartar análisis y cargar otro video" }).count(), 0);
   assert.equal(await page.locator(".analisis-video").getByRole("progressbar").count(), 0);
-  assert.equal(await page.getByLabel("Archivo MP4 o MOV (máximo 50 MiB)").isDisabled(), true);
+  assert.equal(await page.getByLabel("Elegí o arrastrá un video (MP4, MOV o WEBM, máximo 50 MiB)").isDisabled(), true);
   assert.equal(fixture.entriesValue, 3);
 });
 
@@ -444,8 +444,8 @@ test("la vista real recupera la clave del servidor y conserva el formulario dura
 
   await page.evaluate(() => sessionStorage.clear());
   await page.reload();
-  await page.getByRole("heading", { name: "Cargar video" }).waitFor();
-  const videoInput = page.getByLabel("Archivo MP4 o MOV (máximo 50 MiB)");
+  await page.getByRole("heading", { name: "Video de la manga" }).waitFor();
+  const videoInput = page.getByLabel("Elegí o arrastrá un video (MP4, MOV o WEBM, máximo 50 MiB)");
   await videoInput.setInputFiles({
     name: "wrong.mp4",
     mimeType: "video/mp4",
@@ -506,7 +506,7 @@ test("la vista real recupera la clave del servidor y conserva el formulario dura
     buffer: Buffer.from("synthetic-valid-video"),
   });
   assert.match(await videoInput.inputValue(), /despues-de-resultados\.mp4$/);
-  const sendButton = page.getByRole("button", { name: "Enviar video", exact: true });
+  const sendButton = page.getByRole("button", { name: "Enviar video y analizar", exact: true });
   assert.equal(await sendButton.isDisabled(), true);
   assert.equal(fixture.uploads.length, uploadCountAfterAppliedResults);
   assert.equal(await page.getByText("Se usa el orden guardado por el servidor", { exact: false }).count(), 0);
@@ -525,7 +525,7 @@ test("el trabajo restringido se puede resolver sin exponer snapshot ni habilitar
   });
   await page.getByText("Este análisis conserva su estado, pero el acceso a sus datos fue revocado.", { exact: false }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Reintentar" }).count(), 0);
-  assert.equal(await page.getByLabel("Archivo MP4 o MOV (máximo 50 MiB)").isDisabled(), true);
+  assert.equal(await page.getByLabel("Elegí o arrastrá un video (MP4, MOV o WEBM, máximo 50 MiB)").isDisabled(), true);
   const resolvedResponse = page.waitForResponse((response) =>
     response.request().method() === "POST" && response.url().endsWith("/resolve"),
   );
@@ -559,7 +559,7 @@ test("la admisión incierta restringida se abandona explícitamente y libera con
     { exact: false },
   );
   await restrictedNotice.waitFor();
-  assert.equal(await page.getByLabel("Archivo MP4 o MOV (máximo 50 MiB)").isDisabled(), true);
+  assert.equal(await page.getByLabel("Elegí o arrastrá un video (MP4, MOV o WEBM, máximo 50 MiB)").isDisabled(), true);
   assert.equal(await page.getByRole("button", { name: "Reintentar" }).count(), 0);
 
   const resolvedResponse = page.waitForResponse((response) =>
@@ -576,7 +576,7 @@ test("la admisión incierta restringida se abandona explícitamente y libera con
   assert.equal((await refreshedList).status(), 200);
   await restrictedNotice.waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "Resolver error" }).waitFor({ state: "hidden" });
-  assert.equal(await page.getByLabel("Archivo MP4 o MOV (máximo 50 MiB)").isDisabled(), false);
+  assert.equal(await page.getByLabel("Elegí o arrastrá un video (MP4, MOV o WEBM, máximo 50 MiB)").isDisabled(), false);
   assert.equal(fixture.resolutions, 1);
 });
 
