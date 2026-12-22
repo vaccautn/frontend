@@ -18,6 +18,16 @@ export const RodeoPotreroDetalle = lazy(() =>
     default: module.RodeoPotreroDetalle,
   })),
 );
+export const RodeoPotreroInfo = lazy(() =>
+  import("@/features/rodeo/components/DashboardCompleto/RodeoPotreroInfo").then((module) => ({
+    default: module.RodeoPotreroInfo,
+  })),
+);
+export const RodeoPotreroAnimales = lazy(() =>
+  import("@/features/rodeo/components/DashboardCompleto/RodeoPotreroAnimales").then((module) => ({
+    default: module.RodeoPotreroAnimales,
+  })),
+);
 export const RodeoMapaPage = lazy(() =>
   import("@/pages/RodeoMapaPage").then((module) => ({
     default: module.RodeoMapaPage,

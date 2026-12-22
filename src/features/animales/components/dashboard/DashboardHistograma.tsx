@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Box, Text } from "@chakra-ui/react";
 import {
   BarChart,
@@ -20,6 +21,8 @@ type Props = {
   // Fecha de referencia para resolver el nivel de alerta (mes-dependiente),
   // igual que en las tablas — ver ccColor.ts.
   fecha: string;
+  // Selector de lote u otro control que acompaña al título (lo ubica quien usa el gráfico).
+  accesorio?: ReactNode;
 };
 
 const NIVEL_COLORS = NIVEL_CC_HEX;
@@ -27,7 +30,12 @@ const NIVEL_COLORS = NIVEL_CC_HEX;
 const GRID_COLOR = "#dfe4dc"; // --border
 const TICK_COLOR = "#59645c"; // --text
 
-export function DashboardHistograma({ histograma, loading, fecha }: Props) {
+export function DashboardHistograma({
+  histograma,
+  loading,
+  fecha,
+  accesorio,
+}: Props) {
   const allZero = histograma.every((b) => b.cantidad === 0);
   const maxCantidad = Math.max(...histograma.map((b) => b.cantidad), 0);
   // Ticks enteros (no tiene sentido mostrar "2.5 animales"); con pocos
@@ -41,18 +49,24 @@ export function DashboardHistograma({ histograma, loading, fecha }: Props) {
 
   return (
     <Box>
-      <Text
-        fontSize="0.78rem"
-        fontWeight="700"
-        textTransform="uppercase"
-        letterSpacing="0.03em"
-        color="var(--text)"
-        mb="1">
-        Distribución por calificación
-      </Text>
-      <Text fontSize="0.74rem" color="var(--text)" mb="2">
-        Cantidad de animales evaluados por condición corporal (CC)
-      </Text>
+      <div className="rodeo-dashboard-full__card-header">
+        <div>
+          <Text
+            as="h2"
+            fontSize="0.78rem"
+            fontWeight="700"
+            textTransform="uppercase"
+            letterSpacing="0.03em"
+            color="var(--text)"
+            mb="1">
+            Distribución de CC
+          </Text>
+          <Text fontSize="0.74rem" color="var(--text)" mb="2">
+            Cantidad de animales evaluados por condición corporal (CC)
+          </Text>
+        </div>
+        {accesorio}
+      </div>
 
       {allZero || loading ? (
         <Text fontSize="0.88rem" color="var(--text)" textAlign="center" py="6">

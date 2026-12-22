@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MovimientoAnimales } from "@/features/animales/components/MovimientoAnimales";
 import { Paginador } from "@/components/ui/Paginador";
 import type { CcAnimal } from "@/features/animales/components/AnimalesTabla";
+import { usePotreroDetalleContexto } from "@/features/lotes/contexto";
 import type { LoteOption } from "@/features/lotes/types";
 import { getAnimalesPagina } from "@/features/animales/services/animalesService";
 import { AnimalesFiltros } from "@/features/animales/components/AnimalesFiltros";
@@ -12,17 +13,12 @@ import type { Animal, CategoriaAnimal, EstadoFiltro } from "@/features/animales/
 const TAMANO_PAGINA = 20;
 const DEBOUNCE_MS = 300;
 
-type Props = {
-  /** Potrero fijo: esta vista es el detalle de UN potrero, no hace falta
-   * selector para cambiar a otro (a diferencia de la vieja tab "Animales"). */
-  loteId: number;
-  lotesOptions: LoteOption[];
-  loadingLotes: boolean;
-};
-
 /** Tabla de animales de un potrero puntual (con filtros, movimiento masivo
- * a otro potrero y paginación) — el contenido del detalle de un potrero. */
-export function RodeoPotreroAnimales({ loteId, lotesOptions, loadingLotes }: Props) {
+ * a otro potrero y paginación) — el contenido de la tab "Animales" del
+ * detalle de un potrero. Potrero fijo: no hace falta selector para cambiar
+ * a otro (a diferencia de la vieja tab "Animales" de nivel superior). */
+export function RodeoPotreroAnimales() {
+  const { loteId, lotesOptions, loadingLotes } = usePotreroDetalleContexto();
   const [busquedaCaravana, setBusquedaCaravana] = useState("");
   const [busquedaCaravanaDebounced, setBusquedaCaravanaDebounced] = useState("");
   const [categoriaLote, setCategoriaLote] = useState<CategoriaAnimal | null>(null);

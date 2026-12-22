@@ -1,4 +1,4 @@
-import { RegisterPage, InicioPage, RodeoPage, RodeoMapa, RodeoPotreroDetalle, RodeoMapaPage, RodeoMapaAnimales, RodeoMapaCultivos, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, ImportarAnimalesPage, LandingPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloSesion, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage, ActividadPage } from "./LazyPages";
+import { RegisterPage, InicioPage, RodeoPage, RodeoMapa, RodeoPotreroDetalle, RodeoPotreroInfo, RodeoPotreroAnimales, RodeoMapaPage, RodeoMapaAnimales, RodeoMapaCultivos, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, ImportarAnimalesPage, LandingPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloSesion, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage, ActividadPage } from "./LazyPages";
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { ErrorPage } from "@/pages/ErrorPage";
@@ -68,7 +68,14 @@ export const router = createBrowserRouter([
                   { path: "historial", element: <ActividadPage /> },
                 ],
               },
-              { path: "/potreros/:loteId", element: <RodeoPotreroDetalle /> },
+              {
+                path: "/potreros/:loteId",
+                element: <RodeoPotreroDetalle />,
+                children: [
+                  { index: true, element: <RodeoPotreroInfo /> },
+                  { path: "animales", element: <RodeoPotreroAnimales /> },
+                ],
+              },
               { path: "/potreros/:loteId/carga-manual", element: <CargaTablaPage /> },
               { path: "/potreros/:loteId/importar", element: <ImportarAnimalesPage /> },
               {

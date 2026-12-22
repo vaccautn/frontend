@@ -1,0 +1,40 @@
+.dashboard-categorias__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dashboard-categorias__fila {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dashboard-categorias__encabezado {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.dashboard-categorias__encabezado small {
+  margin-left: 4px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.dashboard-categorias__barra {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--tile-bg);
+  overflow: hidden;
+}
+
+.dashboard-categorias__barra-relleno {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--verde-bosque);
+}
