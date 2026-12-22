@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Button, Dialog, Field, Input, Portal } from "@chakra-ui/react";
 import { toast } from "react-toastify";
 import { createLote } from "@/features/lotes/services/lotesService";
+import { setCultivoDeLote } from "@/features/lotes/services/cultivoLoteService";
 import type { LoteOption } from "@/features/lotes/types";
 import { CULTIVOS } from "@/features/lotes/constants";
 import {
@@ -33,7 +34,7 @@ export function CrearPotreroModal({ open, onClose, features, onCreado }: Props) 
   const [paso, setPaso] = useState<1 | 2>(1);
   const [nombre, setNombre] = useState("");
   const [categorias, setCategorias] = useState<string[]>([]);
-  const [cultivos, setCultivos] = useState<string[]>([]);
+  const [cultivo, setCultivo] = useState("");
   const [error, setError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [loteCreado, setLoteCreado] = useState<LoteOption | null>(null);
@@ -44,7 +45,7 @@ export function CrearPotreroModal({ open, onClose, features, onCreado }: Props) 
     setPaso(1);
     setNombre("");
     setCategorias([]);
-    setCultivos([]);
+    setCultivo("");
     setError("");
     setLoteCreado(null);
   };
@@ -63,12 +64,8 @@ export function CrearPotreroModal({ open, onClose, features, onCreado }: Props) 
     );
   };
 
-  const toggleCultivo = (cultivo: string) => {
-    setCultivos((actuales) =>
-      actuales.includes(cultivo)
-        ? actuales.filter((c) => c !== cultivo)
-        : [...actuales, cultivo],
-    );
+  const elegirCultivo = (valor: string) => {
+    setCultivo((actual) => (actual === valor ? "" : valor));
   };
 
   const handleContinuar = async (event: FormEvent<HTMLFormElement>) => {
@@ -89,10 +86,18 @@ export function CrearPotreroModal({ open, onClose, features, onCreado }: Props) 
         nombre: nombre.trim(),
         descripcion: "",
         categorias,
-        cultivos,
         usuario_administrador_id: user?.id ?? 0,
         activo: true,
       });
+      if (cultivo) {
+        try {
+          await setCultivoDeLote(nuevoLote.id, cultivo);
+        } catch {
+          toast.error(
+            `Potrero "${nuevoLote.nombre}" creado, pero no se pudo guardar su cultivo. Probá cargarlo de nuevo desde su detalle.`,
+          );
+        }
+      }
       setLoteCreado(nuevoLote);
       setPaso(2);
       onCreado();
@@ -157,14 +162,14 @@ export function CrearPotreroModal({ open, onClose, features, onCreado }: Props) 
                   </Field.Root>
 
                   <Field.Root>
-                    <Field.Label>Cultivos</Field.Label>
+                    <Field.Label>Cultivo</Field.Label>
                     <div className="lotes-drawer__categorias">
                       {CULTIVOS.map(({ value, label }) => (
                         <button
                           key={value}
                           type="button"
-                          className={`lotes-drawer__chip${cultivos.includes(value) ? " lotes-drawer__chip--activo" : ""}`}
-                          onClick={() => toggleCultivo(value)}>
+                          className={`lotes-drawer__chip${cultivo === value ? " lotes-drawer__chip--activo" : ""}`}
+                          onClick={() => elegirCultivo(value)}>
                           {label}
                         </button>
                       ))}

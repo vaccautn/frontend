@@ -4,6 +4,5 @@ export type LoteOption = {
   id: number;
   nombre: string;
   categorias: CategoriaAnimal[];
-  cultivos: string[];
   activo: boolean;
 };
