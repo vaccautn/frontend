@@ -1,27 +1,26 @@
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Avatar, Dialog, Menu, Portal, Tooltip } from "@chakra-ui/react";
 import {
-  Avatar,
-  Dialog,
-  IconButton,
-  Menu,
-  Portal,
-  Tooltip,
-} from "@chakra-ui/react";
-import {
-  IconCheck,
-  IconFence,
-  IconHistory,
+  IconAlertTriangle,
+  IconCalendarEvent,
   IconHome,
-  IconMenu2,
+  IconMap2,
+  IconSearch,
   IconSelector,
   IconSettings,
   IconLogout,
   IconMail,
   IconTimelineEvent,
 } from "@tabler/icons-react";
+import { useBuscadorAnimales } from "@/features/animales/components/buscadorAnimalesContexto";
 import { getStoredUser, useAuth } from "@/features/auth";
-import { cambiarCampo, useCampoActivo } from "@/features/campo/contexto";
+import { useCampoActivo } from "@/features/campo/contexto";
+import { AvisoServicio } from "@/features/ciclo/components/AvisoServicio";
+import {
+  rutaDefinirServicio,
+  type AvisoServicio as Aviso,
+} from "@/features/ciclo/types";
 import { VaccaIsotipo } from "@/components/ui/VaccaIsotipo";
 import { VacaIcon } from "@/utils/icons";
 
@@ -30,8 +29,8 @@ const formatRol = (rol: string) =>
   rol.charAt(0).toUpperCase() + rol.slice(1).toLowerCase();
 
 // A Inicio también se llega con el logo de arriba. Sesiones y servicios se
-// recorren desde el ciclo reproductivo; Campo, Historial y Configuración están
-// en el menú de la cuenta.
+// recorren desde el ciclo reproductivo; Campo y Configuración están en el
+// menú de la cuenta. Historial vive como tab dentro de Potreros.
 const navItems = [
   {
     label: "Inicio",
@@ -39,9 +38,14 @@ const navItems = [
     icon: <IconHome size={20} stroke={1.5} />,
   },
   {
-    label: "Rodeo",
-    to: "/rodeo",
+    label: "Potreros",
+    to: "/potreros",
     icon: <VacaIcon size={20} />,
+  },
+  {
+    label: "Mapa",
+    to: "/mapa",
+    icon: <IconMap2 size={20} stroke={1.5} />,
   },
   {
     label: "Ciclo reproductivo",
@@ -53,10 +57,12 @@ const navItems = [
 ];
 
 type SidebarProps = {
-  /** Hay que definir el servicio pronto: punto de aviso en el ítem del ciclo. */
-  cicloConAviso?: boolean;
+  /** Falta definir el servicio: aviso al pie, arriba del usuario. */
+  aviso?: Aviso | null;
+  /** false mientras la advertencia (no la urgente) está oculta hasta mañana. */
+  mostrarAviso?: boolean;
+  onCerrarAviso?: () => void;
   isOpen: boolean;
-  onToggle: () => void;
 };
 
 function getInitials(nombre: string, apellido: string) {
@@ -64,23 +70,22 @@ function getInitials(nombre: string, apellido: string) {
 }
 
 export function Sidebar({
-  cicloConAviso = false,
+  aviso = null,
+  mostrarAviso = false,
+  onCerrarAviso,
   isOpen,
-  onToggle,
 }: SidebarProps) {
+  const cicloConAviso =
+    aviso?.nivel === "ADVERTENCIA" || aviso?.nivel === "URGENTE";
   const user = getStoredUser();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { campos, activo, invitaciones, responderInvitacion } =
-    useCampoActivo();
+  const { invitaciones, responderInvitacion } = useCampoActivo();
+  const { abrir: abrirBuscador } = useBuscadorAnimales();
   const [respondiendo, setRespondiendo] = useState(false);
   const { logout } = useAuth();
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-  const toggleLabel = isOpen
-    ? "Contraer menú lateral"
-    : "Expandir menú lateral";
 
   const handleConfirmLogout = async () => {
     setIsLoggingOut(true);
@@ -95,15 +100,13 @@ export function Sidebar({
   return (
     <aside
       className={`sidebar${isOpen ? "" : " sidebar--collapsed"}`}
-      aria-label="Navegación principal"
-    >
+      aria-label="Navegación principal">
       <div className="sidebar__top">
         <NavLink
           to="/inicio"
           className="sidebar__brand"
           aria-label="Vacca, ir al inicio"
-          title="Inicio"
-        >
+          title="Inicio">
           <VaccaIsotipo size={32} conContorno />
           {isOpen && (
             <span className="sidebar__brand-texto">
@@ -112,19 +115,33 @@ export function Sidebar({
             </span>
           )}
         </NavLink>
-        <IconButton
-          aria-label={toggleLabel}
-          title={toggleLabel}
-          variant="ghost"
-          size="md"
-          className="sidebar__toggle"
-          onClick={onToggle}
-        >
-          <IconMenu2 size={24} stroke={1.75} />
-        </IconButton>
       </div>
 
       <nav className="sidebar__nav">
+        <Tooltip.Root
+          disabled={isOpen}
+          openDelay={100}
+          positioning={{ placement: "right" }}>
+          <Tooltip.Trigger asChild>
+            <button
+              type="button"
+              className="sidebar__link sidebar__buscador"
+              aria-label="Buscar animales por caravana o RFID"
+              onClick={abrirBuscador}>
+              <span className="sidebar__icon">
+                <IconSearch size={20} stroke={1.5} />
+              </span>
+              {isOpen && "Buscar"}
+            </button>
+          </Tooltip.Trigger>
+          <Portal>
+            <Tooltip.Positioner>
+              <Tooltip.Content className="sidebar__tooltip">
+                Buscar animales
+              </Tooltip.Content>
+            </Tooltip.Positioner>
+          </Portal>
+        </Tooltip.Root>
         {navItems.map(({ label, to, icon, tambien = [] }) => {
           const isActive = [to, ...tambien].some(
             (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`),
@@ -135,13 +152,11 @@ export function Sidebar({
               key={to}
               disabled={isOpen}
               openDelay={100}
-              positioning={{ placement: "right" }}
-            >
+              positioning={{ placement: "right" }}>
               <Tooltip.Trigger asChild>
                 <NavLink
                   to={to}
-                  className={`sidebar__link${isActive ? " sidebar__link--active" : ""}`}
-                >
+                  className={`sidebar__link${isActive ? " sidebar__link--active" : ""}`}>
                   <span className="sidebar__icon">
                     {icon}
                     {conAviso && (
@@ -166,6 +181,35 @@ export function Sidebar({
         })}
       </nav>
 
+      {user && mostrarAviso && aviso && (
+        <div className="sidebar__aviso-wrap">
+          {/* Falta definir el servicio: abierta, la tarjeta completa; colapsada,
+              un ícono lleva directo a definirlo. */}
+          {isOpen ? (
+            <AvisoServicio
+              aviso={aviso}
+              variante="sidebar"
+              onCerrar={aviso.nivel === "URGENTE" ? undefined : onCerrarAviso}
+            />
+          ) : (
+            <NavLink
+              to={rutaDefinirServicio(aviso.ciclo_id)}
+              className="sidebar__link"
+              aria-label="Falta definir el servicio"
+              title="Falta definir el servicio">
+              <span className="sidebar__icon">
+                {aviso.nivel === "URGENTE" ? (
+                  <IconAlertTriangle size={20} stroke={1.5} />
+                ) : (
+                  <IconCalendarEvent size={20} stroke={1.5} />
+                )}
+                <span className="sidebar__aviso" />
+              </span>
+            </NavLink>
+          )}
+        </div>
+      )}
+
       {user && (
         <div className="sidebar__footer">
           {/* Invitaciones a campos: abierta, se responden acá; colapsada, un
@@ -187,8 +231,7 @@ export function Sidebar({
                         void responderInvitacion(inv.id, "aceptar").finally(
                           () => setRespondiendo(false),
                         );
-                      }}
-                    >
+                      }}>
                       Aceptar
                     </button>
                     <button
@@ -199,8 +242,7 @@ export function Sidebar({
                         void responderInvitacion(inv.id, "rechazar").finally(
                           () => setRespondiendo(false),
                         );
-                      }}
-                    >
+                      }}>
                       Rechazar
                     </button>
                   </div>
@@ -211,8 +253,7 @@ export function Sidebar({
                   to="/configuracion?seccion=campos"
                   className="sidebar__link"
                   aria-label="Tenés invitaciones a campos"
-                  title="Tenés invitaciones a campos"
-                >
+                  title="Tenés invitaciones a campos">
                   <span className="sidebar__icon">
                     <IconMail size={20} stroke={1.5} />
                     <span className="sidebar__aviso" />
@@ -226,22 +267,19 @@ export function Sidebar({
               placement: isOpen ? "top" : "right-end",
               sameWidth: isOpen,
               gutter: 8,
-            }}
-          >
+            }}>
             <Menu.Trigger asChild>
               <button
                 type="button"
                 className="sidebar__user"
                 aria-label={`Cuenta de ${user.nombre} ${user.apellido}`}
-                title={isOpen ? undefined : `${user.nombre} ${user.apellido}`}
-              >
+                title={isOpen ? undefined : `${user.nombre} ${user.apellido}`}>
                 <span className="sidebar__icon">
                   <Avatar.Root
                     size="sm"
                     variant="solid"
                     colorPalette="brand"
-                    className="sidebar__avatar"
-                  >
+                    className="sidebar__avatar">
                     <Avatar.Fallback>
                       {getInitials(user.nombre, user.apellido)}
                     </Avatar.Fallback>
@@ -277,49 +315,9 @@ export function Sidebar({
                     <IconUserEdit stroke={1.5} size={18} />
                     Editar perfil
                   </Menu.Item> */}
-                  <Menu.ItemGroup>
-                    <Menu.ItemGroupLabel className="sidebar__user-menu-label">
-                      Campo
-                    </Menu.ItemGroupLabel>
-                    <div className="sidebar__user-menu-campos">
-                      {campos.map((campo) => (
-                        <Menu.Item
-                          key={campo.id}
-                          value={`campo-${campo.id}`}
-                          aria-current={
-                            campo.id === activo?.id ? "true" : undefined
-                          }
-                          onSelect={() =>
-                            campo.id !== activo?.id && cambiarCampo(campo.id)
-                          }
-                        >
-                          <IconFence stroke={1.5} size={18} />
-                          <span className="sidebar__user-menu-campo">
-                            {campo.nombre}
-                          </span>
-                          {campo.id === activo?.id && (
-                            <IconCheck
-                              stroke={2}
-                              size={16}
-                              aria-label="Campo actual"
-                            />
-                          )}
-                        </Menu.Item>
-                      ))}
-                    </div>
-                  </Menu.ItemGroup>
-                  <Menu.Separator />
-                  <Menu.Item
-                    value="historial"
-                    onSelect={() => navigate("/historial")}
-                  >
-                    <IconHistory stroke={1.5} size={18} />
-                    Historial
-                  </Menu.Item>
                   <Menu.Item
                     value="configuracion"
-                    onSelect={() => navigate("/configuracion")}
-                  >
+                    onSelect={() => navigate("/configuracion")}>
                     <IconSettings stroke={1.5} size={18} />
                     Configuración
                   </Menu.Item>
@@ -327,8 +325,7 @@ export function Sidebar({
                   <Menu.Item
                     value="cerrar-sesion"
                     className="sidebar__user-menu-item--danger"
-                    onSelect={() => setIsLogoutConfirmOpen(true)}
-                  >
+                    onSelect={() => setIsLogoutConfirmOpen(true)}>
                     <IconLogout stroke={1.5} size={18} />
                     Cerrar sesión
                   </Menu.Item>
@@ -342,8 +339,7 @@ export function Sidebar({
       <Dialog.Root
         open={isLogoutConfirmOpen}
         onOpenChange={(details) => setIsLogoutConfirmOpen(details.open)}
-        role="alertdialog"
-      >
+        role="alertdialog">
         <Portal>
           <Dialog.Backdrop className="logout-confirm__backdrop" />
           <Dialog.Positioner>
@@ -359,16 +355,14 @@ export function Sidebar({
                   type="button"
                   className="logout-confirm__cancel"
                   onClick={() => setIsLogoutConfirmOpen(false)}
-                  disabled={isLoggingOut}
-                >
+                  disabled={isLoggingOut}>
                   Cancelar
                 </button>
                 <button
                   type="button"
                   className="logout-confirm__confirm"
                   onClick={handleConfirmLogout}
-                  disabled={isLoggingOut}
-                >
+                  disabled={isLoggingOut}>
                   {isLoggingOut ? "Cerrando..." : "Cerrar sesión"}
                 </button>
               </Dialog.Footer>

@@ -137,7 +137,7 @@ export function RecordatoriosDestete() {
                 />
                 <Link
                   className="seguimientos__ver"
-                  to={`/rodeo/${r.animal_id}`}
+                  to={`/animal/${r.animal_id}`}
                   aria-label={`Ver animal ${r.caravana ?? r.animal_id}`}
                 >
                   Ver animal

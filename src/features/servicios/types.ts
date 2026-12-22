@@ -62,7 +62,7 @@ export type ServicioLoteRead = {
   id: number;
   nombre: string;
   descripcion: string;
-  categoria: CategoriaAnimal;
+  categorias: CategoriaAnimal[];
   activo: boolean;
 };
 

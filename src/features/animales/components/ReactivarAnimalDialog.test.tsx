@@ -11,8 +11,8 @@ const servicio = vi.hoisted(() => ({ updateAnimal: vi.fn() }));
 vi.mock("@/features/animales/services/animalesService", () => servicio);
 
 const LOTES: LoteOption[] = [
-  { id: 1, nombre: "Lote Norte", categoria: "VACA_SECA", activo: true },
-  { id: 2, nombre: "Lote Viejo", categoria: "VACA_SECA", activo: false },
+  { id: 1, nombre: "Lote Norte", categorias: ["VACA_SECA"], activo: true },
+  { id: 2, nombre: "Lote Viejo", categorias: ["VACA_SECA"], activo: false },
 ];
 
 const animal = (lote_id: number | null) =>

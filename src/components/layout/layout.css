@@ -24,8 +24,8 @@
   width: 76px;
 }
 
-/* Misma altura que la barra del buscador: logo y buscador en una línea. El
- * isotipo (32px) queda centrado sobre la columna de íconos del menú. */
+/* Misma altura que la topbar del contenido, para que ambas queden alineadas.
+ * El isotipo (32px) queda centrado sobre la columna de íconos del menú. */
 .sidebar__top {
   display: flex;
   align-items: center;
@@ -81,21 +81,15 @@
   line-height: 1;
 }
 
-.sidebar__toggle {
-  color: var(--nav-text);
-}
-
-.sidebar__toggle:hover {
-  background: var(--nav-hover);
-  color: var(--nav-text-strong);
-}
-
 .sidebar__nav {
   display: flex;
   flex-direction: column;
   gap: 2px;
+
   flex: 1;
-  padding: 0 0.75rem;
+  min-height: 0;
+  padding: 8px 0.75rem;
+  overflow-y: auto;
 }
 
 /* Ítems como pastillas: el activo se "levanta" sobre el fondo. */
@@ -118,6 +112,47 @@
 .sidebar--collapsed .sidebar__link {
   justify-content: center;
   padding: 0.65rem 0;
+}
+
+/* El buscador es un <button>, no un NavLink: resetea lo que el navegador le
+ * agrega para que quede igual a los demás ítems del menú. */
+button.sidebar__link {
+  width: 100%;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* El buscador se destaca del resto del menú: misma pastilla blanca que tenía
+ * arriba, ahora como primer ítem del sidebar. */
+.sidebar__buscador {
+  margin-bottom: 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--contenido-bg);
+  box-shadow:
+    0 0 0 1px rgba(23, 38, 28, 0.07),
+    var(--shadow-contenido);
+}
+
+.sidebar__buscador:hover {
+  color: var(--nav-text-strong);
+  background: var(--contenido-bg);
+  box-shadow:
+    0 0 0 1px rgba(23, 38, 28, 0.1),
+    0 2px 4px rgba(23, 38, 28, 0.08);
+}
+
+.sidebar__buscador .sidebar__icon {
+  color: var(--verde-vacca);
+}
+
+.sidebar--collapsed .sidebar__buscador {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 0.6rem;
+  padding: 0;
 }
 
 .sidebar__link:hover {
@@ -163,6 +198,12 @@
   padding: 0.35rem 0.6rem;
   border-radius: var(--radius-xs);
   box-shadow: var(--shadow-pop);
+}
+
+/* Falta definir el servicio: arriba del pie, mismo margen lateral que la
+ * navegación (0.75rem) para quedar alineado con los ítems y el footer. */
+.sidebar__aviso-wrap {
+  margin: 0 0.75rem 0.5rem;
 }
 
 /* Cuenta del usuario al pie: mismo margen lateral que la navegación
@@ -338,52 +379,58 @@
   border-color: var(--border);
 }
 
-/* margin y no gap: el contenedor de toasts también es hijo del shell. Sin
- * overflow hidden, para no recortar la sombra de la tarjeta. */
+/* El marco (sidebar, header, bordes y sombra de la tarjeta) no se mueve: solo
+ * scrollea el contenido de adentro, en .app-shell__content. */
 .app-shell__main {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  margin-left: 10px;
 }
 
-/* El buscador va centrado sobre la tarjeta del contenido. */
-/* Nombre del campo a la izquierda y buscador centrado. */
+/* Primera franja de la tarjeta (no una barra aparte arriba de ella): mismo
+ * fondo que el contenido, separada por un filo. */
 .app-shell__topbar {
-  flex: 0 0 72px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 460px) minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 8px;
+  gap: 4px;
+  padding: 0 2.5rem;
+  background: var(--contenido-bg);
+  border-bottom: 1px solid var(--border);
+
+  button {
+    padding: 12px;
+    margin-block: 12px;
+  }
 }
 
-.app-shell__topbar > :not(.campo-actual) {
-  grid-column: 2;
-  justify-self: center;
+.app-shell__sidebar-toggle {
+  margin-left: -12px;
+  color: var(--text);
 }
 
-/* Contenido: solo la esquina superior izquierda redondeada; sombra en capas
- * para que se lea por encima del shell. */
-/* Marco del contenido: el shell lo envuelve con un filo a la derecha. Es
- * transparente; el blanco lo pone la hoja de adentro, que scrollea. */
+.app-shell__sidebar-toggle:hover {
+  color: var(--text-h);
+}
+
+/* La tarjeta flota: margen arriba, abajo y a la derecha (a la izquierda la
+ * toca el sidebar). Sombra en capas para que se lea por encima del shell. */
 .app-shell__card {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  margin-right: 10px;
-  /* drop-shadow (y no box-shadow) sigue la forma de lo que se ve: las
-   * esquinas de arriba y, al final del scroll, las de abajo. Un box-shadow
-   * seguiría la caja, que llega hasta el borde de la ventana. */
+  margin: 1rem 1rem 1rem 0;
+  /* clip-path (y no overflow + radio) recorta también la barra de scroll y el
+   * mapa, que en Safari se escapan de las esquinas redondeadas. */
+  clip-path: inset(0 round var(--radius-lg));
+  /* drop-shadow (y no box-shadow) sigue la forma de lo que se ve, no la caja:
+   * importa ahora que flota en vez de llegar hasta el borde de la ventana. */
   filter: drop-shadow(0 0 1px rgba(23, 38, 28, 0.14))
     drop-shadow(0 10px 24px rgba(23, 38, 28, 0.12));
 }
 
-/* clip-path (y no overflow + radio) recorta también la barra de scroll y el
- * mapa, que en Safari se escapan de las esquinas redondeadas. */
 .app-shell__content {
   flex: 1;
   min-height: 0;
@@ -391,13 +438,43 @@
   flex-direction: column;
   overflow-y: auto;
   box-sizing: border-box;
-  clip-path: inset(0 round var(--radius-lg) var(--radius-lg) 0 0);
   /* Sin rebote al llegar arriba o abajo: el rebote desplazaba la hoja y la
-   * esquina superior izquierda perdía el redondeo. */
+   * esquina inferior perdía el redondeo visual (heredado del recorte de
+   * .app-shell__card, que ya cubre también esta barra de scroll). */
   overscroll-behavior: none;
-  /* Sin scrollbar-width/scrollbar-color: personalizarla obliga a una barra
-   * fija con su propia columna, que corta la esquina superior derecha. Así
-   * queda la barra flotante del sistema. */
+}
+
+/* Scroll fino y discreto (no la barra ancha del sistema): un hilo que se
+ * nota más al pasar el mouse. */
+.app-shell__content,
+.sidebar__nav {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 38, 28, 0.18) transparent;
+}
+
+.app-shell__content::-webkit-scrollbar,
+.sidebar__nav::-webkit-scrollbar {
+  width: 10px;
+}
+
+.app-shell__content::-webkit-scrollbar-track,
+.sidebar__nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-shell__content::-webkit-scrollbar-thumb,
+.sidebar__nav::-webkit-scrollbar-thumb {
+  background-color: rgba(23, 38, 28, 0.18);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+  transition: background-color 160ms var(--ease-out);
+}
+
+.app-shell__content::-webkit-scrollbar-thumb:hover,
+.sidebar__nav::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(23, 38, 28, 0.32);
+  background-clip: padding-box;
 }
 
 .app-shell__content--full {
@@ -408,17 +485,16 @@
 /* Filo inferior del shell, al final del scroll. Es un elemento y no un
  * margin: algunos navegadores ignoran el margen final dentro de un
  * contenedor con scroll. */
-.app-shell__content::after {
+/* .app-shell__content::after {
   content: "";
   flex: 0 0 10px;
-}
+} */
 
 /* Hoja del contenido: llena el alto disponible y crece con el contenido. */
 .app-shell__content-inner {
   flex: 1 0 auto;
   margin: 0;
-  padding: 2.5rem;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+
   background: var(--contenido-bg);
 }
 
@@ -430,6 +506,16 @@
   height: 100%;
   border-radius: 0;
   box-shadow: none;
+}
+
+/* Pantallas que manejan su propio scroll interno (p. ej. Configuración: nav
+ * fija, solo el panel de contenido scrollea). Ocupa exactamente el alto
+ * disponible, sin crecer más allá: así el scroll nunca llega hasta acá. */
+.app-shell__content-inner--fit {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
 }
 
 .logout-confirm__backdrop {
@@ -509,22 +595,14 @@
 
   .app-shell__topbar {
     flex-basis: 64px;
-    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
     padding: 0 1rem;
   }
 
   .app-shell__card {
-    margin-right: 0;
+    margin: 0;
+    clip-path: none;
     filter: none;
     box-shadow: 0 -1px 0 var(--border);
-  }
-
-  .app-shell__content {
-    clip-path: none;
-  }
-
-  .app-shell__content::after {
-    display: none;
   }
 
   .app-shell__content-inner {
@@ -580,6 +658,13 @@
   /* El contenido ya no necesita el padding grande pensado para desktop */
   .app-shell__content-inner {
     padding: 1.5rem 1rem;
+  }
+
+  /* En mobile no hay sidebar fija ni scroll interno: la pantalla entera
+   * scrollea como cualquier otra. */
+  .app-shell__content-inner--fit {
+    display: block;
+    height: auto;
   }
 }
 

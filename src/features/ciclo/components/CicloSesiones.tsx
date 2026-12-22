@@ -3,12 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@chakra-ui/react";
 import { IconPlus } from "@tabler/icons-react";
 import { formatCC } from "@/features/configuracion/escalaCC";
-import { Indicador, IndicadorCC } from "./Indicador";
+// import { Indicador, IndicadorCC } from "./Indicador";
 import { ProximoPaso } from "./ProximoPaso";
 import { SeccionLista } from "./SeccionLista";
 import { BarraSemaforo } from "./Semaforo";
 import { anioCorto, porNivel, useCiclo } from "../indicadores";
-import { estadoEtapa, formatDiaMes, relativoA } from "../fechas";
+import { estadoEtapa, formatDiaMes /* , relativoA */ } from "../fechas";
 import { MOMENTO_LABELS, type SesionCiclo } from "../types";
 import { useIniciarSesion } from "../useIniciarSesion";
 
@@ -28,9 +28,9 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 export function CicloSesiones({ momento }: { momento: MomentoCC }) {
   const { detalle } = useCiclo();
   const navigate = useNavigate();
-  const { indicadores, anterior, sesiones, hoy } = detalle;
+  const { anterior, sesiones, hoy } = detalle;
   const { iniciar, iniciando, dialogo } = useIniciarSesion();
-  const { etapa: clave, indicador, titulo } = DEL_MOMENTO[momento];
+  const { etapa: clave, indicador } = DEL_MOMENTO[momento];
   const etapa = detalle.etapas.find((e) => e.clave === clave);
   const estado = etapa ? estadoEtapa(etapa.desde, etapa.hasta, hoy) : "proxima";
   const previo = anterior?.[indicador];
@@ -38,8 +38,8 @@ export function CicloSesiones({ momento }: { momento: MomentoCC }) {
 
   const enCarga = sesiones.find((s) => s.estado === "ABIERTA");
   const cerradas = sesiones.filter((s) => s.estado !== "ABIERTA" && s.momento === momento);
-  const sinDecidir = cerradas.reduce((total, s) => total + s.sin_decidir, 0);
-  const evaluaciones = cerradas.reduce((total, s) => total + s.evaluaciones, 0);
+  // const sinDecidir = cerradas.reduce((total, s) => total + s.sin_decidir, 0);
+  // const evaluaciones = cerradas.reduce((total, s) => total + s.evaluaciones, 0);
 
   return (
     <>
@@ -83,6 +83,7 @@ export function CicloSesiones({ momento }: { momento: MomentoCC }) {
         />
       )}
 
+      {/*
       <div className="ciclo__indicadores">
         <IndicadorCC titulo={titulo} actual={indicadores[indicador]} anterior={previo} anio={anterior?.anio} />
         <Indicador
@@ -97,6 +98,7 @@ export function CicloSesiones({ momento }: { momento: MomentoCC }) {
           pie={sinDecidir ? "Vacas con una medida recomendada sin aceptar" : "Todas las recomendaciones decididas"}
         />
       </div>
+      */}
 
       <ListaSesiones
         id={`sesiones-${momento}`}

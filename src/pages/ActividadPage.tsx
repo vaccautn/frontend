@@ -19,11 +19,15 @@ type Accion = {
   entidad: Entidad | null;
   animales: { id: number | null; caravana: string }[];
 };
-type Entidad = { tipo: "animal" | "lote" | "servicio" | "sesion" | "campo"; id: number; nombre: string };
+type Entidad = {
+  tipo: "animal" | "lote" | "servicio" | "sesion" | "campo";
+  id: number;
+  nombre: string;
+};
 
 const RUTAS: Record<Entidad["tipo"], (id: number) => string> = {
-  animal: (id) => `/rodeo/${id}`,
-  lote: (id) => `/rodeo?lote=${id}`,
+  animal: (id) => `/animal/${id}`,
+  lote: (id) => `/potreros/${id}`,
   servicio: (id) => `/servicios/${id}`,
   sesion: (id) => `/sesiones/${id}`,
   campo: () => "/configuracion?seccion=campos",
@@ -33,9 +37,19 @@ type Respuesta = {
   total: number;
   responsables: { id: number; nombre: string }[];
 };
-type Filtros = { categoria: string; usuario_id: string; desde: string; hasta: string };
+type Filtros = {
+  categoria: string;
+  usuario_id: string;
+  desde: string;
+  hasta: string;
+};
 
-const SIN_FILTROS: Filtros = { categoria: "", usuario_id: "", desde: "", hasta: "" };
+const SIN_FILTROS: Filtros = {
+  categoria: "",
+  usuario_id: "",
+  desde: "",
+  hasta: "",
+};
 
 const CATEGORIAS = [
   { id: "animales", label: "Animales" },
@@ -76,7 +90,10 @@ function diaDe(fecha: Date) {
 /** Historial: quién hizo qué, agrupado por día y del más nuevo al más viejo. */
 export function ActividadPage() {
   const [pagina, setPagina] = usePageState("actividad.pagina", 0);
-  const [filtros, setFiltros] = usePageState<Filtros>("actividad.filtros", SIN_FILTROS);
+  const [filtros, setFiltros] = usePageState<Filtros>(
+    "actividad.filtros",
+    SIN_FILTROS,
+  );
   const [datos, setDatos] = useState<Respuesta | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -84,8 +101,12 @@ export function ActividadPage() {
 
   useEffect(() => {
     let cancelled = false;
-    const query = new URLSearchParams({ limit: String(TAMANO), offset: String(pagina * TAMANO) });
-    for (const [clave, valor] of Object.entries(filtros)) if (valor) query.set(clave, valor);
+    const query = new URLSearchParams({
+      limit: String(TAMANO),
+      offset: String(pagina * TAMANO),
+    });
+    for (const [clave, valor] of Object.entries(filtros))
+      if (valor) query.set(clave, valor);
     void Promise.resolve().then(() => {
       if (cancelled) return;
       setLoading(true);
@@ -121,16 +142,16 @@ export function ActividadPage() {
 
   return (
     <section className="gestion-page">
-      <div className="section-header">
-        <h1>Historial de actividad</h1>
-      </div>
-      <p className="gestion-page__intro">Todo lo que se hizo en el campo y quién lo hizo.</p>
-
-      <div className="gestion-filter gestion-card" role="group" aria-label="Filtrar historial">
+      <div
+        className="gestion-filter gestion-card"
+        role="group"
+        aria-label="Filtrar historial">
         <label>
           Acción
           <NativeSelect.Root>
-            <NativeSelect.Field value={filtros.categoria} onChange={(e) => filtrar("categoria", e.target.value)}>
+            <NativeSelect.Field
+              value={filtros.categoria}
+              onChange={(e) => filtrar("categoria", e.target.value)}>
               <option value="">Todas</option>
               {CATEGORIAS.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -144,7 +165,9 @@ export function ActividadPage() {
         <label>
           Responsable
           <NativeSelect.Root>
-            <NativeSelect.Field value={filtros.usuario_id} onChange={(e) => filtrar("usuario_id", e.target.value)}>
+            <NativeSelect.Field
+              value={filtros.usuario_id}
+              onChange={(e) => filtrar("usuario_id", e.target.value)}>
               <option value="">Todos</option>
               {datos?.responsables.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -181,8 +204,7 @@ export function ActividadPage() {
             onClick={() => {
               setFiltros(SIN_FILTROS);
               setPagina(0);
-            }}
-          >
+            }}>
             Limpiar filtros
           </Button>
         )}
@@ -191,7 +213,11 @@ export function ActividadPage() {
       {error && (
         <p role="alert">
           {error}{" "}
-          <Button colorPalette="brand" variant="outline" type="button" onClick={() => setRevision((v) => v + 1)}>
+          <Button
+            colorPalette="brand"
+            variant="outline"
+            type="button"
+            onClick={() => setRevision((v) => v + 1)}>
             Reintentar
           </Button>
         </p>
@@ -201,7 +227,11 @@ export function ActividadPage() {
       ) : (
         <div aria-busy={loading}>
           {!dias.length && !error && (
-            <p>{hayFiltros ? "No hay actividad con esos filtros." : "No hay actividad registrada todavía."}</p>
+            <p>
+              {hayFiltros
+                ? "No hay actividad con esos filtros."
+                : "No hay actividad registrada todavía."}
+            </p>
           )}
           {dias.map(({ dia, acciones }) => (
             <section key={dia} className="historial__dia">
@@ -210,26 +240,45 @@ export function ActividadPage() {
                 {acciones.map((a) => (
                   <li key={a.id} className="historial__item">
                     <time dateTime={a.creado_en}>
-                      {new Date(a.creado_en).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}
+                      {new Date(a.creado_en).toLocaleTimeString("es-AR", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hourCycle: "h23",
+                      })}
                     </time>
                     <div>
                       <p>
-                        <strong>{a.responsable}</strong> {a.resumen || RESUMEN_VIEJO[a.tipo] || "hizo un cambio"}
+                        <strong>{a.responsable}</strong>{" "}
+                        {a.resumen || RESUMEN_VIEJO[a.tipo] || "hizo un cambio"}
                       </p>
                       {a.entidad && (
-                        <Link className="historial__entidad" to={RUTAS[a.entidad.tipo](a.entidad.id)}>
+                        <Link
+                          className="historial__entidad"
+                          to={RUTAS[a.entidad.tipo](a.entidad.id)}>
                           Ver {a.entidad.nombre}
-                          <IconArrowRight size={14} stroke={1.75} aria-hidden="true" />
+                          <IconArrowRight
+                            size={14}
+                            stroke={1.75}
+                            aria-hidden="true"
+                          />
                         </Link>
                       )}
                       {a.animales.length > 0 && (
                         <details>
-                          <summary>Ver los {a.animales.length} animales</summary>
+                          <summary>
+                            Ver los {a.animales.length} animales
+                          </summary>
                           <p className="historial__caravanas">
                             {a.animales.map((animal, i) => (
                               <span key={`${animal.caravana}-${i}`}>
                                 {i > 0 && ", "}
-                                {animal.id ? <Link to={RUTAS.animal(animal.id)}>{animal.caravana}</Link> : animal.caravana}
+                                {animal.id ? (
+                                  <Link to={RUTAS.animal(animal.id)}>
+                                    {animal.caravana}
+                                  </Link>
+                                ) : (
+                                  animal.caravana
+                                )}
                               </span>
                             ))}
                           </p>
@@ -241,7 +290,12 @@ export function ActividadPage() {
               </ol>
             </section>
           ))}
-          <Paginador pagina={pagina} total={datos?.total ?? 0} tamano={TAMANO} onChange={setPagina} />
+          <Paginador
+            pagina={pagina}
+            total={datos?.total ?? 0}
+            tamano={TAMANO}
+            onChange={setPagina}
+          />
         </div>
       )}
     </section>

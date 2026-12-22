@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   IconFocusCentered,
+  IconMaximize,
+  IconMinimize,
   IconMinus,
   IconPlus,
-  IconPolygon,
 } from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import "ol/ol.css";
@@ -11,75 +12,27 @@ import OSM from "ol/source/OSM";
 import XYZ from "ol/source/XYZ";
 import VectorLayer from "ol/layer/Vector";
 import VectorSource from "ol/source/Vector";
-import ImageLayer from "ol/layer/Image";
-import ImageStatic from "ol/source/ImageStatic";
-import KML from "ol/format/KML";
-import Draw from "ol/interaction/Draw";
-import Modify from "ol/interaction/Modify";
-import Snap from "ol/interaction/Snap";
 import OlFeature from "ol/Feature";
-import type { FeatureLike } from "ol/Feature";
-import { unByKey } from "ol/Observable";
 import LineString from "ol/geom/LineString";
 import Point from "ol/geom/Point";
-import OlPolygon from "ol/geom/Polygon";
+import type { FeatureLike } from "ol/Feature";
+import { unByKey } from "ol/Observable";
 import Style from "ol/style/Style";
 import Fill from "ol/style/Fill";
 import Stroke from "ol/style/Stroke";
 import RegularShape from "ol/style/RegularShape";
-import Text from "ol/style/Text";
 import { fromLonLat } from "ol/proj";
-import { isEmpty, type Extent } from "ol/extent";
+import { createEmpty, extend, isEmpty } from "ol/extent";
 
-import { ApiError } from "@/services/httpClient";
-import { normalizeBackendDetail } from "@/features/auth";
-import { getLotes } from "@/features/lotes/services/lotesService";
-import type { LoteOption } from "@/features/lotes/types";
+import { useMapaCapas, type TipoCapaBase } from "../hooks/useMapaCapas";
+import { useColoresCultivo } from "../hooks/useColoresCultivo";
+import type { LotePotreroFeature, LotePotreroPropiedades, Movimiento } from "../types";
+import { colorPorCultivo } from "../utils/cultivoColor";
 
-import {
-  useMapaCapas,
-  escribirPoligonoGeoJSON,
-  PROYECCION_MAPA,
-  PROYECCION_DATOS,
-  type TipoCapaBase,
-} from "../hooks/useMapaCapas";
-import { guardarGeometriaLote, eliminarGeometriaLote } from "../services/mapaService";
-import type { CapaKmz, LotePotreroFeature, LotePotreroPropiedades, Movimiento } from "../types";
-
-import { KmzUploader } from "./KmzUploader";
-import { DibujoToolbar } from "./DibujoToolbar";
 import { LeyendaCarga } from "./LeyendaCarga";
-import { RecomendacionesPanel } from "./RecomendacionesPanel";
-import { GuardarPoligonoDialog } from "./GuardarPoligonoDialog";
-import { VincularKmzDialog } from "./VincularKmzDialog";
+import { LeyendaCultivos } from "./LeyendaCultivos";
 import { BuscadorLocalidad } from "./BuscadorLocalidad";
 import "./MapaLotes.css";
-
-type Modo = "ver" | "dibujar" | "editar";
-
-function estiloReferenciaKmz(feature: FeatureLike): Style {
-  const nombre = feature.get("name") as string | undefined;
-  return new Style({
-    stroke: new Stroke({ color: "#facc15", width: 2.5, lineDash: [6, 4] }),
-    fill: new Fill({ color: "rgba(250, 204, 21, 0.18)" }),
-    text: nombre
-      ? new Text({
-          text: nombre,
-          font: "bold 11px sans-serif",
-          fill: new Fill({ color: "#ffffff" }),
-          backgroundFill: new Fill({ color: "rgba(0, 0, 0, 0.75)" }),
-          padding: [2, 5, 2, 5],
-        })
-      : undefined,
-  });
-}
-
-function estiloDibujoEnCurso(): Style {
-  return new Style({
-    stroke: new Stroke({ color: "#3182ce", width: 2 }),
-    fill: new Fill({ color: "rgba(49, 130, 206, 0.2)" }),
-  });
-}
 
 function estiloMovimiento(feature: FeatureLike): Style[] {
   const geometry = feature.getGeometry();
@@ -88,7 +41,9 @@ function estiloMovimiento(feature: FeatureLike): Style[] {
   const angulo = Math.atan2(y2 - y1, x2 - x1);
 
   return [
-    new Style({ stroke: new Stroke({ color: "#FFD500", width: 3, lineDash: [6, 4] }) }),
+    new Style({
+      stroke: new Stroke({ color: "#FFD500", width: 3, lineDash: [6, 4] }),
+    }),
     new Style({
       geometry: new Point([x2, y2]),
       image: new RegularShape({
@@ -104,36 +59,42 @@ function estiloMovimiento(feature: FeatureLike): Style[] {
 
 type Props = {
   features: LotePotreroFeature[];
-  onLotesChanged: () => void;
-  movimientos: Movimiento[];
-  cargandoRecomendaciones: boolean;
-  onRecomendacionesChanged: () => void;
+  /** Solo aplica en modo "estado" (recomendaciones de movimiento por CC). */
+  movimientos?: Movimiento[];
+  /** "estado" (default): colorea por salud del lote y dibuja las flechas de
+   * movimiento recomendado. "cultivo": colorea por tipo de cultivo asignado
+   * (primer valor de `cultivos`) y no dibuja flechas — usado en la sub-tab
+   * de Cultivos. */
+  modo?: "estado" | "cultivo";
   loteSeleccionadoId: number | null;
   loteHoverId?: number | null;
+  /** Centra/ajusta el zoom para que entren todos estos lotes a la vez (p. ej.
+   * al elegir un grupo de cultivo en la lista) — independiente de
+   * `loteSeleccionadoId`, que es el resaltado de un único lote. */
+  loteIdsEnfoque?: number[] | null;
   onLoteClick: (loteId: number) => void;
   onDeselect: () => void;
 };
 
+/** Mapa grande de Rodeo: solo lectura (ver lotes, capa base, buscador de
+ * localidad, zoom, centrar y recomendaciones de movimiento). Dibujar,
+ * cargar un KMZ o editar la forma de un lote vive en el drawer de "Lotes"
+ * (LoteFormaEditor), no acá. */
 export function MapaLotes({
   features,
-  onLotesChanged,
-  movimientos,
-  cargandoRecomendaciones,
-  onRecomendacionesChanged,
+  movimientos = [],
+  modo = "estado",
   loteSeleccionadoId,
   loteHoverId = null,
+  loteIdsEnfoque = null,
   onLoteClick,
   onDeselect,
 }: Props) {
   const mapDivRef = useRef<HTMLDivElement | null>(null);
-  const kmzSourceRef = useRef(new VectorSource());
-  const drawSourceRef = useRef(new VectorSource());
+  const mapaPageRef = useRef<HTMLDivElement | null>(null);
   const recomendacionesSourceRef = useRef(new VectorSource());
-  const overlayLayersRef = useRef<ImageLayer<ImageStatic>[]>([]);
-  const drawInteractionRef = useRef<Draw | null>(null);
-  const modifyInteractionRef = useRef<Modify | null>(null);
-  const snapInteractionsRef = useRef<Snap[]>([]);
   const onDeselectRef = useRef(onDeselect);
+  const { colores: coloresCultivo } = useColoresCultivo();
 
   const { mapRef, lotesSourceRef, baseTileLayerRef } = useMapaCapas({
     mapDivRef,
@@ -142,97 +103,71 @@ export function MapaLotes({
     onLoteClick,
     loteSeleccionadoId,
     loteHoverId,
+    colorPorLote:
+      modo === "cultivo"
+        ? (p: LotePotreroPropiedades) => colorPorCultivo(p.cultivo?.tipo_cultivo, coloresCultivo)
+        : undefined,
   });
 
   const [tipoCapaBase, setTipoCapaBase] = useState<TipoCapaBase>("satelite");
-  const [modo, setModo] = useState<Modo>("ver");
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const [todosLosLotes, setTodosLosLotes] = useState<LoteOption[]>([]);
-  const [loteParaDibujo, setLoteParaDibujo] = useState<number | "">("");
-  const [poligonoPendiente, setPoligonoPendiente] = useState<GeoJSON.Polygon | null>(null);
-  const [guardando, setGuardando] = useState(false);
-  const [mostrarRecomendaciones, setMostrarRecomendaciones] = useState(true);
-  const [poligonoKmzSeleccionado, setPoligonoKmzSeleccionado] = useState<{
-    feature: OlFeature;
-    geom: GeoJSON.Polygon;
-    nombre: string;
-  } | null>(null);
-  const [vinculandoKmz, setVinculandoKmz] = useState(false);
-
-  const loteSeleccionado = useMemo(
-    () => features.find((f) => f.properties.id === loteSeleccionadoId)?.properties ?? null,
-    [features, loteSeleccionadoId],
-  );
-
-  const lotesSinPoligono = useMemo(() => {
-    const idsConPoligono = new Set(
-      features.filter((f) => f.geometry !== null).map((f) => f.properties.id),
-    );
-    return todosLosLotes.filter((lote) => !idsConPoligono.has(lote.id));
-  }, [todosLosLotes, features]);
-
-  useEffect(() => {
-    getLotes()
-      .then(setTodosLosLotes)
-      .catch(() => toast.error("No se pudieron cargar los lotes existentes."));
-  }, [features]);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
     onDeselectRef.current = onDeselect;
   }, [onDeselect]);
 
-  // ── Agregar las capas propias del mapa grande (KMZ, dibujo, recomendaciones)
-  // sobre el `Map` que crea useMapaCapas, y el click para KMZ/deseleccionar. ──
+  // ── Pantalla completa: sincronizar el estado con el cambio real (el
+  // usuario también puede salir con Esc, no solo con el botón). ───────────
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsFullscreen(document.fullscreenElement === mapaPageRef.current);
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      mapaPageRef.current
+        ?.requestFullscreen()
+        .catch(() => toast.error("No se pudo activar la pantalla completa."));
+    }
+  };
+
+  // ── Capa propia del mapa grande (recomendaciones, solo en modo "estado") y
+  // el click para deseleccionar al tocar fuera de un lote. ────────────────
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
-    const kmzLayer = new VectorLayer({ source: kmzSourceRef.current, style: estiloReferenciaKmz });
-    const drawLayer = new VectorLayer({ source: drawSourceRef.current, style: estiloDibujoEnCurso });
-    const recomendacionesLayer = new VectorLayer({
-      source: recomendacionesSourceRef.current,
-      style: estiloMovimiento,
-    });
-    // Mismo orden que antes: base, kmz, lotes, dibujo, recomendaciones.
-    map.getLayers().insertAt(1, kmzLayer);
-    map.addLayer(drawLayer);
-    map.addLayer(recomendacionesLayer);
+    const recomendacionesLayer =
+      modo === "estado"
+        ? new VectorLayer({
+            source: recomendacionesSourceRef.current,
+            style: estiloMovimiento,
+          })
+        : null;
+    if (recomendacionesLayer) map.addLayer(recomendacionesLayer);
 
     const clickKey = map.on("click", (evento) => {
-      const kmzFeature = map.forEachFeatureAtPixel(
-        evento.pixel,
-        (f) => f as OlFeature,
-        { layerFilter: (layer) => layer.getSource() === kmzSourceRef.current },
-      );
-      if (kmzFeature) {
-        const geom = kmzFeature.getGeometry();
-        if (geom instanceof OlPolygon) {
-          const geomGeoJSON = escribirPoligonoGeoJSON(geom);
-          setPoligonoKmzSeleccionado({
-            feature: kmzFeature,
-            geom: geomGeoJSON,
-            nombre: (kmzFeature.get("name") as string) || "",
-          });
-        }
-        return;
-      }
-
       const loteFeature = map.forEachFeatureAtPixel(
         evento.pixel,
         (f) => f as OlFeature,
-        { layerFilter: (layer) => layer.getSource() === lotesSourceRef.current },
+        {
+          layerFilter: (layer) => layer.getSource() === lotesSourceRef.current,
+        },
       );
       if (!loteFeature) onDeselectRef.current();
     });
 
     return () => {
       unByKey(clickKey);
-      map.removeLayer(kmzLayer);
-      map.removeLayer(drawLayer);
-      map.removeLayer(recomendacionesLayer);
+      if (recomendacionesLayer) map.removeLayer(recomendacionesLayer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- se agrega una sola vez, junto con el mapa
-  }, [mapRef]);
+  }, [mapRef, modo]);
 
   // ── Actualizar capa base (Satélite Esri / Calles OSM) ──────────────────────
   useEffect(() => {
@@ -252,155 +187,53 @@ export function MapaLotes({
   // ── Sincronizar las recomendaciones con la capa de flechas ──────────────────
   useEffect(() => {
     recomendacionesSourceRef.current.clear();
-    if (!mostrarRecomendaciones) return;
     movimientos.forEach((movimiento) => {
       if (!movimiento.origen_centroide || !movimiento.destino_centroide) return;
-      const origen = fromLonLat(movimiento.origen_centroide.coordinates as [number, number]);
-      const destino = fromLonLat(movimiento.destino_centroide.coordinates as [number, number]);
-      const feature = new OlFeature({ geometry: new LineString([origen, destino]) });
+      const origen = fromLonLat(
+        movimiento.origen_centroide.coordinates as [number, number],
+      );
+      const destino = fromLonLat(
+        movimiento.destino_centroide.coordinates as [number, number],
+      );
+      const feature = new OlFeature({
+        geometry: new LineString([origen, destino]),
+      });
       recomendacionesSourceRef.current.addFeature(feature);
     });
-  }, [movimientos, mostrarRecomendaciones]);
+  }, [movimientos]);
 
-  const detenerInteracciones = () => {
-    const map = mapRef.current;
-    if (!map) return;
-    if (drawInteractionRef.current) {
-      map.removeInteraction(drawInteractionRef.current);
-      drawInteractionRef.current = null;
-    }
-    if (modifyInteractionRef.current) {
-      map.removeInteraction(modifyInteractionRef.current);
-      modifyInteractionRef.current = null;
-    }
-    snapInteractionsRef.current.forEach((snap) => map.removeInteraction(snap));
-    snapInteractionsRef.current = [];
-    drawSourceRef.current.clear();
-    setModo("ver");
-  };
-
-  const agregarSnap = () => {
-    const map = mapRef.current;
-    if (!map) return;
-    const snapKmz = new Snap({ source: kmzSourceRef.current });
-    const snapLotes = new Snap({ source: lotesSourceRef.current });
-    map.addInteraction(snapKmz);
-    map.addInteraction(snapLotes);
-    snapInteractionsRef.current = [snapKmz, snapLotes];
-  };
-
-  const iniciarDibujo = () => {
-    const map = mapRef.current;
-    if (!map || !loteParaDibujo) return;
-    detenerInteracciones();
-
-    const draw = new Draw({ source: drawSourceRef.current, type: "Polygon" });
-    draw.on("drawend", (evento) => {
-      const geometria = evento.feature.getGeometry();
-      if (!geometria) return;
-      const geomGeoJSON = escribirPoligonoGeoJSON(geometria);
-      setPoligonoPendiente(geomGeoJSON);
-      detenerInteracciones();
+  // ── Centrar el lote al seleccionarlo (desde el mapa o desde la tabla) ──────
+  useEffect(() => {
+    if (loteSeleccionadoId === null) return;
+    const geometry = lotesSourceRef.current.getFeatureById(loteSeleccionadoId)?.getGeometry();
+    const extent = geometry?.getExtent();
+    if (!extent || isEmpty(extent)) return;
+    mapRef.current?.updateSize();
+    mapRef.current?.getView().fit(extent, {
+      padding: [80, 80, 80, 80],
+      maxZoom: 17,
+      duration: 600,
     });
-    map.addInteraction(draw);
-    drawInteractionRef.current = draw;
-    agregarSnap();
-    setModo("dibujar");
-  };
+  }, [loteSeleccionadoId, features, mapRef, lotesSourceRef]);
 
-  const iniciarEdicion = () => {
-    const map = mapRef.current;
-    if (!map) return;
-    detenerInteracciones();
-
-    const modify = new Modify({ source: lotesSourceRef.current });
-    modify.on("modifyend", async (evento) => {
-      const feature = evento.features.getArray()[0];
-      const propiedades = feature?.get("propiedades") as LotePotreroPropiedades | undefined;
-      const geometria = feature?.getGeometry();
-      if (!feature || !propiedades || !geometria) return;
-      const geom = escribirPoligonoGeoJSON(geometria);
-      try {
-        await guardarGeometriaLote(propiedades.id, { geom });
-        toast.success(`Lote "${propiedades.nombre}" actualizado.`);
-        onLotesChanged();
-      } catch (error) {
-        toast.error(
-          error instanceof ApiError
-            ? normalizeBackendDetail(error.detail)
-            : "No se pudo guardar la edición.",
-        );
-        onLotesChanged();
-      }
+  // ── Centrar/ajustar para que entren todos los lotes de un grupo (p. ej.
+  // al elegir un cultivo en la lista) ─────────────────────────────────────
+  useEffect(() => {
+    if (!loteIdsEnfoque || loteIdsEnfoque.length === 0) return;
+    const extentTotal = createEmpty();
+    for (const loteId of loteIdsEnfoque) {
+      const geometry = lotesSourceRef.current.getFeatureById(loteId)?.getGeometry();
+      const extent = geometry?.getExtent();
+      if (extent) extend(extentTotal, extent);
+    }
+    if (isEmpty(extentTotal)) return;
+    mapRef.current?.updateSize();
+    mapRef.current?.getView().fit(extentTotal, {
+      padding: [80, 80, 80, 80],
+      maxZoom: 17,
+      duration: 600,
     });
-    map.addInteraction(modify);
-    modifyInteractionRef.current = modify;
-    agregarSnap();
-    setModo("editar");
-  };
-
-  const confirmarGuardadoPoligono = async () => {
-    if (!poligonoPendiente || !loteParaDibujo) return;
-    setGuardando(true);
-    try {
-      await guardarGeometriaLote(Number(loteParaDibujo), {
-        geom: poligonoPendiente,
-      });
-      toast.success("Lote guardado en el mapa.");
-      setPoligonoPendiente(null);
-      setLoteParaDibujo("");
-      onLotesChanged();
-      onRecomendacionesChanged();
-    } catch (error) {
-      toast.error(
-        error instanceof ApiError
-          ? normalizeBackendDetail(error.detail)
-          : "No se pudo guardar el lote.",
-      );
-    } finally {
-      setGuardando(false);
-    }
-  };
-
-  const eliminarPoligonoSeleccionado = async () => {
-    if (!loteSeleccionado) return;
-    try {
-      await eliminarGeometriaLote(loteSeleccionado.id);
-      toast.success(`Se quitó el polígono de "${loteSeleccionado.nombre}".`);
-      onDeselect();
-      onLotesChanged();
-      onRecomendacionesChanged();
-    } catch (error) {
-      toast.error(
-        error instanceof ApiError
-          ? normalizeBackendDetail(error.detail)
-          : "No se pudo quitar el polígono.",
-      );
-    }
-  };
-
-  const confirmarVinculacionKmz = async (loteId: number) => {
-    if (!poligonoKmzSeleccionado) return;
-    setVinculandoKmz(true);
-    try {
-      await guardarGeometriaLote(loteId, {
-        geom: poligonoKmzSeleccionado.geom,
-      });
-      toast.success("Potrero vinculado exitosamente al lote.");
-      kmzSourceRef.current.removeFeature(poligonoKmzSeleccionado.feature);
-      setPoligonoKmzSeleccionado(null);
-      onLotesChanged();
-      onRecomendacionesChanged();
-    } catch (error) {
-      toast.error(
-        error instanceof ApiError
-          ? normalizeBackendDetail(error.detail)
-          : "No se pudo vincular el potrero.",
-      );
-    } finally {
-      setVinculandoKmz(false);
-    }
-  };
+  }, [loteIdsEnfoque, features, mapRef, lotesSourceRef]);
 
   const centrarEnMiCampo = () => {
     const extent = lotesSourceRef.current.getExtent();
@@ -412,19 +245,16 @@ export function MapaLotes({
       });
       return;
     }
-    const kmzExtent = kmzSourceRef.current.getExtent();
-    if (kmzExtent && !isEmpty(kmzExtent)) {
-      mapRef.current?.getView().fit(kmzExtent, {
-        padding: [80, 80, 80, 80],
-        maxZoom: 17,
-        duration: 800,
-      });
-      return;
-    }
     toast.info("Aún no tienes lotes delimitados en el mapa.");
   };
 
-  const handleSelectLocalidad = ({ lon, lat }: { lon: number; lat: number }) => {
+  const handleSelectLocalidad = ({
+    lon,
+    lat,
+  }: {
+    lon: number;
+    lat: number;
+  }) => {
     mapRef.current?.getView().animate({
       center: fromLonLat([lon, lat]),
       zoom: 13,
@@ -446,50 +276,15 @@ export function MapaLotes({
     vista.animate({ zoom: actual - 1, duration: 200 });
   };
 
-  const handleKmzCargado = (capa: CapaKmz) => {
-    kmzSourceRef.current.clear();
-    const kmlFeatures = new KML({ extractStyles: false }).readFeatures(capa.kml, {
-      dataProjection: PROYECCION_DATOS,
-      featureProjection: PROYECCION_MAPA,
-    });
-    kmzSourceRef.current.addFeatures(kmlFeatures);
-
-    overlayLayersRef.current.forEach((layer) => mapRef.current?.removeLayer(layer));
-    overlayLayersRef.current = capa.groundOverlays.map((overlay) => {
-      const extent = [
-        ...fromLonLat([overlay.west, overlay.south]),
-        ...fromLonLat([overlay.east, overlay.north]),
-      ] as Extent;
-      const layer = new ImageLayer({
-        source: new ImageStatic({
-          url: overlay.href,
-          imageExtent: extent,
-          projection: PROYECCION_MAPA,
-        }),
-      });
-      mapRef.current?.getLayers().insertAt(1, layer);
-      return layer;
-    });
-
-    const extent = kmzSourceRef.current.getExtent();
-    if (extent && !isEmpty(extent)) {
-      mapRef.current?.getView().fit(extent, { padding: [60, 60, 60, 60], maxZoom: 17 });
-    }
-  };
-
   return (
-    <div className="mapa-page">
+    <div className="mapa-page" ref={mapaPageRef}>
       <div ref={mapDivRef} className="mapa-page__mapa" />
 
       <div className="mapa-page__overlay-top">
         <div className="mapa-page__top-row">
           <div className="mapa-busqueda-pill">
-            <span className="mapa-busqueda-pill__titulo">Mapa del campo</span>
-            <span className="mapa-busqueda-pill__divisor" />
             <BuscadorLocalidad onSelectLocalidad={handleSelectLocalidad} />
           </div>
-
-          <KmzUploader onCargado={handleKmzCargado} />
         </div>
       </div>
 
@@ -511,10 +306,15 @@ export function MapaLotes({
       <div className="mapa-page__controles-derecha">
         <button
           type="button"
-          className={`mapa-page__control-btn${toolsOpen || modo !== "ver" ? " mapa-page__control-btn--activo" : ""}`}
-          onClick={() => setToolsOpen((valor) => !valor)}
-          title="Lotes: dibujar y editar">
-          <IconPolygon size={20} stroke={1.75} />
+          className="mapa-page__control-btn"
+          onClick={toggleFullscreen}
+          title={isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
+          aria-pressed={isFullscreen}>
+          {isFullscreen ? (
+            <IconMinimize size={20} stroke={1.75} />
+          ) : (
+            <IconMaximize size={20} stroke={1.75} />
+          )}
         </button>
         <button
           type="button"
@@ -542,47 +342,7 @@ export function MapaLotes({
         </div>
       </div>
 
-      <DibujoToolbar
-        open={toolsOpen && modo === "ver"}
-        onClose={() => setToolsOpen(false)}
-        modo={modo}
-        lotesSinPoligono={lotesSinPoligono}
-        loteParaDibujo={loteParaDibujo}
-        onLoteParaDibujoChange={setLoteParaDibujo}
-        onIniciarDibujo={iniciarDibujo}
-        onIniciarEdicion={iniciarEdicion}
-        onCancelar={detenerInteracciones}
-        onEliminarSeleccionado={eliminarPoligonoSeleccionado}
-        puedeEliminarSeleccionado={loteSeleccionado !== null}
-      />
-
-      <LeyendaCarga />
-
-      <RecomendacionesPanel
-        movimientos={movimientos}
-        loading={cargandoRecomendaciones}
-        visible={mostrarRecomendaciones}
-        onToggleVisible={() => setMostrarRecomendaciones((valor) => !valor)}
-      />
-
-      <GuardarPoligonoDialog
-        open={poligonoPendiente !== null}
-        loteNombre={
-          todosLosLotes.find((lote) => lote.id === loteParaDibujo)?.nombre ?? "lote"
-        }
-        saving={guardando}
-        onCancelar={() => setPoligonoPendiente(null)}
-        onConfirmar={confirmarGuardadoPoligono}
-      />
-
-      <VincularKmzDialog
-        open={poligonoKmzSeleccionado !== null}
-        nombreDetectado={poligonoKmzSeleccionado?.nombre ?? ""}
-        lotesDisponibles={lotesSinPoligono}
-        saving={vinculandoKmz}
-        onCancelar={() => setPoligonoKmzSeleccionado(null)}
-        onConfirmar={confirmarVinculacionKmz}
-      />
+      {modo === "cultivo" ? <LeyendaCultivos colores={coloresCultivo} /> : <LeyendaCarga />}
     </div>
   );
 }

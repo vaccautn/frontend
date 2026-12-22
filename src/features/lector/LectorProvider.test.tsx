@@ -48,9 +48,12 @@ function renderizar(fuente: FuentePrueba, ruta = "/inicio") {
           <Routes>
             <Route path="/inicio" element={<Pantalla nombre="Inicio" />} />
             <Route path="/formulario" element={<FormularioConCambios />} />
-            <Route path="/rodeo/nuevo" element={<Pantalla nombre="Alta" />} />
             <Route
-              path="/rodeo/:id"
+              path="/potreros/carga-tabla"
+              element={<Pantalla nombre="Carga manual" />}
+            />
+            <Route
+              path="/animal/:id"
               element={<Pantalla nombre="Ficha del animal" />}
             />
           </Routes>
@@ -91,14 +94,14 @@ describe("LectorProvider", () => {
     );
   });
 
-  it("si no existe, abre el alta con lo leído", async () => {
+  it("si no existe, abre la carga manual con lo leído", async () => {
     servicio.getAnimalPorIdentificacion.mockRejectedValue(
       new ApiError(404, "No hay ningún animal con ese EID en el rodeo"),
     );
     renderizar(fuente);
     leer("EID:032000123456789");
     expect(
-      await screen.findByText("Alta (eid 032000123456789)"),
+      await screen.findByText("Carga manual (eid 032000123456789)"),
     ).toBeInTheDocument();
   });
 

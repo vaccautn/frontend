@@ -56,20 +56,6 @@
   box-sizing: border-box;
 }
 
-.mapa-busqueda-pill__titulo {
-  font-weight: 700;
-  font-size: 14px;
-  white-space: nowrap;
-  color: var(--accent-strong);
-}
-
-.mapa-busqueda-pill__divisor {
-  width: 1px;
-  height: 22px;
-  background: var(--border);
-  flex-shrink: 0;
-}
-
 .mapa-kmz-btn {
   height: 48px !important;
   padding: 0 18px !important;
@@ -85,96 +71,6 @@
 
 .mapa-kmz-btn:hover {
   background: var(--bg) !important;
-}
-
-/* ── Popover de lotes (dibujar/editar/quitar), abierto desde la columna derecha ── */
-
-.mapa-lotes-popover {
-  position: absolute;
-  right: 72px;
-  top: calc(50% - 48px);
-  transform: translateY(-50%);
-  z-index: 700;
-  width: 280px;
-  background: var(--panel);
-  border-radius: var(--radius-md);
-  padding: 12px;
-  box-shadow: var(--mapa-shadow-xl);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  box-sizing: border-box;
-}
-
-.mapa-lotes-popover__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.mapa-lotes-popover__header span {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-h);
-}
-
-.mapa-lotes-popover__cerrar {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-full);
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  color: var(--text);
-  display: grid;
-  place-items: center;
-  transition: background 160ms var(--ease-out);
-}
-
-.mapa-lotes-popover__cerrar:hover {
-  background: var(--bg);
-}
-
-.mapa-lotes-popover__acciones {
-  display: flex;
-  gap: 6px;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
-}
-
-/* ── Píldora de hint mientras se dibuja o edita un lote ──────────────────── */
-
-.mapa-hint-pill {
-  position: absolute;
-  left: 50%;
-  top: 76px;
-  transform: translateX(-50%);
-  z-index: 700;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--text-h);
-  color: #fff;
-  border-radius: var(--radius-full);
-  padding: 6px 6px 6px 18px;
-  font-size: 13px;
-  box-shadow: var(--mapa-shadow-xl);
-  max-width: calc(100vw - 32px);
-  box-sizing: border-box;
-}
-
-.mapa-hint-pill__accion {
-  height: 34px;
-  padding: 0 14px;
-  border-radius: var(--radius-full);
-  border: 0;
-  background: #fff;
-  color: var(--text-h);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
 }
 
 /* ── Selector de capa base (arriba a la derecha) ─────────────────────────── */
@@ -247,12 +143,6 @@
   background: var(--bg);
 }
 
-.mapa-page__control-btn--activo,
-.mapa-page__control-btn--activo:hover {
-  background: var(--accent-strong);
-  color: #fff;
-}
-
 .mapa-page__zoom {
   display: flex;
   flex-direction: column;
@@ -312,16 +202,6 @@
   width: fit-content;
 }
 
-/* En pantallas angostas la leyenda y "Abrir mapa" no entran en la misma
- * línea: la leyenda sube por encima del botón. */
-@media (max-width: 600px) {
-  .rodeo-minimapa > .mapa-leyenda {
-    left: 10px;
-    right: auto;
-    bottom: 52px;
-  }
-}
-
 .mapa-leyenda__item {
   display: flex;
   align-items: center;
@@ -335,54 +215,8 @@
   display: inline-block;
 }
 
-/* ── Movimientos recomendados (abajo a la derecha) ───────────────────────── */
-
-.mapa-recomendaciones {
-  position: absolute;
-  right: 16px;
-  bottom: 28px;
-  z-index: 500;
-  width: 320px;
-  max-width: calc(100vw - 32px);
-  max-height: 45%;
-  overflow-x: hidden;
-  overflow-y: auto;
-  background: var(--panel);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--mapa-shadow-lg);
-  box-sizing: border-box;
-}
-
-.mapa-recomendaciones__header {
-  display: flex;
-
-  align-items: center;
-  gap: 0.4rem;
-  padding: 12px 10px 12px 16px;
-  position: sticky;
-  top: 0;
-  background: var(--panel);
-}
-
-.mapa-recomendaciones__header h3 {
-  flex: 1;
-  min-width: 140px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  margin: 0;
-  color: var(--text-h);
-}
-
-.mapa-recomendaciones__acciones {
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  flex-shrink: 0;
-}
-
-.mapa-recomendaciones > .status-message {
-  margin: 0 16px 16px;
-}
+/* ── Movimientos recomendados (lista: reusada por RodeoPanelRecomendaciones y
+ * RodeoMovimientosCard, no hay panel flotando sobre el mapa) ────────────── */
 
 .mapa-recomendaciones__lista {
   list-style: none;
@@ -554,8 +388,7 @@
     right: 16px;
   }
 
-  .mapa-detalle,
-  .mapa-recomendaciones {
+  .mapa-detalle {
     width: calc(100vw - 32px);
   }
 }

@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
-import { IconSettings, IconTimelineEvent } from "@tabler/icons-react";
+import { IconSearch, IconSettings, IconTimelineEvent } from "@tabler/icons-react";
+import { useBuscadorAnimales } from "@/features/animales/components/buscadorAnimalesContexto";
 import { VaccaIsotipo } from "@/components/ui/VaccaIsotipo";
 import { VacaIcon } from "@/utils/icons";
 
@@ -10,8 +11,8 @@ const navItems = [
     icon: <VaccaIsotipo size={22} variante="mono" />,
   },
   {
-    label: "Rodeo",
-    to: "/rodeo",
+    label: "Potreros",
+    to: "/potreros",
     icon: <VacaIcon size={22} />,
   },
   {
@@ -28,6 +29,7 @@ const navItems = [
 ];
 
 export function BottomNav({ cicloConAviso = false }: { cicloConAviso?: boolean }) {
+  const { abrir: abrirBuscador } = useBuscadorAnimales();
   return (
     <nav className="bottom-nav" aria-label="Navegación principal">
       {navItems.map(({ label, to, icon }) => (
@@ -46,6 +48,17 @@ export function BottomNav({ cicloConAviso = false }: { cicloConAviso?: boolean }
           {label}
         </NavLink>
       ))}
+      <button
+        type="button"
+        className="bottom-nav__link"
+        aria-label="Buscar animales por caravana o RFID"
+        onClick={abrirBuscador}
+      >
+        <span className="bottom-nav__icon">
+          <IconSearch size={22} stroke={1.5} />
+        </span>
+        Buscar
+      </button>
     </nav>
   );
 }

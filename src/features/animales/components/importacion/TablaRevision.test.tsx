@@ -32,10 +32,10 @@ describe("revisión de archivos grandes", () => {
     const tabla = screen.getByRole("table");
     expect(within(tabla).getAllByRole("row")).toHaveLength(51);
     for (let pagina = 0; pagina < 10; pagina++)
-      fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
+      fireEvent.click(screen.getByRole("button", { name: "Página siguiente" }));
     expect(screen.getByText("AB123A5015")).toBeInTheDocument();
     expect(within(tabla).getAllByRole("row")).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Página siguiente" })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: /Con errores/ }));
     // Vuelve a la primera página y, al quedar una sola, el paginador se oculta.
     expect(screen.queryByRole("navigation", { name: "Paginación" })).not.toBeInTheDocument();

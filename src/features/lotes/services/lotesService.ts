@@ -10,7 +10,7 @@ export function getLotes(): Promise<LoteOption[]> {
 export type LotePayload = {
   nombre: string;
   descripcion: string;
-  categoria: string;
+  categorias: string[];
   usuario_administrador_id: number;
   activo: boolean;
 };
@@ -23,7 +23,7 @@ export function createLote(payload: LotePayload): Promise<LoteOption> {
 export type LoteUpdatePayload = {
   nombre?: string;
   descripcion?: string;
-  categoria?: string;
+  categorias?: string[];
   activo?: boolean;
 };
 

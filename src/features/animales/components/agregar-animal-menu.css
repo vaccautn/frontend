@@ -1,3 +1,12 @@
+/* Fila de botones sueltos (Importar datos + Agregar animal) junto al título:
+ * el trigger del menú es un chakra(button) display:flex (de bloque), por eso
+ * necesita un flex container explícito para quedar en línea con el resto. */
+.agregar-animal__botones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 /* ── Botón "Agregar animales" (vaquita + "+") y su menú ─────────────────────
  * CTA de la pantalla de rodeo: es la acción principal, así que va relleno de
  * verde, con sombra de color y un poco más grande que los botones comunes. */

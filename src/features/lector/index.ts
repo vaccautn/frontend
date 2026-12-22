@@ -2,6 +2,7 @@ export { BotonLector } from "./BotonLector";
 export { LectorProvider } from "./LectorProvider";
 export {
   lecturaDeNavegacion,
+  useAlResolverLectura,
   useCambiosSinGuardar,
   useLector,
   type EstadoNavegacionLector,

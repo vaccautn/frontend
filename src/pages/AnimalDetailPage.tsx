@@ -50,7 +50,7 @@ import {
   formatMomento,
 } from "@/features/animales/utils/formatDate";
 import {
-  CATEGORIA_ANIMAL_LABELS,
+  labelsDeCategorias,
   CATEGORIAS_ANIMAL,
   DEFAULT_CC_SCALE,
   RAZAS,
@@ -58,6 +58,7 @@ import {
   ESTADOS_FILTRO,
   sexoDeCategoria,
 } from "@/features/animales/constants";
+import { useBreadcrumb } from "@/components/layout/breadcrumbContexto";
 import { getLotes } from "@/features/lotes/services/lotesService";
 import type { LoteOption } from "@/features/lotes/types";
 import {
@@ -300,7 +301,7 @@ function DetalleAnimal() {
   };
 
   const handleBajaSuccess = () => {
-    navigate("/rodeo", { state: { refresh: true } });
+    navigate("/potreros", { state: { refresh: true } });
   };
 
   const startEditingDetails = () => {
@@ -405,6 +406,19 @@ function DetalleAnimal() {
     };
   }, [animalId, fetchEvaluaciones, location.state]);
 
+  const loteDelAnimal = lotes.find((l) => l.id === animal?.lote_id);
+  useBreadcrumb(
+    animal
+      ? [
+          { label: "Potreros", to: "/potreros" },
+          ...(loteDelAnimal
+            ? [{ label: loteDelAnimal.nombre, to: `/potreros/${loteDelAnimal.id}` }]
+            : []),
+          { label: animal.caravana ?? `#${animal.id}` },
+        ]
+      : [],
+  );
+
   return (
     <section className="animal-page">
       <div className="animal-page__topbar">
@@ -415,7 +429,7 @@ function DetalleAnimal() {
           paddingInlineEnd="0.75rem"
           marginInlineStart="-0.75rem"
           className="animal-page__back-link"
-          onClick={() => navigate("/rodeo")}
+          onClick={() => navigate("/potreros")}
         >
           <IconArrowLeft size={16} stroke={1.5} />
           Volver
@@ -620,9 +634,7 @@ function DetalleAnimal() {
                         )
                         .map((lote) => (
                           <option key={lote.id} value={lote.id}>
-                            {lote.nombre} ·{" "}
-                            {CATEGORIA_ANIMAL_LABELS[lote.categoria] ??
-                              lote.categoria}
+                            {lote.nombre} · {labelsDeCategorias(lote.categorias)}
                           </option>
                         ))}
                     </NativeSelect.Field>

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId } from "react";
+import { createContext, useContext, useEffect, useId, useRef } from "react";
 import type { EstadoConexion } from "./fuentes";
 import type { Lectura } from "./protocolo";
 
@@ -54,4 +54,32 @@ export type EstadoNavegacionLector = { lectura: Lectura };
 export function lecturaDeNavegacion(state: unknown): Lectura | null {
   const lectura = (state as Partial<EstadoNavegacionLector> | null)?.lectura;
   return lectura && typeof lectura.codigo === "string" ? lectura : null;
+}
+
+// ── Lectura resuelta (el lector navegó a la ficha o al alta) ───────────────────
+
+export type EscuchaLecturaResuelta = () => void;
+
+export type RegistroLecturaResuelta = {
+  suscribirse: (escucha: EscuchaLecturaResuelta) => () => void;
+};
+
+export const LecturaResueltaContext =
+  createContext<RegistroLecturaResuelta | null>(null);
+
+/**
+ * Se ejecuta cuando el lector resuelve una lectura y navega (a la ficha o al
+ * alta): sirve para cerrar overlays propios, como el buscador, antes de que la
+ * navegación quede tapada por ellos. Fuera del LectorProvider no hace nada.
+ */
+export function useAlResolverLectura(escucha: EscuchaLecturaResuelta) {
+  const registro = useContext(LecturaResueltaContext);
+  const escuchaRef = useRef(escucha);
+  useEffect(() => {
+    escuchaRef.current = escucha;
+  });
+  useEffect(() => {
+    if (!registro) return;
+    return registro.suscribirse(() => escuchaRef.current());
+  }, [registro]);
 }

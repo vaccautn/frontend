@@ -1,5 +1,9 @@
 import { Button } from "@chakra-ui/react";
-import { IconAlertTriangle, IconCalendarEvent, IconX } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconCalendarEvent,
+  IconX,
+} from "@tabler/icons-react";
 import { useNavigate } from "react-router-dom";
 import { formatDiaMes } from "../fechas";
 import { rutaDefinirServicio, type AvisoServicio as Aviso } from "../types";
@@ -15,7 +19,7 @@ function textoAviso(aviso: Aviso) {
   if (aviso.nivel === "URGENTE") {
     return {
       titulo: "Falta definir el servicio",
-      detalle: `Tenía que empezar el ${formatDiaMes(aviso.fecha_inicio_servicio)}. Elegí qué lotes van: el servicio arranca el día que lo definas.`,
+      detalle: `Tenía que empezar el ${formatDiaMes(aviso.fecha_inicio_servicio)}. Elegí qué potreros van.`,
     };
   }
   return {
@@ -26,17 +30,23 @@ function textoAviso(aviso: Aviso) {
 
 type Props = {
   aviso: Aviso;
-  /** "banda": aviso global arriba del contenido. "tarjeta": dentro de una pantalla. */
-  variante?: "banda" | "tarjeta";
+  /** "banda": aviso global arriba del contenido. "tarjeta": dentro de una
+   * pantalla. "sidebar": tarjeta angosta al pie del menú lateral. */
+  variante?: "banda" | "tarjeta" | "sidebar";
   onCerrar?: () => void;
 };
 
 /** Aviso para definir qué lotes van al servicio. Sube de tono con la
  * urgencia: tarea (ocre suave), advertencia (ocre) y urgente (rojo). */
-export function AvisoServicio({ aviso, variante = "tarjeta", onCerrar }: Props) {
+export function AvisoServicio({
+  aviso,
+  variante = "tarjeta",
+  onCerrar,
+}: Props) {
   const navigate = useNavigate();
   const { titulo, detalle } = textoAviso(aviso);
-  const Icono = aviso.nivel === "URGENTE" ? IconAlertTriangle : IconCalendarEvent;
+  const Icono =
+    aviso.nivel === "URGENTE" ? IconAlertTriangle : IconCalendarEvent;
   return (
     <div
       className={`aviso-servicio aviso-servicio--${variante} aviso-servicio--${aviso.nivel.toLowerCase()}`}
@@ -46,10 +56,10 @@ export function AvisoServicio({ aviso, variante = "tarjeta", onCerrar }: Props) 
       </span>
       <div className="aviso-servicio__texto">
         <strong>{titulo}</strong>
-        <span>{detalle}</span>
+        {variante !== "sidebar" && <span>{detalle}</span>}
       </div>
       <Button
-        size="sm"
+        size={variante === "sidebar" ? "xs" : "sm"}
         colorPalette={aviso.nivel === "URGENTE" ? "red" : "brand"}
         onClick={() => navigate(rutaDefinirServicio(aviso.ciclo_id))}>
         Definir servicio

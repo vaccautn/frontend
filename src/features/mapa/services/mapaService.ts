@@ -25,6 +25,9 @@ function normalizarFeature(feature: LotePotreroFeature): LotePotreroFeature {
     ...feature,
     properties: {
       ...feature.properties,
+      cultivo: feature.properties.cultivo
+        ? { ...feature.properties.cultivo, hectareas: numeroONull(feature.properties.cultivo.hectareas) }
+        : null,
       superficie_ha: numeroONull(feature.properties.superficie_ha),
       carga_animales_ha: numeroONull(feature.properties.carga_animales_ha),
       edad_promedio_meses: numeroONull(feature.properties.edad_promedio_meses),

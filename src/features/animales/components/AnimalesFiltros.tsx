@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Input, Menu, Portal } from "@chakra-ui/react";
-import { IconCalendarEvent, IconChevronDown } from "@tabler/icons-react";
+import { IconCalendarEvent, IconChevronDown, IconX } from "@tabler/icons-react";
 import {
   RAZAS,
   ESTADOS_FILTRO,
@@ -17,7 +17,7 @@ import { RangoAltaDialog } from "./RangoAltaDialog";
 export type LoteFiltroOption = {
   id: number;
   nombre: string;
-  categoria: CategoriaAnimal;
+  categorias: CategoriaAnimal[];
 };
 
 const TODAS_RAZAS_VALUE = "__TODAS__";
@@ -27,7 +27,13 @@ const TODAS_CATEGORIAS_VALUE = "__TODAS__";
 const CUALQUIER_ALTA_VALUE = "__CUALQUIERA__";
 const RANGO_ALTA_VALUE = "rango";
 
-export type CampoFiltroAnimales = "caravana" | "categoria" | "lote" | "raza" | "estado" | "alta";
+export type CampoFiltroAnimales =
+  | "caravana"
+  | "categoria"
+  | "lote"
+  | "raza"
+  | "estado"
+  | "alta";
 
 const TODOS_LOS_CAMPOS: CampoFiltroAnimales[] = [
   "caravana",
@@ -58,6 +64,9 @@ interface AnimalesFiltrosProps {
   onAltaChange?: (value: FiltroAlta | null) => void;
   /** Subconjunto de campos a mostrar. Por defecto, todos. */
   camposVisibles?: CampoFiltroAnimales[];
+  /** Filtros a medida (p. ej. un selector de lote enriquecido) que no son uno
+   * de los campos genéricos; se muestran primero, antes de "caravana". */
+  children?: ReactNode;
 }
 
 export function AnimalesFiltros({
@@ -76,6 +85,7 @@ export function AnimalesFiltros({
   onCategoriaLoteChange,
   onAltaChange = NOOP,
   camposVisibles = TODOS_LOS_CAMPOS,
+  children,
 }: AnimalesFiltrosProps) {
   const [rangoAbierto, setRangoAbierto] = useState(false);
   const mostrar = (campo: CampoFiltroAnimales) =>
@@ -85,32 +95,50 @@ export function AnimalesFiltros({
     (c) => c.value === categoriaLote,
   )?.label;
   const lotesFiltrados = categoriaLote
-    ? lotes.filter((lote) => lote.categoria === categoriaLote)
+    ? lotes.filter((lote) => lote.categorias.includes(categoriaLote))
     : lotes;
   const loteLabel = lotesFiltrados.find((l) => l.id === loteId)?.nombre;
 
-  return (
-    <div
-      className="animales-filtros"
-      role="search"
-      aria-label="Filtros de animales">
-      {mostrar("caravana") && (
-        <div className="animales-filtros__campo">
-          <label htmlFor="buscar-caravana" className="sr-only">
-            Buscar por caravana
-          </label>
-          <Input
-            id="buscar-caravana"
-            type="search"
-            placeholder="Buscar caravana…"
-            value={caravanaInput}
-            onChange={(event) => onCaravanaChange(event.target.value)}
-            aria-label="Buscar por número de caravana"
-            className="animales-filtros__input"
-          />
-        </div>
-      )}
+  const hayFiltrosActivos =
+    (mostrar("caravana") && caravanaInput.trim() !== "") ||
+    (mostrar("categoria") && categoriaLote !== null) ||
+    (mostrar("lote") && loteId !== null) ||
+    (mostrar("raza") && raza !== null) ||
+    (mostrar("estado") && estado !== null) ||
+    (mostrar("alta") && alta !== null);
 
+  const limpiarFiltros = () => {
+    if (mostrar("caravana")) onCaravanaChange("");
+    if (mostrar("categoria")) onCategoriaLoteChange(null);
+    if (mostrar("lote")) onLoteChange(null);
+    if (mostrar("raza")) onRazaChange(null);
+    if (mostrar("estado")) onEstadoChange(null);
+    if (mostrar("alta")) onAltaChange(null);
+  };
+
+  const campoCaravana = mostrar("caravana") && (
+    <div className="animales-filtros__campo">
+      <label htmlFor="buscar-caravana" className="sr-only">
+        Buscar por caravana
+      </label>
+      <Input
+        id="buscar-caravana"
+        type="search"
+        placeholder="Buscar caravana…"
+        value={caravanaInput}
+        onChange={(event) => onCaravanaChange(event.target.value)}
+        aria-label="Buscar por número de caravana"
+        className="animales-filtros__input"
+      />
+    </div>
+  );
+
+  // Con filtros a medida (children, p. ej. el selector de lote de Rodeo), se
+  // agrupan junto con los demás en .animales-filtros__grupo, y la caravana
+  // queda afuera: space-between en .animales-filtros la separa a la derecha.
+  const grupoFiltros = (
+    <>
+      {children}
       {mostrar("categoria") && (
         <Menu.Root>
           <Menu.Trigger asChild>
@@ -118,7 +146,7 @@ export function AnimalesFiltros({
               type="button"
               className="animales-filtros__dropdown"
               aria-label="Filtrar por categoría de lote">
-              <span>{categoriaLoteLabel ?? "Todas las categorías"}</span>
+              <span>{categoriaLoteLabel ?? "Categorías"}</span>
               <IconChevronDown
                 className="animales-filtros__dropdown-caret"
                 size={16}
@@ -205,7 +233,7 @@ export function AnimalesFiltros({
               type="button"
               className="animales-filtros__dropdown"
               aria-label="Filtrar por raza">
-              <span>{raza ?? "Todas las razas"}</span>
+              <span>{raza ?? "Razas"}</span>
               <IconChevronDown
                 className="animales-filtros__dropdown-caret"
                 size={16}
@@ -245,7 +273,7 @@ export function AnimalesFiltros({
               type="button"
               className="animales-filtros__dropdown"
               aria-label="Filtrar por estado">
-              <span>{estadoLabel ?? "Todos"}</span>
+              <span>{estadoLabel ?? "Estado"}</span>
               <IconChevronDown
                 className="animales-filtros__dropdown-caret"
                 size={16}
@@ -290,7 +318,11 @@ export function AnimalesFiltros({
               className="animales-filtros__dropdown animales-filtros__dropdown--alta"
               data-activo={alta ? true : undefined}
               aria-label="Filtrar por fecha de alta">
-              <IconCalendarEvent className="animales-filtros__dropdown-icono" size={16} stroke={1.5} />
+              <IconCalendarEvent
+                className="animales-filtros__dropdown-icono"
+                size={16}
+                stroke={1.5}
+              />
               <span>{etiquetaFiltroAlta(alta)}</span>
               <IconChevronDown
                 className="animales-filtros__dropdown-caret"
@@ -308,7 +340,10 @@ export function AnimalesFiltros({
                     const value = details.value;
                     if (value === RANGO_ALTA_VALUE) setRangoAbierto(true);
                     else if (value === CUALQUIER_ALTA_VALUE) onAltaChange(null);
-                    else onAltaChange({ tipo: value as Exclude<FiltroAlta["tipo"], "rango"> });
+                    else
+                      onAltaChange({
+                        tipo: value as Exclude<FiltroAlta["tipo"], "rango">,
+                      });
                   }}>
                   <Menu.RadioItem value={CUALQUIER_ALTA_VALUE}>
                     Cualquier fecha de alta
@@ -320,12 +355,43 @@ export function AnimalesFiltros({
                     </Menu.RadioItem>
                   ))}
                   <Menu.Separator />
-                  <Menu.RadioItem value={RANGO_ALTA_VALUE}>Elegir fechas…</Menu.RadioItem>
+                  <Menu.RadioItem value={RANGO_ALTA_VALUE}>
+                    Elegir fechas…
+                  </Menu.RadioItem>
                 </Menu.RadioItemGroup>
               </Menu.Content>
             </Menu.Positioner>
           </Portal>
         </Menu.Root>
+      )}
+
+      {hayFiltrosActivos && (
+        <button
+          type="button"
+          className="animales-filtros__limpiar"
+          onClick={limpiarFiltros}>
+          <IconX size={14} stroke={2} />
+          Limpiar filtros
+        </button>
+      )}
+    </>
+  );
+
+  return (
+    <div
+      className={`animales-filtros${children ? " animales-filtros--con-grupo" : ""}`}
+      role="search"
+      aria-label="Filtros de animales">
+      {children ? (
+        <>
+          <div className="animales-filtros__grupo">{grupoFiltros}</div>
+          {campoCaravana}
+        </>
+      ) : (
+        <>
+          {campoCaravana}
+          {grupoFiltros}
+        </>
       )}
 
       {rangoAbierto && (

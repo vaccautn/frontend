@@ -1,18 +1,20 @@
 import "./layout.css";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { IconButton } from "@chakra-ui/react";
 import { Sidebar } from "./SideBar";
 import { BottomNav } from "./BottomNav";
-import { BuscadorAnimales } from "@/features/animales/components/BuscadorAnimales";
-import { AvisoServicio } from "@/features/ciclo/components/AvisoServicio";
+import { BuscadorAnimalesProvider } from "@/features/animales/components/BuscadorAnimales";
 import { useAvisoServicio } from "@/features/ciclo/useAvisoServicio";
 import { LectorProvider } from "@/features/lector";
 import { CampoActivoProvider, CampoActual } from "@/features/campo/CampoActivo";
+import { Breadcrumb, BreadcrumbProvider } from "./Breadcrumb";
 import { ToastContainer, type IconProps } from "react-toastify";
 import {
   IconAlertTriangle,
   IconCheck,
   IconInfoSmall,
+  IconMenu2,
   IconX,
 } from "@tabler/icons-react";
 
@@ -43,6 +45,7 @@ export default function AppLayout() {
   const cicloConAviso =
     aviso?.nivel === "ADVERTENCIA" || aviso?.nivel === "URGENTE";
   const contentRef = useRef<HTMLElement>(null);
+  const contentInnerRef = useRef<HTMLDivElement>(null);
   // Las pestañas del ciclo son una sola pantalla: al cambiar de pestaña el
   // scroll no se restaura, solo cambia el contenido del panel.
   const scrollKey = pathname.replace(/^(\/ciclo(?:\/\d+)?)\/.*$/, "$1");
@@ -58,7 +61,7 @@ export default function AppLayout() {
     };
     restore();
     const observer = new ResizeObserver(restore);
-    if (main.firstElementChild) observer.observe(main.firstElementChild);
+    if (contentInnerRef.current) observer.observe(contentInnerRef.current);
     const userInteraction = () => {
       restaurando = false;
       observer.disconnect();
@@ -82,57 +85,66 @@ export default function AppLayout() {
       main.removeEventListener("scroll", guardarScroll);
     };
   }, [scrollKey]);
-  // Full-bleed solo para la pantalla de Rodeo en sí (y su drawer hijo "nuevo") — NO para
-  // /rodeo/:id (detalle de animal), que es una página hermana con layout normal.
+  // Full-bleed para la tabla de Potreros y para la página Mapa (con sus
+  // sub-tabs Animales/Cultivos) — NO para /potreros/historial,
+  // /potreros/importar, /potreros/:id ni /animal/:id (detalles), que son
+  // páginas con layout normal.
   const isFullBleed =
-    pathname === "/rodeo" || pathname.startsWith("/rodeo/nuevo");
+    pathname === "/potreros" || pathname.startsWith("/mapa");
+  // Configuración maneja su propio scroll interno: la nav de secciones queda
+  // fija y solo el panel de contenido (a la derecha) scrollea.
+  const isFitContent = pathname.startsWith("/configuracion");
+  const toggleSidebarLabel = isSidebarOpen
+    ? "Contraer menú lateral"
+    : "Expandir menú lateral";
 
   return (
     <CampoActivoProvider>
       <LectorProvider>
-        <div className="app-shell">
-          <Sidebar
-            cicloConAviso={cicloConAviso}
-            isOpen={isSidebarOpen}
-            onToggle={() => setIsSidebarOpen((open) => !open)}
-          />
-          <div className="app-shell__main">
-            <header className="app-shell__topbar">
-              <CampoActual />
-              <BuscadorAnimales />
-            </header>
-            {/* Inicio y Ciclo ya muestran el aviso en su propia tarjeta. */}
-            {aviso &&
-              visibleEnBanda &&
-              !["/inicio", "/ciclo"].some((ruta) =>
-                pathname.startsWith(ruta),
-              ) && (
-                <AvisoServicio
-                  aviso={aviso}
-                  variante="banda"
-                  onCerrar={aviso.nivel === "URGENTE" ? undefined : ocultar}
-                />
-              )}
-            <div className="app-shell__card">
-              <main
-                ref={contentRef}
-                className={`app-shell__content${isFullBleed ? " app-shell__content--full" : ""}`}
-              >
-                <div
-                  className={`app-shell__content-inner${isFullBleed ? " app-shell__content-inner--full" : ""}`}
-                >
-                  <Outlet />
+        <BuscadorAnimalesProvider>
+          <BreadcrumbProvider>
+            <div className="app-shell">
+              <Sidebar
+                aviso={aviso}
+                mostrarAviso={visibleEnBanda}
+                onCerrarAviso={ocultar}
+                isOpen={isSidebarOpen}
+              />
+              <div className="app-shell__main">
+                <div className="app-shell__card">
+                  <header className="app-shell__topbar">
+                    <IconButton
+                      aria-label={toggleSidebarLabel}
+                      title={toggleSidebarLabel}
+                      variant="ghost"
+                      size="md"
+                      className="app-shell__sidebar-toggle"
+                      onClick={() => setIsSidebarOpen((open) => !open)}>
+                      <IconMenu2 size={22} stroke={1.75} />
+                    </IconButton>
+                    <Breadcrumb />
+                    <CampoActual />
+                  </header>
+                  <main
+                    ref={contentRef}
+                    className={`app-shell__content${isFullBleed ? " app-shell__content--full" : ""}`}>
+                    <div
+                      ref={contentInnerRef}
+                      className={`app-shell__content-inner ${isFullBleed ? "app-shell__content-inner--full" : isFitContent ? " app-shell__content-inner--fit" : ""}`}>
+                      <Outlet />
+                    </div>
+                  </main>
                 </div>
-              </main>
+                <BottomNav cicloConAviso={cicloConAviso} />
+              </div>
+              <ToastContainer
+                position="bottom-right"
+                autoClose={3000}
+                icon={ToastIcono}
+              />
             </div>
-            <BottomNav cicloConAviso={cicloConAviso} />
-          </div>
-          <ToastContainer
-            position="bottom-right"
-            autoClose={3000}
-            icon={ToastIcono}
-          />
-        </div>
+          </BreadcrumbProvider>
+        </BuscadorAnimalesProvider>
       </LectorProvider>
     </CampoActivoProvider>
   );

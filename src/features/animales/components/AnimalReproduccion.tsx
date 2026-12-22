@@ -136,7 +136,7 @@ export function AnimalReproduccion({ animalId, onCambio }: { animalId: number; o
               </p>
             )}
             {r.cria_id && (
-              <Link className="reproduccion__cria" to={`/rodeo/${r.cria_id}`}>
+              <Link className="reproduccion__cria" to={`/animal/${r.cria_id}`}>
                 <span>Cría registrada <strong>{r.cria_caravana ?? `#${r.cria_id}`}</strong></span>
                 <IconArrowUpRight size={18} aria-hidden="true" />
               </Link>

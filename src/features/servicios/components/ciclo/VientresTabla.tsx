@@ -4,6 +4,7 @@ import { IconCheck } from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import { FechaInput } from "@/components/FechaInput";
 import { Paginador } from "@/components/ui/Paginador";
+import { Tabla, type ColumnaTabla } from "@/components/ui/Tabla";
 import { ESTADO_ANIMAL_LABELS } from "@/features/animales/constants";
 import type { Animal } from "@/features/animales/types";
 import { nivelCC } from "@/features/animales/utils/ccColor";
@@ -147,10 +148,10 @@ export function VientresTabla({
           servicio={servicio}
           participantes={participantes}
           onTerminado={onTactoTerminado}
-          render={(diagnosticoDe) => <Tabla filas={visibles} diagnosticoDe={diagnosticoDe} />}
+          render={(diagnosticoDe) => <TablaVientres filas={visibles} diagnosticoDe={diagnosticoDe} />}
         />
       )}
-      {!tacto && <Tabla filas={visibles} />}
+      {!tacto && <TablaVientres filas={visibles} />}
     </section>
   );
 }
@@ -173,83 +174,94 @@ function cumple(fila: Fila, filtro: Filtro) {
 
 type DiagnosticoDe = (fila: Fila) => ReactNode | null;
 
-const POR_PAGINA = 50;
+const TAMANO_PAGINA = 20;
 
-function Tabla({ filas, diagnosticoDe }: { filas: Fila[]; diagnosticoDe?: DiagnosticoDe }) {
+function TablaVientres({ filas, diagnosticoDe }: { filas: Fila[]; diagnosticoDe?: DiagnosticoDe }) {
   const [pagina, setPagina] = useState(0);
   if (filas.length === 0) return <p className="ciclo-etapa__vacio">No hay vientres con ese filtro.</p>;
-  const actual = Math.min(pagina, Math.ceil(filas.length / POR_PAGINA) - 1);
+  const actual = Math.min(pagina, Math.ceil(filas.length / TAMANO_PAGINA) - 1);
+  const visibles = filas.slice(actual * TAMANO_PAGINA, (actual + 1) * TAMANO_PAGINA);
+
+  const columnas: ColumnaTabla<Fila>[] = [
+    {
+      key: "caravana",
+      header: "Caravana",
+      render: (fila) => (
+        <>
+          <strong>{fila.caravana}</strong>
+          {fila.motivo && <small>{fila.motivo}</small>}
+        </>
+      ),
+    },
+    { key: "lote", header: "Lote", render: (fila) => fila.lote },
+    {
+      key: "cc",
+      header: "CC pre-servicio",
+      render: (fila) => {
+        const evaluacion = fila.aptitud?.evaluacion;
+        return evaluacion ? (
+          <span className={`cc-punto cc-punto--${nivelCC(evaluacion.valor_cc, evaluacion.fecha)}`}>
+            {formatCC(evaluacion.valor_cc)}
+          </span>
+        ) : (
+          <span className="vientres__nada">Sin CC</span>
+        );
+      },
+    },
+    {
+      key: "medida",
+      header: "Medida",
+      render: (fila) => {
+        const aceptada = medidaAceptada(fila.aptitud);
+        const pendiente = fila.aptitud?.recomendaciones.find((r) => r.estado === "PENDIENTE");
+        if (aceptada) {
+          return (
+            <span className="vientres__medida">
+              {TIPO_RECOMENDACION_LABELS[aceptada.tipo]}
+              <IconCheck size={14} stroke={2.25} aria-label="aceptada" />
+            </span>
+          );
+        }
+        if (pendiente) {
+          return <span className="vientres__nada">{TIPO_RECOMENDACION_LABELS[pendiente.tipo]} · sin decidir</span>;
+        }
+        return <span className="vientres__nada">—</span>;
+      },
+    },
+    {
+      key: "resultado",
+      header: "Resultado",
+      render: (fila) => {
+        const control = diagnosticoDe?.(fila);
+        if (control) return control;
+        const resultado = fila.participante?.resultado;
+        if (!resultado) return <span className="vientres__nada">—</span>;
+        return (
+          <span className={`resultado-badge resultado-badge--${resultado.estado}`}>
+            {resultado.estado === "PENDIENTE"
+              ? "Sin tacto"
+              : (ESTADO_RESULTADO_SERVICIO_LABELS[resultado.estado] ?? resultado.estado)}
+            {resultado.tipo_prenez && ` · ${TIPO_PRENEZ_LABELS[resultado.tipo_prenez]}`}
+            {resultado.resultado_parto &&
+              ` · ${resultado.resultado_parto === "ABORTO" ? "abortó" : "parió"}${
+                resultado.fecha_parto ? ` el ${formatDiaMes(resultado.fecha_parto)}` : ""
+              }`}
+          </span>
+        );
+      },
+    },
+  ];
+
   return (
-    <div className="vientres__scroll">
-      <Paginador pagina={actual} total={filas.length} tamano={POR_PAGINA} onChange={setPagina} />
-      <table className="vientres__tabla">
-        <thead>
-          <tr>
-            <th scope="col">Caravana</th>
-            <th scope="col">Lote</th>
-            <th scope="col">CC pre-servicio</th>
-            <th scope="col">Medida</th>
-            <th scope="col">Resultado</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filas.slice(actual * POR_PAGINA, (actual + 1) * POR_PAGINA).map((fila) => {
-            const evaluacion = fila.aptitud?.evaluacion;
-            const aceptada = medidaAceptada(fila.aptitud);
-            const pendiente = fila.aptitud?.recomendaciones.find((r) => r.estado === "PENDIENTE");
-            const control = diagnosticoDe?.(fila);
-            const resultado = fila.participante?.resultado;
-            return (
-              <tr key={fila.key} className={fila.motivo && !control ? "vientres__fila--apagada" : undefined}>
-                <th scope="row">
-                  {fila.caravana}
-                  {fila.motivo && <small>{fila.motivo}</small>}
-                </th>
-                <td data-label="Lote">{fila.lote}</td>
-                <td data-label="CC">
-                  {evaluacion ? (
-                    <span className={`cc-punto cc-punto--${nivelCC(evaluacion.valor_cc, evaluacion.fecha)}`}>
-                      {formatCC(evaluacion.valor_cc)}
-                    </span>
-                  ) : (
-                    <span className="vientres__nada">Sin CC</span>
-                  )}
-                </td>
-                <td data-label="Medida">
-                  {aceptada ? (
-                    <span className="vientres__medida">
-                      {TIPO_RECOMENDACION_LABELS[aceptada.tipo]}
-                      <IconCheck size={14} stroke={2.25} aria-label="aceptada" />
-                    </span>
-                  ) : pendiente ? (
-                    <span className="vientres__nada">{TIPO_RECOMENDACION_LABELS[pendiente.tipo]} · sin decidir</span>
-                  ) : (
-                    <span className="vientres__nada">—</span>
-                  )}
-                </td>
-                <td data-label="Resultado">
-                  {control ??
-                    (resultado ? (
-                      <span className={`resultado-badge resultado-badge--${resultado.estado}`}>
-                        {resultado.estado === "PENDIENTE"
-                          ? "Sin tacto"
-                          : (ESTADO_RESULTADO_SERVICIO_LABELS[resultado.estado] ?? resultado.estado)}
-                        {resultado.tipo_prenez && ` · ${TIPO_PRENEZ_LABELS[resultado.tipo_prenez]}`}
-                        {resultado.resultado_parto &&
-                          ` · ${resultado.resultado_parto === "ABORTO" ? "abortó" : "parió"}${
-                            resultado.fecha_parto ? ` el ${formatDiaMes(resultado.fecha_parto)}` : ""
-                          }`}
-                      </span>
-                    ) : (
-                      <span className="vientres__nada">—</span>
-                    ))}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <Tabla
+        columnas={columnas}
+        filas={visibles}
+        obtenerKey={(fila) => fila.key}
+        filaClassName={(fila) => (fila.motivo && !diagnosticoDe?.(fila) ? "vientres__fila--apagada" : undefined)}
+      />
+      <Paginador pagina={actual} total={filas.length} tamano={TAMANO_PAGINA} onChange={setPagina} />
+    </>
   );
 }
 

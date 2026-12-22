@@ -1,0 +1,67 @@
+/* Estilos compartidos por los modales chicos de potreros (crear, renombrar,
+ * editar forma) — reemplazan al viejo drawer único. */
+
+.potrero-modal {
+  width: 100%;
+  max-width: 560px;
+}
+
+.potrero-modal__crear,
+.potrero-modal__forma {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.lotes-drawer__categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.lotes-drawer__chip {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--tile-bg);
+  color: var(--text);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition:
+    background 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+
+.lotes-drawer__chip:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+}
+
+.lotes-drawer__chip--activo {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-accent, #fff);
+}
+
+.lotes-drawer__chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.lotes-drawer__link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  color: var(--accent-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.lotes-drawer__link-btn:hover {
+  text-decoration: underline;
+}

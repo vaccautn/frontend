@@ -1,4 +1,4 @@
-/* ── Importar animales desde planilla (/rodeo/importar) ─────────────────── */
+/* ── Importar animales desde planilla (/potreros/:loteId/importar) ──────── */
 .importar {
   display: flex;
   flex-direction: column;

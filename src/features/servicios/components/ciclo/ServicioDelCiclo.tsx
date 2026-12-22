@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button, Dialog, Menu, NativeSelect, Portal } from "@chakra-ui/react";
 import { IconDots, IconX } from "@tabler/icons-react";
 import { toast } from "react-toastify";
-import { CATEGORIA_ANIMAL_LABELS } from "@/features/animales/constants";
+import { labelsDeCategorias } from "@/features/animales/constants";
 import { normalizeBackendDetail } from "@/features/auth";
 import { Indicador, IndicadorCC } from "@/features/ciclo/components/Indicador";
 import { ProximoPaso, type TonoPaso } from "@/features/ciclo/components/ProximoPaso";
@@ -469,8 +469,8 @@ function EditarLotes({
   onListo,
 }: {
   servicio: ServicioRead;
-  asociados: { id: number; nombre: string; categoria: string }[];
-  disponibles: { id: number; nombre: string; categoria: string; activo: boolean }[];
+  asociados: { id: number; nombre: string; categorias: string[] }[];
+  disponibles: { id: number; nombre: string; categorias: string[]; activo: boolean }[];
   onCambio: () => void;
   onListo: () => void;
 }) {
@@ -498,7 +498,7 @@ function EditarLotes({
         {asociados.map((lote) => (
           <li key={lote.id}>
             {lote.nombre}
-            <small>{CATEGORIA_ANIMAL_LABELS[lote.categoria] ?? lote.categoria}</small>
+            <small>{labelsDeCategorias(lote.categorias)}</small>
             <button
               type="button"
               aria-label={`Quitar ${lote.nombre} del servicio`}
@@ -522,7 +522,7 @@ function EditarLotes({
             <option value="">{libres.length ? "Sumar un lote…" : "No hay más lotes"}</option>
             {libres.map((lote) => (
               <option key={lote.id} value={lote.id}>
-                {lote.nombre} · {CATEGORIA_ANIMAL_LABELS[lote.categoria] ?? lote.categoria}
+                {lote.nombre} · {labelsDeCategorias(lote.categorias)}
               </option>
             ))}
           </NativeSelect.Field>

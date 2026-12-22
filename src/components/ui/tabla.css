@@ -1,0 +1,89 @@
+/* Tabla genérica: tarjeta con sombra, encabezado discreto y separadores finos.
+ * Calcada de .animales-table (animales.css) — misma receta visual, nombre
+ * neutro porque ahora la usa más de una feature (ver Tabla.tsx). */
+
+.tabla__wrapper {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+
+  overflow-x: auto;
+  overflow-y: hidden;
+  transition: opacity 160ms var(--ease-out);
+}
+
+.tabla__wrapper tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Recarga por cambio de filtro o página: se atenúa sin desmontar la tabla
+ * (reemplazarla por un aviso de "cargando" hace perder el scroll). */
+.tabla__wrapper--cargando {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla th:first-child,
+.tabla td:first-child {
+  padding-left: 1.25rem;
+}
+
+.tabla th:last-child,
+.tabla td:last-child {
+  padding-right: 1.25rem;
+}
+
+.tabla th {
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--panel);
+}
+
+.tabla__row--clickeable {
+  cursor: pointer;
+  transition: background 160ms var(--ease-out);
+}
+
+.tabla__row--clickeable:hover {
+  background: color-mix(in srgb, var(--piedra) 70%, transparent);
+}
+
+.tabla__row--clickeable:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/* Selección en la tabla (columna de checkbox opcional). */
+.tabla th.tabla__check-col,
+.tabla td.tabla__check-col {
+  width: 56px;
+}
+
+.tabla__row:has(.vacca-checkbox:checked) {
+  background: var(--piedra);
+}
+
+/* Columna numérica: alineada a la derecha, con el mismo tabular-nums que ya
+ * tienen todas las celdas de .tabla. */
+.tabla__col-numero {
+  text-align: right;
+}

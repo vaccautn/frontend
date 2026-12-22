@@ -8,7 +8,11 @@ type Props = {
   onRefrescar: () => void;
 };
 
-export function RodeoMovimientosCard({ movimientos, loading, onRefrescar }: Props) {
+export function RodeoMovimientosCard({
+  movimientos,
+  loading,
+  onRefrescar,
+}: Props) {
   return (
     <Box className="rodeo-dashboard-full__card">
       <div className="rodeo-dashboard-full__card-titulo">
@@ -34,7 +38,9 @@ export function RodeoMovimientosCard({ movimientos, loading, onRefrescar }: Prop
       {loading && <p className="status-message">Calculando...</p>}
 
       {!loading && movimientos.length === 0 && (
-        <p className="status-message">No hay lotes que necesiten aliviarse por ahora.</p>
+        <p className="status-message">
+          No hay lotes que necesiten aliviarse por ahora.
+        </p>
       )}
 
       {!loading && movimientos.length > 0 && (
@@ -42,9 +48,12 @@ export function RodeoMovimientosCard({ movimientos, loading, onRefrescar }: Prop
           {movimientos.map((movimiento, indice) => (
             <li key={indice} className="mapa-recomendaciones__item">
               <span>
-                <strong>{movimiento.origen_nombre}</strong> → <strong>{movimiento.destino_nombre}</strong>
+                <strong>{movimiento.origen_nombre}</strong> →{" "}
+                <strong>{movimiento.destino_nombre}</strong>
               </span>
-              <span className="mapa-recomendaciones__motivo">{movimiento.motivo}</span>
+              <span className="mapa-recomendaciones__motivo">
+                {movimiento.motivo}
+              </span>
             </li>
           ))}
         </ul>

@@ -55,7 +55,7 @@ export type AnimalLoteGroup = {
     id: number;
     nombre: string;
     descripcion: string;
-    categoria: CategoriaAnimal;
+    categorias: CategoriaAnimal[];
     usuario_administrador_id: number;
     activo: boolean;
     creado_en: string;

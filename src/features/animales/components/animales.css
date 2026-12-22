@@ -25,9 +25,10 @@
 /* Tablas: tarjeta con sombra, encabezado discreto y separadores finos. */
 .animales-table__wrapper {
   width: 100%;
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--card-bg);
-  box-shadow: var(--shadow-card);
+
   overflow: hidden;
 }
 
@@ -1006,10 +1007,47 @@
   margin: 0.2rem 0;
 }
 
+/* Solo aparece si hay algún filtro activo, inmediatamente a la derecha del
+ * último filtro (no empujado al borde: el gap de .animales-filtros ya separa). */
+.animales-filtros__limpiar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 140ms var(--ease-out);
+}
+
+.animales-filtros__limpiar:hover {
+  color: var(--accent-strong);
+}
+
 .animales-filtros__campo {
   flex: 1 1 200px;
   min-width: 180px;
   max-width: 320px;
+}
+
+/* Con filtros a medida (ver children en AnimalesFiltros): el grupo a la
+ * izquierda, la caravana afuera y separada a la derecha por el space-between. */
+.animales-filtros--con-grupo {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.animales-filtros__grupo {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  align-items: center;
+  gap: 0.6rem;
 }
 
 /* Controles de filtro: misma altura (40px), radio sm y borde fino y sutil
@@ -1617,8 +1655,17 @@
   place-items: center;
   container-type: size;
   background:
-    radial-gradient(120% 90% at 78% 20%, rgba(255, 255, 255, 0.08), transparent 60%),
-    linear-gradient(160deg, var(--verde-vacca) 0%, var(--verde-bosque) 55%, #22402c 100%);
+    radial-gradient(
+      120% 90% at 78% 20%,
+      rgba(255, 255, 255, 0.08),
+      transparent 60%
+    ),
+    linear-gradient(
+      160deg,
+      var(--verde-vacca) 0%,
+      var(--verde-bosque) 55%,
+      #22402c 100%
+    );
   color: #f4efe4;
 }
 .sin-foto__curvas {
@@ -1738,14 +1785,6 @@
   }
 }
 
-.paginador {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
-}
 .animal-portada {
   height: clamp(180px, 28vw, 340px);
   overflow: hidden;

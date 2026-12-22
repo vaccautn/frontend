@@ -1,4 +1,4 @@
-import { RegisterPage, InicioPage, RodeoPage, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, AnimalesNuevoPage, ImportarAnimalesPage, LandingPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloSesion, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage, ActividadPage } from "./LazyPages";
+import { RegisterPage, InicioPage, RodeoPage, RodeoMapa, RodeoPotreroDetalle, RodeoPotreroInfo, RodeoPotreroAnimales, RodeoMapaPage, RodeoMapaAnimales, RodeoMapaCultivos, AnimalDetailPage, CargarEvaluacionesPage, SesionDetailPage, ServicioDetailPage, CrearReservicioPage, ImportarAnimalesPage, LandingPage, CargaTablaPage, LoginPage, CicloPage, CicloResumen, CicloSesiones, CicloSesion, CicloParicion, CicloServicio, ConfiguracionPage, VerificarEmailPage, ActividadPage } from "./LazyPages";
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { ErrorPage } from "@/pages/ErrorPage";
@@ -53,27 +53,46 @@ export const router = createBrowserRouter([
             element: <AppLayout />,
             children: [
               { path: "/inicio", element: <InicioPage /> },
-              { path: "/historial", element: <ActividadPage /> },
-              { path: "/actividad", element: <Navigate to="/historial" replace /> },
+              { path: "/historial", element: <Navigate to="/potreros/historial" replace /> },
+              { path: "/actividad", element: <Navigate to="/potreros/historial" replace /> },
               { path: "/ciclo", element: <CicloPage />, children: cicloHijos },
               { path: "/ciclo/:id", element: <CicloPage />, children: cicloHijos },
               { path: "/configuracion", element: <ConfiguracionPage /> },
               { path: "/campo", element: <Navigate to="/configuracion?seccion=campos" replace /> },
-              { path: "/rodeo/carga-tabla", element: <CargaTablaPage /> },
+              { path: "/potreros/carga-tabla", element: <CargaTablaPage /> },
               {
-                path: "/rodeo",
+                path: "/potreros",
                 element: <RodeoPage />,
-                children: [{ path: "nuevo", element: <AnimalesNuevoPage /> }],
+                children: [
+                  { index: true, element: <RodeoMapa /> },
+                  { path: "historial", element: <ActividadPage /> },
+                ],
               },
-              { path: "/rodeo/importar", element: <ImportarAnimalesPage /> },
-              { path: "/rodeo/:id", element: <AnimalDetailPage /> },
-              { path: "/animales", element: <Navigate to="/rodeo" replace /> },
+              {
+                path: "/potreros/:loteId",
+                element: <RodeoPotreroDetalle />,
+                children: [
+                  { index: true, element: <RodeoPotreroInfo /> },
+                  { path: "animales", element: <RodeoPotreroAnimales /> },
+                ],
+              },
+              { path: "/potreros/:loteId/carga-manual", element: <CargaTablaPage /> },
+              { path: "/potreros/:loteId/importar", element: <ImportarAnimalesPage /> },
+              {
+                path: "/mapa",
+                element: <RodeoMapaPage />,
+                children: [
+                  { index: true, element: <RodeoMapaAnimales /> },
+                  { path: "cultivos", element: <RodeoMapaCultivos /> },
+                ],
+              },
+              { path: "/animal/:id", element: <AnimalDetailPage /> },
+              { path: "/animales", element: <Navigate to="/potreros" replace /> },
               {
                 path: "/animales/nuevo",
-                element: <Navigate to="/rodeo/nuevo" replace />,
+                element: <Navigate to="/potreros" replace />,
               },
               { path: "/animales/:id", element: <RedirectAnimalDetail /> },
-              { path: "/mapa", element: <Navigate to="/rodeo" replace /> },
               { path: "/sesiones", element: <RedirectSesiones /> },
               { path: "/sesiones/:id", element: <SesionDetailPage /> },
               {

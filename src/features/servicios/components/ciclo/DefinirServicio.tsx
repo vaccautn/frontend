@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Button, Field, Input, Textarea } from "@chakra-ui/react";
 import { toast } from "react-toastify";
 import { FechaInput } from "@/components/FechaInput";
-import { CATEGORIA_ANIMAL_LABELS, sexoDeCategoria } from "@/features/animales/constants";
+import { labelsDeCategorias, sexoDeCategoria } from "@/features/animales/constants";
 import { getAnimales } from "@/features/animales/services/animalesService";
 import { normalizeBackendDetail } from "@/features/auth";
 import { diaDe, formatDiaMes } from "@/features/ciclo/fechas";
@@ -48,7 +48,7 @@ export function DefinirServicio({ cicloId, nombrePorDefecto, inicio, fin, onCanc
 
   const { vientres, toros } = useMemo(() => {
     const deSexo = (sexo: "HEMBRA" | "MACHO") =>
-      (lotes ?? []).filter((l) => sexoDeCategoria(l.categoria) === sexo);
+      (lotes ?? []).filter((l) => sexoDeCategoria(l.categorias[0]) === sexo);
     return { vientres: deSexo("HEMBRA"), toros: deSexo("MACHO") };
   }, [lotes]);
 
@@ -123,7 +123,7 @@ export function DefinirServicio({ cicloId, nombrePorDefecto, inicio, fin, onCanc
                 <input type="checkbox" checked={elegidos.has(lote.id)} onChange={() => alternar(lote.id)} />
                 <span>
                   {lote.nombre}
-                  <small>{CATEGORIA_ANIMAL_LABELS[lote.categoria] ?? lote.categoria}</small>
+                  <small>{labelsDeCategorias(lote.categorias)}</small>
                 </span>
                 <span className="definir-servicio__cantidad">{animalesPorLote.get(lote.id) ?? 0}</span>
               </label>
