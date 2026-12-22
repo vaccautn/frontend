@@ -219,7 +219,7 @@ export function CargarEvaluacionesPage() {
   // corporal.
   const gruposFiltrados = useMemo(() => {
     const delLote = categoriaLote
-      ? grupos.filter((grupo) => grupo.lote?.categoria === categoriaLote)
+      ? grupos.filter((grupo) => grupo.lote?.categorias.includes(categoriaLote))
       : grupos;
     return delLote
       .map((grupo) => ({

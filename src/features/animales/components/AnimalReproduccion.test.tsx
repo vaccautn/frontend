@@ -23,7 +23,7 @@ beforeEach(() => {
   localStorage.clear();
   vi.resetAllMocks();
   vi.mocked(getLotes).mockResolvedValue([
-    { id: 1, nombre: "Norte", activo: true, categoria: "TERNERA" },
+    { id: 1, nombre: "Norte", activo: true, categorias: ["TERNERA"] },
   ]);
   vi.mocked(getJson).mockResolvedValue([resultado]);
 });

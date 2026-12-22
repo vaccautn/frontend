@@ -469,8 +469,8 @@ function EditarLotes({
   onListo,
 }: {
   servicio: ServicioRead;
-  asociados: { id: number; nombre: string; categoria: string }[];
-  disponibles: { id: number; nombre: string; categoria: string; activo: boolean }[];
+  asociados: { id: number; nombre: string; categorias: string[] }[];
+  disponibles: { id: number; nombre: string; categorias: string[]; activo: boolean }[];
   onCambio: () => void;
   onListo: () => void;
 }) {
