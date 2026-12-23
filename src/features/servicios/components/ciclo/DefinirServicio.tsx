@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Button, Field, Input, Textarea } from "@chakra-ui/react";
+import { Button, Field, Input, Skeleton, Textarea } from "@chakra-ui/react";
 import { toast } from "react-toastify";
 import { FechaInput } from "@/components/FechaInput";
 import { labelsDeCategorias, sexoDeCategoria } from "@/features/animales/constants";
@@ -112,7 +112,17 @@ export function DefinirServicio({ cicloId, nombrePorDefecto, inicio, fin, onCanc
     <fieldset className="definir-servicio__grupo">
       <legend>{titulo}</legend>
       {lotes === null ? (
-        <p className="ciclo-etapa__vacio">Cargando lotes…</p>
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Cargando lotes…</span>
+          <ul>
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="definir-servicio__lote">
+                <Skeleton height="16px" width="16px" />
+                <Skeleton height="1rem" flex="1" />
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : grupo.length === 0 ? (
         <p className="ciclo-etapa__vacio">{vacio}</p>
       ) : (

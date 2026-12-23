@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Box, Text } from "@chakra-ui/react";
+import { Box, Skeleton, Text } from "@chakra-ui/react";
 import {
   BarChart,
   Bar,
@@ -55,9 +55,14 @@ export function DashboardHistograma({
         {accesorio}
       </div>
 
-      {allZero || loading ? (
+      {loading ? (
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Cargando…</span>
+          <Skeleton height="190px" borderRadius="var(--radius-md)" />
+        </div>
+      ) : allZero ? (
         <Text fontSize="0.88rem" color="var(--text)" textAlign="center" py="6">
-          {loading ? "Cargando..." : "Sin evaluaciones para mostrar"}
+          Sin evaluaciones para mostrar
         </Text>
       ) : (
         <ResponsiveContainer width="100%" height={190}>

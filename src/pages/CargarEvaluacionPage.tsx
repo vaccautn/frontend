@@ -27,6 +27,7 @@ import { ApiError } from "@/services/httpClient";
 import { aplicarEntradasVideoRefrescadas } from "@/features/sesiones/services/analisisVideoRecovery";
 import { FechaInput } from "@/components/FechaInput";
 import { formatCC } from "@/features/configuracion/escalaCC";
+import { EsqueletoPagina } from "@/components/ui/EsqueletoPagina";
 import "@/features/animales/components/animales.css";
 import "@/features/sesiones/components/sesiones.css";
 
@@ -301,7 +302,7 @@ export function CargarEvaluacionesPage() {
     }
   };
 
-  if (loading) return <p>Cargando...</p>;
+  if (loading) return <EsqueletoPagina />;
   if (!sesion) return <p>Sesión no encontrada.</p>;
 
   const fechaGuardada = sesion.fecha_inicio.slice(0, 10);

@@ -1,4 +1,4 @@
-import { Box, Text } from "@chakra-ui/react";
+import { Box, Skeleton, Text } from "@chakra-ui/react";
 import {
   LineChart,
   Line,
@@ -55,9 +55,14 @@ export function DashboardEvolucion({ evolucion, loading }: Props) {
         Condición corporal promedio por mes
       </Text>
 
-      {evolucion.length === 0 || loading ? (
+      {loading ? (
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Cargando…</span>
+          <Skeleton height="200px" borderRadius="var(--radius-md)" />
+        </div>
+      ) : evolucion.length === 0 ? (
         <Text fontSize="0.88rem" color="var(--text)" textAlign="center" py="6">
-          {loading ? "Cargando..." : "Sin historial de evaluaciones disponible"}
+          Sin historial de evaluaciones disponible
         </Text>
       ) : (
         <ResponsiveContainer width="100%" height={200}>

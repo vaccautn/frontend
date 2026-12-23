@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@chakra-ui/react";
+import { Button, Skeleton } from "@chakra-ui/react";
 import { toast } from "react-toastify";
 import { IconDeviceUsb, IconPlus, IconX } from "@tabler/icons-react";
 import { ApiError } from "@/services/httpClient";
@@ -144,7 +144,12 @@ export function OrdenTandaStep({
                     {animal ? caravanaDe(animal) : `#${item.animal_id}`}
                   </span>
                   <span className="orden-tanda__detalle">
-                    {animal?.raza ?? "Cargando…"}
+                    {animal?.raza ?? (
+                      <>
+                        <span className="sr-only">Cargando…</span>
+                        <Skeleton as="span" height="1em" width="3rem" display="inline-block" />
+                      </>
+                    )}
                     {item.valor_cc != null
                       ? ` · CC ${formatCC(item.valor_cc)}`
                       : ""}

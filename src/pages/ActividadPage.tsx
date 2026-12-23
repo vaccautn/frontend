@@ -1,6 +1,6 @@
 import "@/components/ui/gestion.css";
 import "./actividad.css";
-import { Button, Input, NativeSelect } from "@chakra-ui/react";
+import { Button, Input, NativeSelect, Skeleton } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconArrowRight } from "@tabler/icons-react";
@@ -223,7 +223,17 @@ export function ActividadPage() {
         </p>
       )}
       {loading && !datos ? (
-        <p>Cargando historial…</p>
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Cargando historial…</span>
+          <div className="historial__lista">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="historial__item">
+                <Skeleton height="1rem" />
+                <Skeleton height="1rem" width="70%" />
+              </div>
+            ))}
+          </div>
+        </div>
       ) : (
         <div aria-busy={loading}>
           {!dias.length && !error && (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, Dialog, Menu, NativeSelect, Portal } from "@chakra-ui/react";
+import { Button, Dialog, Menu, NativeSelect, Portal, Skeleton } from "@chakra-ui/react";
 import { IconDots, IconX } from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import { labelsDeCategorias } from "@/features/animales/constants";
@@ -75,7 +75,15 @@ export function ServicioDelCiclo({ servicioId, tactoInicial = false, onAgregarSe
   const aptitudPorAnimal = useMemo(() => new Map(aptitudes.map((a) => [a.animal.id, a])), [aptitudes]);
   const reservicioPorId = useMemo(() => new Map(extra.reservicios.map((r) => [r.id, r])), [extra.reservicios]);
 
-  if (resumen.status === "loading" || resumen.status === "idle") return <p role="status">Cargando servicio…</p>;
+  if (resumen.status === "loading" || resumen.status === "idle") {
+    return (
+      <div role="status" aria-busy="true">
+        <span className="sr-only">Cargando servicio…</span>
+        <Skeleton height="110px" borderRadius="var(--radius-lg)" mb="4" />
+        <Skeleton height="240px" borderRadius="var(--radius-lg)" />
+      </div>
+    );
+  }
   if (resumen.status === "error" || !servicio) {
     return (
       <p className="status-message error" role="alert">

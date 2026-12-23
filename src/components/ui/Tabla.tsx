@@ -1,6 +1,8 @@
 import type { KeyboardEvent, ReactNode } from "react";
-import { Table } from "@chakra-ui/react";
+import { Skeleton, Table } from "@chakra-ui/react";
 import "./tabla.css";
+
+const FILAS_SKELETON = 5;
 
 export type ColumnaTabla<T> = {
   key: string;
@@ -59,10 +61,41 @@ export function Tabla<T>({
     }
   };
 
+  if (error) return <p className="status-message error">{error}</p>;
+
   // Con datos previos, la tabla queda visible (atenuada) mientras recarga:
   // reemplazarla por el aviso achicaba la página y se perdía el scroll.
-  if (loading && filas.length === 0) return <p>Cargando...</p>;
-  if (error) return <p className="status-message error">{error}</p>;
+  if (loading && filas.length === 0) {
+    return (
+      <div className="tabla__wrapper" aria-busy="true" role="status">
+        <span className="sr-only">Cargando…</span>
+        <Table.Root className="tabla">
+          <Table.Header>
+            <Table.Row>
+              {seleccion && <Table.ColumnHeader className="tabla__check-col" />}
+              {columnas.map((columna) => (
+                <Table.ColumnHeader key={columna.key} className={columna.className}>
+                  {columna.header}
+                </Table.ColumnHeader>
+              ))}
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            {Array.from({ length: FILAS_SKELETON }, (_, i) => (
+              <Table.Row key={i}>
+                {seleccion && <Table.Cell className="tabla__check-col" />}
+                {columnas.map((columna) => (
+                  <Table.Cell key={columna.key} className={columna.className}>
+                    <Skeleton height="1rem" />
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table.Root>
+      </div>
+    );
+  }
 
   const seleccionablesArray = seleccion ? Array.from(seleccion.seleccionables) : [];
   const cantidadSeleccionada = seleccion

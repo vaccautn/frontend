@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Button } from "@chakra-ui/react";
+import { Button, Skeleton } from "@chakra-ui/react";
 import { IconPlus } from "@tabler/icons-react";
 import { Paginador } from "@/components/ui/Paginador";
 import { toast } from "react-toastify";
@@ -71,7 +71,15 @@ export function CicloParicion() {
   }, [cicloId, revision]);
 
   if (error) return <p className="ciclo-etapa__vacio">No se pudo cargar la parición.</p>;
-  if (!datos || datos.cicloId !== cicloId) return <p className="ciclo-etapa__vacio">Cargando parición…</p>;
+  if (!datos || datos.cicloId !== cicloId) {
+    return (
+      <div role="status" aria-busy="true">
+        <span className="sr-only">Cargando parición…</span>
+        <Skeleton height="110px" borderRadius="var(--radius-lg)" mb="4" />
+        <Skeleton height="240px" borderRadius="var(--radius-lg)" />
+      </div>
+    );
+  }
   const { paricion } = datos;
   const { indicadores: ind } = paricion;
 

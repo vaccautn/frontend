@@ -28,6 +28,7 @@ import {
 } from "@/features/ciclo/fechas";
 import { PASOS, estadoPaso, ubicar } from "@/features/ciclo/pasos";
 import { nombreCiclo, type CicloDetalle } from "@/features/ciclo/types";
+import { EsqueletoPagina } from "@/components/ui/EsqueletoPagina";
 import "@/features/ciclo/ciclo.css";
 
 /** Ciclo reproductivo. Arriba, siempre, la banda del ciclo: nombre, otros
@@ -81,7 +82,7 @@ export function CicloPage() {
 
   if (error) return <p className="status-message error">{error}</p>;
   if (!detalle || (id && detalle.ciclo.id !== Number(id)))
-    return <p role="status">Cargando ciclo…</p>;
+    return <EsqueletoPagina />;
 
   const { ciclo, hoy, anterior } = detalle;
   const base = id ? `/ciclo/${id}` : "/ciclo";
@@ -212,7 +213,7 @@ export function CicloPage() {
             {paso ? `Volver a ${paso.nombre}` : "Volver al resumen"}
           </Link>
         )}
-        <Suspense fallback={<p role="status">Cargando…</p>}>
+        <Suspense fallback={<EsqueletoPagina />}>
           <Outlet context={contexto} />
         </Suspense>
       </div>

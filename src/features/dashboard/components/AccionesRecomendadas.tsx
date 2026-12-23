@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, IconButton, Text } from "@chakra-ui/react";
+import { Button, IconButton, Skeleton, Text } from "@chakra-ui/react";
 import { IconArrowRight, IconRefresh } from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import { normalizeBackendDetail } from "@/features/auth";
@@ -266,7 +266,15 @@ export function AccionesRecomendadas({
       </div>
 
       {cargando && items.length === 0 ? (
-        <p className="inicio__vacio">Cargando…</p>
+        <div className="acciones-recomendadas__lista" role="status" aria-busy="true">
+          <span className="sr-only">Cargando…</span>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="acciones-recomendadas__item">
+              <Skeleton height="0.75rem" width="30%" mb="2" />
+              <Skeleton height="1rem" width="70%" />
+            </div>
+          ))}
+        </div>
       ) : itemsVisibles.length === 0 ? (
         <p className="inicio__vacio">No hay acciones pendientes por ahora.</p>
       ) : (

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getServicio } from "@/features/servicios/services/serviciosService";
+import { EsqueletoPagina } from "@/components/ui/EsqueletoPagina";
 
 /** El servicio vive en la pestaña "Servicio y tacto" de su ciclo. Esta ruta
  * queda para los links existentes: lleva al ciclo del servicio con ese
@@ -23,5 +24,5 @@ export function ServicioDetailPage() {
     };
   }, [id, navigate]);
 
-  return <p role="status">Cargando servicio…</p>;
+  return <EsqueletoPagina />;
 }

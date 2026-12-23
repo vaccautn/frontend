@@ -1,3 +1,4 @@
+import { Skeleton } from "@chakra-ui/react";
 import { Paginador } from "@/components/ui/Paginador";
 import type { CcAnimal } from "@/features/animales/components/AnimalesTabla";
 import { useEffect, useMemo, useState } from "react";
@@ -19,6 +20,23 @@ const NIVEL_COLORS: Record<NivelCC, string> = {
 
 function colorPorNivelCC(valorCc: number, fechaCc: string | null): string {
   return NIVEL_COLORS[nivelCC(valorCc, fechaCc ?? new Date().toISOString())];
+}
+
+function FilasAnimalesSkeleton() {
+  return (
+    <div role="status" aria-busy="true">
+      <span className="sr-only">Cargando…</span>
+      {[0, 1, 2, 3].map((i) => (
+        <div
+          key={i}
+          style={{ display: "flex", alignItems: "center", gap: "10px", padding: "6px 0" }}>
+          <Skeleton height="1.2rem" width="3.5rem" borderRadius="var(--radius-full)" />
+          <Skeleton height="0.9rem" flex="1" />
+          <Skeleton height="0.9rem" width="2.5rem" />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 type Props = {
@@ -60,7 +78,7 @@ function ListaDeLote({ loteId }: { loteId: number }) {
         <span>CC</span>
       </div>
       <div className="rodeo-panel__lista-scroll">
-        {loading && <p className="status-message">Cargando...</p>}
+        {loading && <FilasAnimalesSkeleton />}
         {!loading && animales.length === 0 && (
           <p className="status-message">
             No hay animales activos en este lote.
@@ -171,7 +189,7 @@ function ListaGeneral({
         <span>CC</span>
       </div>
       <div className="rodeo-panel__lista-scroll">
-        {loading && <p className="status-message">Cargando...</p>}
+        {loading && <FilasAnimalesSkeleton />}
         {!loading && animalesFiltrados.length === 0 && (
           <p className="status-message">
             No se encontraron animales con los filtros aplicados.

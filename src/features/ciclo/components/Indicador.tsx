@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { formatCC } from "@/features/configuracion/escalaCC";
 import { deltaCC, type Delta } from "../indicadores";
 import type { CCMomento } from "../types";
@@ -10,7 +11,7 @@ export function Indicador({
 }: {
   titulo: string;
   valor: string;
-  pie: string;
+  pie: ReactNode;
   delta?: Delta;
 }) {
   return (

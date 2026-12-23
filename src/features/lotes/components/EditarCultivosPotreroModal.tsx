@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Dialog, Portal } from "@chakra-ui/react";
+import { Button, Dialog, Portal, Skeleton } from "@chakra-ui/react";
 import { toast } from "react-toastify";
 import { CULTIVOS } from "@/features/lotes/constants";
 import { getCultivoDeLote, setCultivoDeLote } from "@/features/lotes/services/cultivoLoteService";
@@ -68,7 +68,12 @@ export function EditarCultivosPotreroModal({ lote, onClose, onGuardado }: Props)
             </Dialog.Header>
             <Dialog.Body display="flex" flexDirection="column" gap="3">
               {cargando ? (
-                <p role="status">Cargando…</p>
+                <div className="lotes-drawer__categorias" role="status" aria-busy="true">
+                  <span className="sr-only">Cargando…</span>
+                  {CULTIVOS.map(({ value }) => (
+                    <Skeleton key={value} height="1.8rem" width="5rem" borderRadius="999px" />
+                  ))}
+                </div>
               ) : (
                 <div className="lotes-drawer__categorias">
                   {CULTIVOS.map(({ value, label }) => (

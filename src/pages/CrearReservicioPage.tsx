@@ -33,6 +33,7 @@ import type { CategoriaAnimal } from "@/features/animales/types";
 import { normalizeBackendDetail } from "@/features/auth";
 import { ApiError } from "@/services/httpClient";
 import { FechaInput } from "@/components/FechaInput";
+import { EsqueletoPagina } from "@/components/ui/EsqueletoPagina";
 import "@/features/animales/components/animales.css";
 import "@/features/servicios/components/servicios.css";
 
@@ -230,7 +231,7 @@ export function CrearReservicioPage() {
         </Button>
       </div>
 
-      {status === "loading" && <p>Cargando...</p>}
+      {status === "loading" && <EsqueletoPagina />}
       {status === "not-found" && (
         <p className="status-message error" role="alert">
           El servicio ya no está disponible.

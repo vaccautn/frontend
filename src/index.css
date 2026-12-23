@@ -388,3 +388,24 @@ input {
   opacity: 1;
   border-radius: var(--radius-full);
 }
+
+/* Placeholder de página completa mientras se espera el primer dato (ver
+ * EsqueletoPagina.tsx): mismo margen que el contenido real de cada página. */
+.esqueleto-pagina {
+  padding: 1rem 2.5rem;
+  max-width: 640px;
+}
+
+/* Oculta visualmente sin sacarlo del árbol de accesibilidad: lo sigue
+ * anunciando un lector de pantalla aunque no se vea en la página. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

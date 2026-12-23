@@ -31,7 +31,16 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import { Button, Field, Input, NativeSelect, Textarea } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  Field,
+  Input,
+  NativeSelect,
+  Skeleton,
+  SkeletonCircle,
+  Textarea,
+} from "@chakra-ui/react";
 import { toast } from "react-toastify";
 import { IconArrowLeft, IconEdit, IconPlus, IconTrash } from "@tabler/icons-react";
 import type {
@@ -436,7 +445,19 @@ function DetalleAnimal() {
         </Button>
       </div>
 
-      {animalLoading && <p>Cargando...</p>}
+      {animalLoading && (
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Cargando…</span>
+          <Box display="flex" alignItems="center" gap="4" mb="4">
+            <SkeletonCircle size="16" />
+            <Box flex="1">
+              <Skeleton height="0.8rem" width="5rem" mb="2" />
+              <Skeleton height="1.75rem" width="14rem" maxWidth="100%" mb="2" />
+              <Skeleton height="1rem" width="9rem" />
+            </Box>
+          </Box>
+        </div>
+      )}
       {animalError && (
         <p className="status-message error" role="alert">
           {animalError}
@@ -767,7 +788,14 @@ function DetalleAnimal() {
               )}
             </div>
 
-            {evaluacionesLoading && <p>Cargando historial...</p>}
+            {evaluacionesLoading && (
+              <div role="status" aria-busy="true">
+                <span className="sr-only">Cargando historial…</span>
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} height="1rem" mb="3" />
+                ))}
+              </div>
+            )}
 
             {evaluacionesError && (
               <p className="status-message error" role="alert">

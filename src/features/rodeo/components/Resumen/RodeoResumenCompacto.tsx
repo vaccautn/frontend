@@ -1,3 +1,4 @@
+import { Skeleton } from "@chakra-ui/react";
 import {
   colorPorEstadoLote,
   labelPorEstadoLote,
@@ -77,10 +78,17 @@ export function RodeoResumenCompacto({
       </div>
 
       <div className="rodeo-dashboard-full__resumen-footer">
-        {loadingDashboard
-          ? "Cargando…"
-          : `${evaluados} de ${total} animales activos · CC prom. `}
-        {!loadingDashboard && <b>{formatCC(dashboard?.promedio_actual, 2)}</b>}
+        {loadingDashboard ? (
+          <>
+            <span className="sr-only">Cargando…</span>
+            <Skeleton as="span" height="1em" width="3rem" display="inline-block" />
+          </>
+        ) : (
+          <>
+            {`${evaluados} de ${total} animales activos · CC prom. `}
+            <b>{formatCC(dashboard?.promedio_actual, 2)}</b>
+          </>
+        )}
       </div>
     </div>
   );

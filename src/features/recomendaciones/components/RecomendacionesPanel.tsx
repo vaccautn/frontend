@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, NativeSelect } from "@chakra-ui/react";
+import { Button, NativeSelect, Skeleton } from "@chakra-ui/react";
 import {
   IconAlertTriangle,
   IconArrowsSplit,
@@ -115,7 +115,14 @@ export function RecomendacionesPanel({ vacas, loading, error, onDecidido, titulo
         )}
       </div>
 
-      {loading && <p className="recomendaciones__vacio">Cargando…</p>}
+      {loading && (
+        <div className="recomendaciones__grupos" role="status" aria-busy="true">
+          <span className="sr-only">Cargando…</span>
+          {[0, 1].map((i) => (
+            <Skeleton key={i} height="180px" borderRadius="var(--radius-lg)" />
+          ))}
+        </div>
+      )}
       {!loading && error && (
         <p className="status-message error" role="alert">
           {error}

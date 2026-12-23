@@ -1,5 +1,5 @@
 import "@/components/ui/gestion.css";
-import { Button, Input, NativeSelect } from "@chakra-ui/react";
+import { Button, Input, NativeSelect, Skeleton } from "@chakra-ui/react";
 import { getLotes } from "@/features/lotes/services/lotesService";
 import type { LoteOption } from "@/features/lotes/types";
 import { useEffect, useState } from "react";
@@ -104,7 +104,15 @@ export function AnimalReproduccion({ animalId, onCambio }: { animalId: number; o
           }}>Reintentar</Button>
         </div>
       ) : loading ? (
-        <p className="reproduccion__vacio" role="status">Cargando historial reproductivo…</p>
+        <div className="reproduccion__lista" role="status" aria-busy="true">
+          <span className="sr-only">Cargando historial reproductivo…</span>
+          {[0, 1].map((i) => (
+            <div key={i} className="reproduccion__item">
+              <Skeleton height="1.1rem" width="60%" mb="3" />
+              <Skeleton height="0.9rem" width="80%" />
+            </div>
+          ))}
+        </div>
       ) : !items.length ? (
         <div className="reproduccion__vacio">
           <p>Sin servicios registrados para este animal.</p>

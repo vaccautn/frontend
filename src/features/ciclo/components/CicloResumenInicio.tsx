@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Button } from "@chakra-ui/react";
+import { Button, Skeleton } from "@chakra-ui/react";
 import { IconArrowRight } from "@tabler/icons-react";
 import { formatRangoConAnio } from "../fechas";
 import { nombreCiclo } from "../types";
@@ -31,7 +31,10 @@ export function CicloResumenInicio() {
         </Button>
       </div>
       {!detalle ? (
-        <p className="inicio__vacio">Cargando…</p>
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Cargando…</span>
+          <Skeleton height="140px" borderRadius="var(--radius-md)" />
+        </div>
       ) : (
         <CicloTimeline detalle={detalle} base="/ciclo" />
       )}

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Box, Text } from "@chakra-ui/react";
+import { Box, Skeleton, Text } from "@chakra-ui/react";
 import { CATEGORIA_ANIMAL_LABELS } from "@/features/animales/constants";
 import "./dashboard-categorias.css";
 
@@ -40,9 +40,14 @@ export function DashboardCategorias({
         {accesorio}
       </div>
 
-      {loading || ordenadas.length === 0 ? (
+      {loading ? (
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Cargando…</span>
+          <Skeleton height="200px" borderRadius="var(--radius-md)" />
+        </div>
+      ) : ordenadas.length === 0 ? (
         <Text fontSize="0.88rem" color="var(--text)" textAlign="center" py="6">
-          {loading ? "Cargando..." : "Sin animales para mostrar"}
+          Sin animales para mostrar
         </Text>
       ) : (
         <ul className="dashboard-categorias__lista">

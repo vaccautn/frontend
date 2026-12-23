@@ -2,6 +2,7 @@ import { RegisterPage, InicioPage, RodeoPage, RodeoMapa, RodeoPotreroDetalle, Ro
 import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { ErrorPage } from "@/pages/ErrorPage";
+import { EsqueletoPagina } from "@/components/ui/EsqueletoPagina";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { PublicRoute } from "./PublicRoute";
@@ -26,7 +27,7 @@ const cicloHijos = [
 export const router = createBrowserRouter([
   {
     element: (
-      <Suspense fallback={<p role="status">Cargando pantalla…</p>}>
+      <Suspense fallback={<EsqueletoPagina />}>
         <Outlet />
       </Suspense>
     ),

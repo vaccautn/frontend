@@ -9,6 +9,7 @@ import { ApiError } from "@/services/httpClient";
 import { ColoresCultivoCard } from "@/features/configuracion/components/ColoresCultivoCard";
 import { CamposPage } from "./CamposPage";
 import { BotonLector } from "@/features/lector";
+import { EsqueletoPagina } from "@/components/ui/EsqueletoPagina";
 import "@/features/configuracion/configuracion.css";
 
 const SECCIONES = [
@@ -111,7 +112,7 @@ function SeccionesConDatos({ seccion }: { seccion: "ciclo" | "visualizacion" }) 
   }, []);
 
   if (error) return <p className="status-message error">{error}</p>;
-  if (!config) return <p role="status">Cargando…</p>;
+  if (!config) return <EsqueletoPagina />;
   return seccion === "ciclo" ? (
     <FormCiclo config={config} onGuardado={setConfig} />
   ) : (

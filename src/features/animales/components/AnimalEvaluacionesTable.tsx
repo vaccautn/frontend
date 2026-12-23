@@ -1,6 +1,6 @@
 import { useEvaluacionesFiltradas } from "./EvaluacionesFiltros";
 import { Fragment, useEffect, useState } from "react";
-import { Portal, Spinner, Table } from "@chakra-ui/react";
+import { Portal, Skeleton, Table } from "@chakra-ui/react";
 import { IconChevronDown, IconPencil, IconX } from "@tabler/icons-react";
 import { getImagenesEvaluacion } from "@/features/animales/services/animalesService";
 import type {
@@ -217,9 +217,11 @@ function AnimalEvaluacionRowDetail({
         <span className="animal-evaluaciones-table__detail-label">Fotos</span>
 
         {imagenesLoading && (
-          <div className="animal-imagenes__loading">
-            <Spinner size="xs" />
-            <span>Cargando imágenes...</span>
+          <div className="animal-imagenes__grid" role="status" aria-busy="true">
+            <span className="sr-only">Cargando imágenes…</span>
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} boxSize="68px" borderRadius="var(--radius-sm)" />
+            ))}
           </div>
         )}
 

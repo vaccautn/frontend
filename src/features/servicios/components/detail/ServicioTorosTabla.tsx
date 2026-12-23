@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Badge } from "@chakra-ui/react";
+import { Badge, Skeleton } from "@chakra-ui/react";
 import { IconChevronDown } from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import { normalizeBackendDetail } from "@/features/auth";
@@ -69,7 +69,25 @@ export function ServicioTorosTabla({ servicioId, estado, toros, loading, onChang
 
       {abierto && (
         <>
-          {loading && <p className="servicio-detail__lotes-vacio">Cargando toros...</p>}
+          {loading && (
+            <div className="toros-tabla" role="status" aria-busy="true">
+              <span className="sr-only">Cargando toros…</span>
+              <div className="toros-tabla__header">
+                <span>Caravana</span>
+                <span>Raza</span>
+                <span>Lote</span>
+                <span>Rol</span>
+              </div>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="toros-tabla__fila">
+                  <Skeleton height="1rem" />
+                  <Skeleton height="1rem" />
+                  <Skeleton height="1rem" />
+                  <Skeleton height="1rem" />
+                </div>
+              ))}
+            </div>
+          )}
           {!loading && toros.length === 0 && (
             <p className="servicio-detail__lotes-vacio">No hay toros asociados a este servicio.</p>
           )}

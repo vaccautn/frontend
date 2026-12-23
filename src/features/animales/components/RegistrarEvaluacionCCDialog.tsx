@@ -10,6 +10,7 @@ import {
   Dialog,
   Field,
   Portal,
+  Skeleton,
   Spinner,
   Textarea,
   Box,
@@ -348,9 +349,11 @@ export function RegistrarEvaluacionCCDialog({
                     {evaluacionExistente ? (
                       <>
                         {imagenesLoading ? (
-                          <div className="animal-imagenes__loading">
-                            <Spinner size="xs" />
-                            <span>Cargando imágenes...</span>
+                          <div className="animal-imagenes__grid" role="status" aria-busy="true">
+                            <span className="sr-only">Cargando imágenes…</span>
+                            {[0, 1, 2].map((i) => (
+                              <Skeleton key={i} boxSize="68px" borderRadius="var(--radius-sm)" />
+                            ))}
                           </div>
                         ) : (
                           <div className="animal-imagenes__grid">

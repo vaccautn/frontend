@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Skeleton } from "@chakra-ui/react";
 import { getCiclosAnimal } from "../cicloService";
 import { formatDiaMes } from "../fechas";
 import { nombreCiclo, type CicloAnimal } from "../types";
@@ -30,7 +31,10 @@ export function AnimalCiclos({ animalId }: { animalId: number }) {
       {error ? (
         <p className="reproduccion__vacio" role="alert">No se pudieron cargar los ciclos.</p>
       ) : filas === null ? (
-        <p className="reproduccion__vacio" role="status">Cargando ciclos…</p>
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Cargando ciclos…</span>
+          <Skeleton height="120px" borderRadius="var(--radius-md)" />
+        </div>
       ) : filas.length === 0 ? (
         <div className="reproduccion__vacio">
           <p>Todavía no tiene evaluaciones ni servicios en ningún ciclo.</p>

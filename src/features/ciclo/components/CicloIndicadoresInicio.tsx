@@ -1,3 +1,4 @@
+import { Skeleton } from "@chakra-ui/react";
 import { Indicador } from "./Indicador";
 import { useCicloActual } from "../hooks/useCicloActual";
 import { nombreCiclo } from "../types";
@@ -21,9 +22,14 @@ export function CicloIndicadoresInicio({ totalAnimales, totalLotes, loadingLotes
       titulo="Rodeo"
       valor={loadingLotes ? "…" : `${totalAnimales}`}
       pie={
-        loadingLotes
-          ? "Cargando…"
-          : `Distribuidos en ${totalLotes} ${totalLotes === 1 ? "potrero" : "potreros"}`
+        loadingLotes ? (
+          <>
+            <span className="sr-only">Cargando…</span>
+            <Skeleton as="span" height="1em" width="3rem" display="inline-block" />
+          </>
+        ) : (
+          `Distribuidos en ${totalLotes} ${totalLotes === 1 ? "potrero" : "potreros"}`
+        )
       }
     />
   );

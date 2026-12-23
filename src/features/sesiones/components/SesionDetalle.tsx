@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Dialog, Menu, Portal, Spinner } from "@chakra-ui/react";
+import { Button, Dialog, Menu, Portal, Skeleton } from "@chakra-ui/react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { IconDots, IconTrash } from "@tabler/icons-react";
@@ -295,9 +295,12 @@ export function SesionDetalle({ sesionId, ciclo, onEliminada, onCambio }: Props)
   return (
     <section className="sesion-detail ciclo" aria-label="Detalle de sesión">
       {status === "loading" && (
-        <div className="sesion-detail__state" role="status" aria-live="polite">
-          <Spinner size="md" />
-          <p>Cargando detalle de la sesión...</p>
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Cargando detalle de la sesión…</span>
+          <Skeleton height="1.75rem" width="45%" mb="2" />
+          <Skeleton height="1rem" width="30%" mb="6" />
+          <Skeleton height="150px" borderRadius="24px" mb="4" />
+          <Skeleton height="240px" borderRadius="var(--radius-lg)" />
         </div>
       )}
 
