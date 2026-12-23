@@ -1,5 +1,5 @@
 import { Skeleton } from "@chakra-ui/react";
-import { nivelCC } from "@/features/animales/utils/ccColor";
+import { nivelCC, nivelDistribucionCC } from "@/features/animales/utils/ccColor";
 import { Indicador } from "@/features/ciclo/components/Indicador";
 import { NIVELES, type Delta } from "@/features/ciclo/indicadores";
 import { formatCC, rangoEscalaCC, VALORES_CC } from "@/features/configuracion/escalaCC";
@@ -86,7 +86,7 @@ export function SesionDashboard({ data, loading, error, fecha, requierenMedida, 
             <tbody>
               {VALORES_CC.map((cc) => {
                 const n = cantidad(cc);
-                const nivel = nivelCC(cc, fecha);
+                const nivel = nivelDistribucionCC(cc);
                 const pct = Math.round((100 * n) / total);
                 const etiqueta = NIVELES.find((x) => x.nivel === nivel)?.label ?? "";
                 return (
