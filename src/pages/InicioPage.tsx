@@ -73,14 +73,6 @@ export function InicioPage() {
   const { data: dashboard, loading: loadingDashboard } =
     useAnimalesDashboard(loteIdHistograma);
 
-  // El histograma agrega evaluaciones de cualquier mes; el semáforo se
-  // resuelve con el mes de la evaluación más reciente.
-  const evolucion = dashboard?.evolucion ?? [];
-  const fechaReferencia =
-    evolucion.length > 0
-      ? `${evolucion[evolucion.length - 1].periodo}-01`
-      : new Date().toISOString();
-
   const hoy = new Date().toLocaleDateString("es-AR", {
     weekday: "long",
     day: "numeric",
@@ -108,7 +100,6 @@ export function InicioPage() {
             <DashboardHistograma
               histograma={dashboard?.histograma ?? []}
               loading={loadingDashboard}
-              fecha={fechaReferencia}
               accesorio={
                 <RodeoLoteSelector
                   lotes={lotes}

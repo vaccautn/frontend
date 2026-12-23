@@ -11,21 +11,16 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import type { HistogramaBin } from "@/features/animales/types";
-import { NIVEL_CC_HEX, nivelCC } from "@/features/animales/utils/ccColor";
+import { NIVEL_CC_HEX, nivelDistribucionCC } from "@/features/animales/utils/ccColor";
 import { CHART_TOOLTIP_STYLE } from "./chartTooltip";
 import { formatCC } from "@/features/configuracion/escalaCC";
 
 type Props = {
   histograma: HistogramaBin[];
   loading: boolean;
-  // Fecha de referencia para resolver el nivel de alerta (mes-dependiente),
-  // igual que en las tablas — ver ccColor.ts.
-  fecha: string;
   // Selector de lote u otro control que acompaña al título (lo ubica quien usa el gráfico).
   accesorio?: ReactNode;
 };
-
-const NIVEL_COLORS = NIVEL_CC_HEX;
 
 const GRID_COLOR = "#dfe4dc"; // --border
 const TICK_COLOR = "#59645c"; // --text
@@ -33,7 +28,6 @@ const TICK_COLOR = "#59645c"; // --text
 export function DashboardHistograma({
   histograma,
   loading,
-  fecha,
   accesorio,
 }: Props) {
   const allZero = histograma.every((b) => b.cantidad === 0);
@@ -99,7 +93,7 @@ export function DashboardHistograma({
               {histograma.map((entry) => (
                 <Cell
                   key={entry.valor_cc}
-                  fill={NIVEL_COLORS[nivelCC(entry.valor_cc, fecha)]}
+                  fill={NIVEL_CC_HEX[nivelDistribucionCC(entry.valor_cc)]}
                 />
               ))}
             </Bar>

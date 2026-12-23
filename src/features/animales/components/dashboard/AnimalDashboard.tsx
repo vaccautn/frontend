@@ -17,14 +17,7 @@ type Props = {
 };
 
 export function AnimalDashboard({ data, loading, error, accion }: Props) {
-  // El histograma agrega evaluaciones de distintos meses; se usa la fecha de
-  // la evaluación más reciente como referencia para resolver el nivel de
-  // alerta (mismo criterio "estado actual" que las tablas).
   const evolucion = data?.evolucion ?? [];
-  const fechaReferencia =
-    evolucion.length > 0
-      ? evolucion[evolucion.length - 1].fecha
-      : new Date().toISOString();
 
   // Críticas según el semáforo mes × CC (nivelCC), igual que los badges de
   // las tablas. `historial_peores` del backend usa el criterio viejo (CC 1
@@ -93,7 +86,6 @@ export function AnimalDashboard({ data, loading, error, accion }: Props) {
           <DashboardHistograma
             histograma={data?.histograma ?? []}
             loading={loading}
-            fecha={fechaReferencia}
           />
         </Box>
       </SimpleGrid>

@@ -29,6 +29,16 @@ export function nivelCC(valorCc: number, fecha: string): NivelCC {
   return NIVEL_POR_MES[mes]?.[valorCc] ?? "normal";
 }
 
+/**
+ * Nivel de una CC en los gráficos de distribución: fijo, no depende del mes
+ * (1 crítica, 2 atención, 3 a 5 normal). Las evaluaciones y las alertas siguen
+ * usando `nivelCC`.
+ */
+export function nivelDistribucionCC(valorCc: number): NivelCC {
+  if (valorCc <= 1) return "critico";
+  return valorCc === 2 ? "atencion" : "normal";
+}
+
 // Hex constants — resolved values of the VACCA palette from index.css.
 // SVG/inline-style fill props no resuelven variables CSS de forma confiable.
 export const CC_COLORS: Record<number, string> = {
