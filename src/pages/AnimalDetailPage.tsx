@@ -26,6 +26,7 @@ import {
   type FormEvent,
 } from "react";
 import {
+  Link,
   useLocation,
   useNavigate,
   useParams,
@@ -53,7 +54,10 @@ import {
   updateAnimal,
 } from "@/features/animales/services/animalesService";
 import { useAnimalDashboard } from "@/features/animales/hooks/useAnimalDashboard";
-import { AnimalDashboard } from "@/features/animales/components/dashboard/AnimalDashboard";
+import {
+  AnimalResumen,
+  AnimalSeguimientoCC,
+} from "@/features/animales/components/dashboard/AnimalDashboard";
 import {
   formatFecha,
   formatMomento,
@@ -83,6 +87,7 @@ import { BajaAnimalModal } from "../features/animales/components/BajaAnimalModal
 import { FechaInput } from "@/components/FechaInput";
 import { Ficha, FichaFilas } from "@/components/ui/Ficha";
 import "@/features/animales/components/animales.css";
+import "@/features/rodeo/rodeo.css";
 import { AnimalEvaluacionCCDialog } from "@/features/animales/components/AnimalEvaluacionCCDialog";
 import { AnimalEvaluacionesTable } from "@/features/animales/components/AnimalEvaluacionesTable";
 import { ReactivarAnimalDialog } from "@/features/animales/components/ReactivarAnimalDialog";
@@ -133,6 +138,7 @@ function DetalleAnimal() {
   const hasta = params.get("evalHasta") ?? "";
   const ccFiltro = params.get("evalCC") ?? "";
   const pagina = Math.max(0, Number(params.get("evalPage")) || 0);
+  const enCiclo = params.get("seccion") === "ciclo";
   const [totalEvaluaciones, setTotalEvaluaciones] = useState(0);
   const [portadaId, setPortadaId] = useState<number | null>(null);
   const [revisionPortada, setRevisionPortada] = useState(0);
@@ -208,7 +214,8 @@ function DetalleAnimal() {
 
   const canStartBajaFlow = animal?.estado === "ACTIVO";
 
-  const historyItems = evaluaciones;
+  const sinEvaluaciones =
+    evaluaciones.length === 0 && pagina === 0 && !desde && !hasta && !ccFiltro;
 
   const fetchAnimal = useCallback(async () => {
     setAnimalLoading(true);
@@ -429,8 +436,8 @@ function DetalleAnimal() {
   );
 
   return (
-    <section className="animal-page">
-      <div className="animal-page__topbar">
+    <section className="animal-page animal-page--detalle">
+      {!animal && <div className="animal-page__topbar">
         <Button
           colorPalette="brand"
           variant="ghost"
@@ -443,7 +450,7 @@ function DetalleAnimal() {
           <IconArrowLeft size={16} stroke={1.5} />
           Volver
         </Button>
-      </div>
+      </div>}
 
       {animalLoading && (
         <div role="status" aria-busy="true">
@@ -468,7 +475,6 @@ function DetalleAnimal() {
         <>
           <div className="animal-page__hero">
             <div>
-              <span className="animal-page__eyebrow">Animal</span>
               <div className="animal-page__titulo">
                 <h1>{animal.caravana ?? `#${animal.id}`}</h1>
                 <span
@@ -479,6 +485,257 @@ function DetalleAnimal() {
               </div>
               {animal.sexo === "HEMBRA" && (
                 <EstadoHembra animalId={animal.id} revision={revisionReproduccion} />
+              )}
+            </div>
+            <div className="animal-page__acciones">
+              <Ficha
+                titulo="Ficha del animal"
+                abierta={isDetailsOpen}
+                onAbiertaChange={(abierta) => {
+                  if (!abierta && isEditingDetails) cancelEditingDetails();
+                  setIsDetailsOpen(abierta);
+                }}
+                editando={isEditingDetails}
+              >
+                {isEditingDetails && editValues ? (
+                  <form
+                    onSubmit={handleSaveDetails}
+                    noValidate
+                    className="animal-edit-page__form"
+                  >
+                    {editFormError && (
+                      <p
+                        className="status-message error animal-edit-page__field--full"
+                        role="alert"
+                      >
+                        {editFormError}
+                      </p>
+                    )}
+
+                    <Field.Root invalid={!!editErrors.caravana}>
+                      <Field.Label>Caravana</Field.Label>
+                      <Input
+                        maxLength={20} value={editValues.caravana}
+                        onChange={updateEditField("caravana")}
+                      />
+                      <Field.ErrorText>{editErrors.caravana}</Field.ErrorText>
+                    </Field.Root>
+
+                    <Field.Root invalid={!!editErrors.eid}>
+                      <Field.Label>EID (opcional)</Field.Label>
+                      <Input
+                        maxLength={21}
+                        inputMode="numeric"
+                        placeholder="15 dígitos de la caravana electrónica"
+                        value={editValues.eid}
+                        onChange={updateEditField("eid")}
+                      />
+                      <Field.ErrorText>{editErrors.eid}</Field.ErrorText>
+                    </Field.Root>
+
+                    <Field.Root invalid={!!editErrors.raza}>
+                      <Field.Label>Raza</Field.Label>
+                      <NativeSelect.Root>
+                        <NativeSelect.Field
+                          value={editValues.raza}
+                          onChange={updateEditField("raza")}
+                        >
+                          <option value="">Seleccioná una raza</option>
+                          {RAZAS.map((raza) => (
+                            <option key={raza} value={raza}>
+                              {raza}
+                            </option>
+                          ))}
+                        </NativeSelect.Field>
+                        <NativeSelect.Indicator />
+                      </NativeSelect.Root>
+                      <Field.ErrorText>{editErrors.raza}</Field.ErrorText>
+                    </Field.Root>
+
+                    <Field.Root invalid={!!editErrors.categoria}>
+                      <Field.Label>Categoría</Field.Label>
+                      <NativeSelect.Root>
+                        <NativeSelect.Field
+                          value={editValues.categoria}
+                          onChange={updateEditField("categoria")}
+                        >
+                          <option value="">Seleccioná la categoría</option>
+                          {CATEGORIAS_ANIMAL.map(({ value, label }) => (
+                            <option key={value} value={value}>
+                              {label}
+                            </option>
+                          ))}
+                        </NativeSelect.Field>
+                        <NativeSelect.Indicator />
+                      </NativeSelect.Root>
+                      <Field.HelperText>
+                        Sexo:{" "}
+                        {SEXOS.find(
+                          (s) => s.value === sexoDeCategoria(editValues.categoria),
+                        )?.label ?? "—"}{" "}
+                        (sale de la categoría)
+                      </Field.HelperText>
+                      <Field.ErrorText>{editErrors.categoria}</Field.ErrorText>
+                    </Field.Root>
+
+                    <Field.Root invalid={!!editErrors.fecha_nacimiento}>
+                      <Field.Label>Fecha de nacimiento</Field.Label>
+                      <FechaInput
+                        value={editValues.fecha_nacimiento}
+                        max={new Date().toISOString().split("T")[0]}
+                        onChange={(fecha) =>
+                          setEditField("fecha_nacimiento", fecha)
+                        }
+                      />
+                      <Field.ErrorText>
+                        {editErrors.fecha_nacimiento}
+                      </Field.ErrorText>
+                    </Field.Root>
+
+                    <Field.Root invalid={!!editErrors.estado}>
+                      <Field.Label>Estado</Field.Label>
+                      <NativeSelect.Root>
+                        <NativeSelect.Field
+                          value={editValues.estado}
+                          onChange={updateEditField("estado")}
+                        >
+                          <option value="">Seleccioná el estado</option>
+                          {ESTADOS_FILTRO.map(({ value, label }) => (
+                            <option key={value} value={value}>
+                              {label}
+                            </option>
+                          ))}
+                        </NativeSelect.Field>
+                        <NativeSelect.Indicator />
+                      </NativeSelect.Root>
+                      <Field.ErrorText>{editErrors.estado}</Field.ErrorText>
+                    </Field.Root>
+
+                    <Field.Root className="animal-edit-page__field--full">
+                      <Field.Label>Observación</Field.Label>
+                      <Textarea
+                        value={editValues.observacion}
+                        onChange={updateEditField("observacion")}
+                        rows={3}
+                      />
+                    </Field.Root>
+
+                    <Field.Root className="animal-edit-page__field--full">
+                      <Field.Label>Lote</Field.Label>
+                      <NativeSelect.Root>
+                        <NativeSelect.Field
+                          value={editValues.lote_id}
+                          onChange={updateEditField("lote_id")}
+                        >
+                          <option value="">Sin lote</option>
+                          {lotes
+                            .filter(
+                              (lote) =>
+                                lote.activo ||
+                                String(lote.id) === editValues.lote_id,
+                            )
+                            .map((lote) => (
+                              <option key={lote.id} value={lote.id}>
+                                {lote.nombre} · {labelsDeCategorias(lote.categorias)}
+                              </option>
+                            ))}
+                        </NativeSelect.Field>
+                        <NativeSelect.Indicator />
+                      </NativeSelect.Root>
+                    </Field.Root>
+
+                    <div className="animal-edit-page__actions">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="animal-form__cancel"
+                        onClick={cancelEditingDetails}
+                        disabled={isSavingDetails}
+                      >
+                        Cancelar
+                      </Button>
+                      <Button
+                        type="submit"
+                        colorPalette="brand"
+                        loading={isSavingDetails}
+                        loadingText="Guardando..."
+                      >
+                        Guardar cambios
+                      </Button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <FichaFilas
+                      filas={[
+                        { label: "EID", valor: animal.eid, vacio: "Sin EID" },
+                        {
+                          label: "Fecha de nacimiento",
+                          valor: animal.fecha_nacimiento
+                            ? formatFecha(animal.fecha_nacimiento)
+                            : null,
+                        },
+                        { label: "Raza", valor: animal.raza },
+                        {
+                          label: "Sexo",
+                          valor:
+                            SEXOS.find((s) => s.value === animal.sexo)?.label ??
+                            animal.sexo,
+                        },
+                        {
+                          label: "Observación",
+                          valor: animal.observacion,
+                          vacio: "Sin observaciones",
+                        },
+                        {
+                          label: "Fecha de alta",
+                          valor: formatMomento(animal.creado_en),
+                        },
+                      ]}
+                    />
+                    <div className="ficha__acciones">
+                      <button
+                        type="button"
+                        className="animal-detail__action"
+                        onClick={startEditingDetails}
+                      >
+                        <IconEdit size={16} stroke={1.5} />
+                        Editar
+                      </button>
+                      <span
+                        className={`animal-detail__action-tooltip-target${
+                          canStartBajaFlow
+                            ? ""
+                            : " animal-detail__action-tooltip-target--disabled"
+                        }`}
+                        title={
+                          canStartBajaFlow
+                            ? undefined
+                            : "No es posible dar de baja o eliminar al animal porque ya no se encuentra activo."
+                        }
+                      >
+                        <button
+                          type="button"
+                          className="animal-detail__action animal-detail__action--danger"
+                          onClick={() => setAnimalParaBaja(animal)}
+                          disabled={!canStartBajaFlow}
+                        >
+                          <IconTrash size={16} stroke={1.5} />
+                          Eliminar
+                        </button>
+                      </span>
+                    </div>
+                  </>
+                )}
+              </Ficha>
+              {animal.estado === "ACTIVO" && (
+                <Button
+                  colorPalette="brand"
+                  onClick={() => setRegistrandoCC(true)}
+                >
+                  <IconPlus size={18} stroke={1.5} />
+                  Registrar evaluación de CC
+                </Button>
               )}
             </div>
           </div>
@@ -499,318 +756,119 @@ function DetalleAnimal() {
             </div>
           )}
 
-          <div className="animal-portada">
-            <EvaluacionFoto
-              key={`${portadaId ?? "sin-foto"}-${revisionPortada}`}
-              evaluacionId={portadaId}
-              caravana={animal.caravana ?? `#${animal.id}`}
-              ampliable
-            />
-          </div>
-          <Ficha
-            titulo="Ficha del animal"
-            abierta={isDetailsOpen}
-            onAbiertaChange={(abierta) => {
-              if (!abierta && isEditingDetails) cancelEditingDetails();
-              setIsDetailsOpen(abierta);
-            }}
-            editando={isEditingDetails}
+          <nav
+            className="rodeo-tabs rodeo-tabs--sin-sangria"
+            aria-label="Secciones del animal"
           >
-            {isEditingDetails && editValues ? (
-              <form
-                onSubmit={handleSaveDetails}
-                noValidate
-                className="animal-edit-page__form"
+            {[
+              { seccion: "", label: "Información", activa: !enCiclo },
+              { seccion: "?seccion=ciclo", label: "Ciclo reproductivo", activa: enCiclo },
+            ].map(({ seccion, label, activa }) => (
+              <Link
+                key={label}
+                to={{ search: seccion }}
+                state={location.state}
+                className="rodeo-tabs__item"
+                aria-current={activa ? "page" : undefined}
               >
-                {editFormError && (
-                  <p
-                    className="status-message error animal-edit-page__field--full"
-                    role="alert"
-                  >
-                    {editFormError}
+                {label}
+              </Link>
+            ))}
+          </nav>
+
+          {enCiclo ? (
+            <>
+              {animal.sexo === "HEMBRA" && <AnimalCiclos animalId={animal.id} />}
+              <AnimalReproduccion
+                animalId={animal.id}
+                onCambio={() => setRevisionReproduccion((v) => v + 1)}
+              />
+            </>
+          ) : (
+            <>
+              <AnimalResumen
+                animal={animal}
+                lote={loteDelAnimal}
+                data={dashboardData}
+                loading={dashboardLoading}
+                error={dashboardError}
+                onVerFicha={() => setIsDetailsOpen(true)}
+                accion={
+                  animal.estado === "ACTIVO" && (
+                    <ReevaluacionCC
+                      animalId={animal.id}
+                      caravana={animal.caravana ?? String(animal.id)}
+                      ultima={dashboardData?.evolucion.at(-1) ?? null}
+                      revision={revisionPortada}
+                      guardando={guardandoCC}
+                      onElegir={(valor) => void guardarCCRapida(valor)}
+                      onDetallada={() => setRegistrandoCC(true)}
+                    />
+                  )
+                }
+                foto={
+                  <EvaluacionFoto
+                    key={`${portadaId ?? "sin-foto"}-${revisionPortada}`}
+                    evaluacionId={portadaId}
+                    caravana={animal.caravana ?? `#${animal.id}`}
+                    ampliable
+                  />
+                }
+              />
+
+              <section
+                className="animal-detail__section"
+                id="historial-evaluaciones"
+              >
+                <div className="animal-detail__section-header">
+                  <h2>Historial de evaluaciones</h2>
+                </div>
+
+                {evaluacionesLoading ? (
+                  <div role="status" aria-busy="true">
+                    <span className="sr-only">Cargando historial…</span>
+                    {[0, 1, 2].map((i) => (
+                      <Skeleton key={i} height="1rem" mb="3" />
+                    ))}
+                  </div>
+                ) : evaluacionesError ? (
+                  <p className="status-message error" role="alert">
+                    {evaluacionesError}
                   </p>
-                )}
-
-                <Field.Root invalid={!!editErrors.caravana}>
-                  <Field.Label>Caravana</Field.Label>
-                  <Input
-                    maxLength={20} value={editValues.caravana}
-                    onChange={updateEditField("caravana")}
-                  />
-                  <Field.ErrorText>{editErrors.caravana}</Field.ErrorText>
-                </Field.Root>
-
-                <Field.Root invalid={!!editErrors.eid}>
-                  <Field.Label>EID (opcional)</Field.Label>
-                  <Input
-                    maxLength={21}
-                    inputMode="numeric"
-                    placeholder="15 dígitos de la caravana electrónica"
-                    value={editValues.eid}
-                    onChange={updateEditField("eid")}
-                  />
-                  <Field.ErrorText>{editErrors.eid}</Field.ErrorText>
-                </Field.Root>
-
-                <Field.Root invalid={!!editErrors.raza}>
-                  <Field.Label>Raza</Field.Label>
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      value={editValues.raza}
-                      onChange={updateEditField("raza")}
-                    >
-                      <option value="">Seleccioná una raza</option>
-                      {RAZAS.map((raza) => (
-                        <option key={raza} value={raza}>
-                          {raza}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
-                  <Field.ErrorText>{editErrors.raza}</Field.ErrorText>
-                </Field.Root>
-
-                <Field.Root invalid={!!editErrors.categoria}>
-                  <Field.Label>Categoría</Field.Label>
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      value={editValues.categoria}
-                      onChange={updateEditField("categoria")}
-                    >
-                      <option value="">Seleccioná la categoría</option>
-                      {CATEGORIAS_ANIMAL.map(({ value, label }) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
-                  <Field.HelperText>
-                    Sexo:{" "}
-                    {SEXOS.find(
-                      (s) => s.value === sexoDeCategoria(editValues.categoria),
-                    )?.label ?? "—"}{" "}
-                    (sale de la categoría)
-                  </Field.HelperText>
-                  <Field.ErrorText>{editErrors.categoria}</Field.ErrorText>
-                </Field.Root>
-
-                <Field.Root invalid={!!editErrors.fecha_nacimiento}>
-                  <Field.Label>Fecha de nacimiento</Field.Label>
-                  <FechaInput
-                    value={editValues.fecha_nacimiento}
-                    max={new Date().toISOString().split("T")[0]}
-                    onChange={(fecha) =>
-                      setEditField("fecha_nacimiento", fecha)
-                    }
-                  />
-                  <Field.ErrorText>
-                    {editErrors.fecha_nacimiento}
-                  </Field.ErrorText>
-                </Field.Root>
-
-                <Field.Root invalid={!!editErrors.estado}>
-                  <Field.Label>Estado</Field.Label>
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      value={editValues.estado}
-                      onChange={updateEditField("estado")}
-                    >
-                      <option value="">Seleccioná el estado</option>
-                      {ESTADOS_FILTRO.map(({ value, label }) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
-                  <Field.ErrorText>{editErrors.estado}</Field.ErrorText>
-                </Field.Root>
-
-                <Field.Root className="animal-edit-page__field--full">
-                  <Field.Label>Observación</Field.Label>
-                  <Textarea
-                    value={editValues.observacion}
-                    onChange={updateEditField("observacion")}
-                    rows={3}
-                  />
-                </Field.Root>
-
-                <Field.Root className="animal-edit-page__field--full">
-                  <Field.Label>Lote</Field.Label>
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      value={editValues.lote_id}
-                      onChange={updateEditField("lote_id")}
-                    >
-                      <option value="">Sin lote</option>
-                      {lotes
-                        .filter(
-                          (lote) =>
-                            lote.activo ||
-                            String(lote.id) === editValues.lote_id,
+                ) : sinEvaluaciones ? (
+                  <p className="animal-detail__empty">
+                    Este animal todavía no tiene evaluaciones registradas.
+                  </p>
+                ) : (
+                  <div>
+                    <AnimalEvaluacionesTable
+                      evaluaciones={evaluaciones}
+                      onEdit={setEvaluacionSeleccionada}
+                    />
+                    <Paginador
+                      pagina={pagina}
+                      total={totalEvaluaciones}
+                      onChange={(value) =>
+                        setParams(
+                          (current) => {
+                            const next = new URLSearchParams(current);
+                            next.set("evalPage", String(value));
+                            return next;
+                          },
+                          { preventScrollReset: true },
                         )
-                        .map((lote) => (
-                          <option key={lote.id} value={lote.id}>
-                            {lote.nombre} · {labelsDeCategorias(lote.categorias)}
-                          </option>
-                        ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
-                </Field.Root>
+                      }
+                    />
+                  </div>
+                )}
+              </section>
 
-                <div className="animal-edit-page__actions">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="animal-form__cancel"
-                    onClick={cancelEditingDetails}
-                    disabled={isSavingDetails}
-                  >
-                    Cancelar
-                  </Button>
-                  <Button
-                    type="submit"
-                    colorPalette="brand"
-                    loading={isSavingDetails}
-                    loadingText="Guardando..."
-                  >
-                    Guardar cambios
-                  </Button>
-                </div>
-              </form>
-            ) : (
-              <>
-                <FichaFilas
-                  filas={[
-                    { label: "EID", valor: animal.eid, vacio: "Sin EID" },
-                    {
-                      label: "Fecha de nacimiento",
-                      valor: animal.fecha_nacimiento
-                        ? formatFecha(animal.fecha_nacimiento)
-                        : null,
-                    },
-                    { label: "Raza", valor: animal.raza },
-                    {
-                      label: "Sexo",
-                      valor:
-                        SEXOS.find((s) => s.value === animal.sexo)?.label ??
-                        animal.sexo,
-                    },
-                    {
-                      label: "Observación",
-                      valor: animal.observacion,
-                      vacio: "Sin observaciones",
-                    },
-                    {
-                      label: "Fecha de alta",
-                      valor: formatMomento(animal.creado_en),
-                    },
-                  ]}
-                />
-                <div className="ficha__acciones">
-                  <button
-                    type="button"
-                    className="animal-detail__action"
-                    onClick={startEditingDetails}
-                  >
-                    <IconEdit size={16} stroke={1.5} />
-                    Editar
-                  </button>
-                  <span
-                    className={`animal-detail__action-tooltip-target${
-                      canStartBajaFlow
-                        ? ""
-                        : " animal-detail__action-tooltip-target--disabled"
-                    }`}
-                    title={
-                      canStartBajaFlow
-                        ? undefined
-                        : "No es posible dar de baja o eliminar al animal porque ya no se encuentra activo."
-                    }
-                  >
-                    <button
-                      type="button"
-                      className="animal-detail__action animal-detail__action--danger"
-                      onClick={() => setAnimalParaBaja(animal)}
-                      disabled={!canStartBajaFlow}
-                    >
-                      <IconTrash size={16} stroke={1.5} />
-                      Eliminar
-                    </button>
-                  </span>
-                </div>
-              </>
-            )}
-          </Ficha>
-
-          <AnimalDashboard
-            data={dashboardData}
-            loading={dashboardLoading}
-            error={dashboardError}
-            accion={
-              animal.estado === "ACTIVO" && (
-                <ReevaluacionCC
-                  animalId={animal.id}
-                  caravana={animal.caravana ?? String(animal.id)}
-                  ultima={dashboardData?.evolucion.at(-1) ?? null}
-                  revision={revisionPortada}
-                  guardando={guardandoCC}
-                  onElegir={(valor) => void guardarCCRapida(valor)}
-                  onDetallada={() => setRegistrandoCC(true)}
-                />
-              )
-            }
-          />
-
-          <section className="animal-detail__section">
-            <div className="animal-detail__section-header">
-              <div>
-                <span className="animal-detail__section-eyebrow">
-                  Condición corporal
-                </span>
-                <h2>Historial de evaluaciones</h2>
-              </div>
-
-              {animal.estado === "ACTIVO" && (
-                <Button
-                  colorPalette="brand"
-                  variant="outline"
-                  onClick={() => setRegistrandoCC(true)}
-                >
-                  <IconPlus size={18} stroke={1.5} />
-                  Registrar evaluación de CC
-                </Button>
-              )}
-            </div>
-
-            {evaluacionesLoading && (
-              <div role="status" aria-busy="true">
-                <span className="sr-only">Cargando historial…</span>
-                {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} height="1rem" mb="3" />
-                ))}
-              </div>
-            )}
-
-            {evaluacionesError && (
-              <p className="status-message error" role="alert">
-                {evaluacionesError}
-              </p>
-            )}
-
-            {!evaluacionesLoading &&
-              !evaluacionesError &&
-              historyItems.length === 0 && (
-                <p className="animal-detail__empty">
-                  Este animal todavía no tiene evaluaciones registradas.
-                </p>
-              )}
-          </section>
+              <AnimalSeguimientoCC
+                data={dashboardData}
+                loading={dashboardLoading}
+              />
+            </>
+          )}
         </>
       )}
 
@@ -841,38 +899,6 @@ function DetalleAnimal() {
           animal={animalParaBaja}
           onClose={() => setAnimalParaBaja(null)}
           onSuccess={handleBajaSuccess}
-        />
-      )}
-      {!evaluacionesLoading && !evaluacionesError && (
-        <div>
-          <AnimalEvaluacionesTable
-            evaluaciones={historyItems}
-            onEdit={setEvaluacionSeleccionada}
-          />
-          <Paginador
-            pagina={pagina}
-            total={totalEvaluaciones}
-            onChange={(value) =>
-              setParams(
-                (current) => {
-                  const next = new URLSearchParams(current);
-                  next.set("evalPage", String(value));
-                  return next;
-                },
-                { preventScrollReset: true },
-              )
-            }
-          />
-        </div>
-      )}
-      {animal && animal.sexo === "HEMBRA" && (
-        <AnimalCiclos key={`ciclos-${animal.id}`} animalId={animal.id} />
-      )}
-      {animal && (
-        <AnimalReproduccion
-          key={animal.id}
-          animalId={animal.id}
-          onCambio={() => setRevisionReproduccion((v) => v + 1)}
         />
       )}
       {evaluacionSeleccionada && (

@@ -1,0 +1,204 @@
+/* Detalle del animal: tarjetas a la izquierda y la foto a la derecha, del
+ * mismo alto. */
+.animal-resumen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 16px;
+}
+
+.animal-resumen__tarjetas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.animal-resumen__ancha {
+  grid-column: 1 / -1;
+}
+
+.animal-resumen__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+}
+
+.animal-resumen__tarjeta h2 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.animal-resumen__tarjeta > p {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.animal-resumen__valor {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.animal-resumen__valor strong,
+.animal-resumen__metrica strong {
+  color: var(--text-h);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.animal-resumen__tarjeta .animal-resumen__destacado {
+  color: var(--text-h);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.animal-resumen__tarjeta a,
+.animal-resumen__link {
+  color: var(--accent-strong);
+  font-size: 0.88rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.animal-resumen__link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Ya está dentro de una tarjeta: sin recuadro propio, salvo que haya un
+ * seguimiento de destete para destacar. */
+.animal-resumen .reevaluacion-cc:not(.reevaluacion-cc--seguimiento) {
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.animal-resumen__estado::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: var(--radius-full);
+  background: var(--success);
+  vertical-align: middle;
+}
+
+.animal-resumen__estado--alerta::before {
+  background: var(--danger);
+}
+
+.animal-resumen__distribucion {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.animal-resumen__metrica {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.animal-resumen__metrica span {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.animal-resumen__metrica--derecha {
+  text-align: right;
+}
+
+.animal-resumen__barras {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: 240px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.animal-resumen__barras li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  font-size: 0.75rem;
+}
+
+.animal-resumen__barra {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--piedra-oscuro);
+}
+
+/* La foto no define el alto de la fila: lo hacen las tarjetas. */
+.animal-resumen__foto {
+  position: relative;
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.animal-resumen__foto > .evaluacion-foto {
+  position: absolute;
+  inset: 0;
+}
+
+.animal-seguimiento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1000px) {
+  .animal-resumen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .animal-resumen__foto {
+    order: -1;
+    min-height: clamp(200px, 45vw, 340px);
+  }
+}
+
+@media (max-width: 640px) {
+  .animal-page.animal-page--detalle {
+    padding-inline: 0;
+  }
+
+  /* La etiqueta en su propia línea: los cinco botones entran en una fila. */
+  .animal-resumen .cc-rapida__fila {
+    flex-wrap: wrap;
+  }
+
+  .animal-resumen .cc-rapida__label {
+    flex-basis: 100%;
+  }
+
+  .animal-seguimiento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
