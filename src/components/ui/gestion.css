@@ -1,7 +1,7 @@
 .gestion-page {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 1rem;
   padding: 1.75rem 2.5rem;
 }
 .gestion-page .section-header {
