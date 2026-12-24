@@ -1,12 +1,14 @@
 import "@/components/ui/gestion.css";
 import "./actividad.css";
-import { Button, Input, NativeSelect, Skeleton } from "@chakra-ui/react";
+import { Button, Skeleton } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconArrowRight } from "@tabler/icons-react";
 import { getJson } from "@/services/httpClient";
 import { getAccessToken } from "@/features/auth";
 import { Paginador } from "@/components/ui/Paginador";
+import { SelectOpciones } from "@/components/SelectOpciones";
+import { FechaInput } from "@/components/FechaInput";
 import { usePageState } from "@/hooks/usePageState";
 
 type Accion = {
@@ -58,6 +60,11 @@ const CATEGORIAS = [
   { id: "reproduccion", label: "Partos y nacimientos" },
   { id: "evaluaciones", label: "Evaluaciones" },
   { id: "campo", label: "Campo y configuración" },
+];
+
+const CATEGORIA_OPCIONES = [
+  { value: "", label: "Todas" },
+  ...CATEGORIAS.map((c) => ({ value: c.id, label: c.label })),
 ];
 
 // Registros anteriores al resumen legible: se describen por su tipo.
@@ -148,52 +155,46 @@ export function ActividadPage() {
         aria-label="Filtrar historial">
         <label>
           Acción
-          <NativeSelect.Root>
-            <NativeSelect.Field
-              value={filtros.categoria}
-              onChange={(e) => filtrar("categoria", e.target.value)}>
-              <option value="">Todas</option>
-              {CATEGORIAS.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </NativeSelect.Field>
-            <NativeSelect.Indicator />
-          </NativeSelect.Root>
+          <SelectOpciones
+            opciones={CATEGORIA_OPCIONES}
+            value={filtros.categoria}
+            onChange={(value) => filtrar("categoria", value)}
+            placeholder="Todas"
+            aria-label="Filtrar por acción"
+          />
         </label>
         <label>
           Responsable
-          <NativeSelect.Root>
-            <NativeSelect.Field
-              value={filtros.usuario_id}
-              onChange={(e) => filtrar("usuario_id", e.target.value)}>
-              <option value="">Todos</option>
-              {datos?.responsables.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.nombre}
-                </option>
-              ))}
-            </NativeSelect.Field>
-            <NativeSelect.Indicator />
-          </NativeSelect.Root>
+          <SelectOpciones
+            opciones={[
+              { value: "", label: "Todos" },
+              ...(datos?.responsables.map((r) => ({
+                value: String(r.id),
+                label: r.nombre,
+              })) ?? []),
+            ]}
+            value={filtros.usuario_id}
+            onChange={(value) => filtrar("usuario_id", value)}
+            placeholder="Todos"
+            aria-label="Filtrar por responsable"
+          />
         </label>
         <label>
           Desde
-          <Input
-            type="date"
+          <FechaInput
             value={filtros.desde}
             max={filtros.hasta || undefined}
-            onChange={(e) => filtrar("desde", e.target.value)}
+            onChange={(value) => filtrar("desde", value)}
+            aria-label="Fecha desde"
           />
         </label>
         <label>
           Hasta
-          <Input
-            type="date"
+          <FechaInput
             value={filtros.hasta}
             min={filtros.desde || undefined}
-            onChange={(e) => filtrar("hasta", e.target.value)}
+            onChange={(value) => filtrar("hasta", value)}
+            aria-label="Fecha hasta"
           />
         </label>
         {hayFiltros && (

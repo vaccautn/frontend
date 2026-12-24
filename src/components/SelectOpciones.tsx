@@ -30,7 +30,7 @@ export function SelectOpciones({
   return (
     <Select.Root
       collection={collection}
-      value={value ? [value] : []}
+      value={[value]}
       onValueChange={(details) => onChange(details.value[0] ?? "")}
       disabled={disabled}
       colorPalette="brand"

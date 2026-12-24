@@ -8,6 +8,8 @@ const ZONA_HORARIA_LOCAL = Intl.DateTimeFormat().resolvedOptions().timeZone;
 type FechaInputProps = {
   /** Fecha en formato YYYY-MM-DD, o "" si no hay. */
   value: string;
+  /** Fecha mínima permitida, en formato YYYY-MM-DD. */
+  min?: string;
   /** Fecha máxima permitida, en formato YYYY-MM-DD. */
   max?: string;
   onChange: (value: string) => void;
@@ -20,6 +22,7 @@ type FechaInputProps = {
  * navegador, que no respeta el idioma ni la paleta). */
 export function FechaInput({
   value,
+  min,
   max,
   onChange,
   id,
@@ -33,6 +36,7 @@ export function FechaInput({
       startOfWeek={1}
       colorPalette="brand"
       value={value ? [parseDate(value)] : []}
+      min={min ? parseDate(min) : undefined}
       max={max ? parseDate(max) : undefined}
       onValueChange={(details) => onChange(details.value[0]?.toString() ?? "")}
       className={className}>
