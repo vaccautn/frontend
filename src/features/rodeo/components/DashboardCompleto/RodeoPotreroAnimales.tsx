@@ -18,7 +18,8 @@ const DEBOUNCE_MS = 300;
  * detalle de un potrero. Potrero fijo: no hace falta selector para cambiar
  * a otro (a diferencia de la vieja tab "Animales" de nivel superior). */
 export function RodeoPotreroAnimales() {
-  const { loteId, lotesOptions, loadingLotes } = usePotreroDetalleContexto();
+  const { loteId, lotesOptions, loadingLotes, refetchLotes, refetchDashboard } =
+    usePotreroDetalleContexto();
   const [busquedaCaravana, setBusquedaCaravana] = useState("");
   const [busquedaCaravanaDebounced, setBusquedaCaravanaDebounced] = useState("");
   const [categoriaLote, setCategoriaLote] = useState<CategoriaAnimal | null>(null);
@@ -121,6 +122,8 @@ export function RodeoPotreroAnimales() {
               onMovidos={() => {
                 setSeleccionados(new Set());
                 setRevision((r) => r + 1);
+                refetchLotes();
+                refetchDashboard();
               }}
               onLimpiar={() => setSeleccionados(new Set())}
             />

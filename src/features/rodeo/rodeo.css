@@ -222,15 +222,10 @@
 }
 
 .rodeo-panel__detalle-nombre {
+  margin: 0;
   font-size: 28px;
   font-weight: 800;
   color: var(--text-h);
-}
-
-.rodeo-panel__detalle-nombre-grupo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .rodeo-panel__detalle-chips {

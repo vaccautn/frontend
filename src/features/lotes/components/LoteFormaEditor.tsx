@@ -32,12 +32,20 @@ import "./lote-forma.css";
 
 type Modo = "elegir" | "dibujar" | "kmz" | "editar";
 
+/** El contorno tal como está en el editor. `incompleta`: se empezó a dibujar o
+ * a elegir otro y todavía no hay ninguno. */
+export type FormaEditada = { poligono: GeoJSON.Polygon | null; incompleta: boolean };
+
 type Props = {
   /** Lotes existentes, para mostrarlos de contexto y poder enganchar (snap) a sus bordes. */
   features: LotePotreroFeature[];
   /** Si el lote ya tiene polígono, arranca mostrándolo en modo "editar". */
   poligonoInicial?: GeoJSON.Polygon | null;
-  onPoligonoListo: (geom: GeoJSON.Polygon) => void;
+  /** Con botón propio de "Guardar forma". */
+  onPoligonoListo?: (geom: GeoJSON.Polygon) => void;
+  /** Para usarlo dentro de un formulario: avisa cada cambio y no muestra botón
+   * de guardar. Tiene que ser estable (p. ej. un setState). */
+  onCambio?: (forma: FormaEditada) => void;
   /** Solo si hay poligonoInicial: permite sacarle la forma al lote. */
   onQuitar?: () => void;
 };
@@ -74,6 +82,7 @@ export function LoteFormaEditor({
   features,
   poligonoInicial = null,
   onPoligonoListo,
+  onCambio,
   onQuitar,
 }: Props) {
   const mapDivRef = useRef<HTMLDivElement | null>(null);
@@ -102,6 +111,13 @@ export function LoteFormaEditor({
     modoRef.current = modo;
   }, [modo]);
 
+  useEffect(() => {
+    onCambio?.({
+      poligono: poligonoPendiente,
+      incompleta: (modo === "dibujar" || modo === "kmz") && !poligonoPendiente,
+    });
+  }, [onCambio, poligonoPendiente, modo]);
+
   const detenerInteracciones = () => {
     const map = mapRef.current;
     if (!map) return;
@@ -125,6 +141,35 @@ export function LoteFormaEditor({
     map.addInteraction(snapKmz);
     map.addInteraction(snapLotes);
     snapInteractionsRef.current = [snapKmz, snapLotes];
+  };
+
+  /** Dibuja la forma guardada, sin los retoques hechos, con sus vértices arrastrables. */
+  const mostrarExistente = () => {
+    existenteSourceRef.current.clear();
+    if (!poligonoInicial) return;
+    const feature = geoJsonFormat.readFeature(
+      { type: "Feature", geometry: poligonoInicial, properties: {} },
+      { dataProjection: PROYECCION_DATOS, featureProjection: PROYECCION_MAPA },
+    ) as OlFeature;
+    existenteSourceRef.current.addFeature(feature);
+
+    const extent = existenteSourceRef.current.getExtent();
+    if (extent && !isEmpty(extent)) {
+      mapRef.current?.updateSize();
+      mapRef.current?.getView().fit(extent, { padding: [60, 60, 60, 60], maxZoom: 17 });
+    }
+
+    const map = mapRef.current;
+    if (!map) return;
+    detenerInteracciones();
+    const modify = new Modify({ source: existenteSourceRef.current });
+    modify.on("modifyend", (evento) => {
+      const modificada = evento.features.getArray()[0]?.getGeometry();
+      if (modificada) setPoligonoPendiente(escribirPoligonoGeoJSON(modificada));
+    });
+    map.addInteraction(modify);
+    modifyInteractionRef.current = modify;
+    agregarSnap();
   };
 
   // ── Capas propias (dibujo en curso, referencia KMZ, forma existente) ──────
@@ -172,31 +217,7 @@ export function LoteFormaEditor({
 
   // ── Si hay un polígono existente, mostrarlo y arrancar en modo "editar" ───
   useEffect(() => {
-    existenteSourceRef.current.clear();
-    if (!poligonoInicial) return;
-    const feature = geoJsonFormat.readFeature(
-      { type: "Feature", geometry: poligonoInicial, properties: {} },
-      { dataProjection: PROYECCION_DATOS, featureProjection: PROYECCION_MAPA },
-    ) as OlFeature;
-    existenteSourceRef.current.addFeature(feature);
-
-    const extent = existenteSourceRef.current.getExtent();
-    if (extent && !isEmpty(extent)) {
-      mapRef.current?.updateSize();
-      mapRef.current?.getView().fit(extent, { padding: [60, 60, 60, 60], maxZoom: 17 });
-    }
-
-    const map = mapRef.current;
-    if (!map) return;
-    detenerInteracciones();
-    const modify = new Modify({ source: existenteSourceRef.current });
-    modify.on("modifyend", (evento) => {
-      const modificada = evento.features.getArray()[0]?.getGeometry();
-      if (modificada) setPoligonoPendiente(escribirPoligonoGeoJSON(modificada));
-    });
-    map.addInteraction(modify);
-    modifyInteractionRef.current = modify;
-    agregarSnap();
+    mostrarExistente();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- arranca una vez al montar con un polígono inicial
   }, [mapRef, poligonoInicial]);
 
@@ -205,6 +226,7 @@ export function LoteFormaEditor({
     if (!map) return;
     detenerInteracciones();
     dibujoSourceRef.current.clear();
+    existenteSourceRef.current.clear();
     setPoligonoPendiente(null);
     const draw = new Draw({ source: dibujoSourceRef.current, type: "Polygon" });
     draw.on("drawend", (evento) => {
@@ -221,6 +243,7 @@ export function LoteFormaEditor({
 
   const elegirKmz = () => {
     detenerInteracciones();
+    existenteSourceRef.current.clear();
     setPoligonoPendiente(null);
     setKmzListo(false);
     kmzSourceRef.current.clear();
@@ -234,6 +257,7 @@ export function LoteFormaEditor({
     setKmzListo(false);
     setPoligonoPendiente(poligonoInicial);
     setModo(poligonoInicial ? "editar" : "elegir");
+    mostrarExistente();
   };
 
   const handleKmzCargado = (capa: CapaKmz) => {
@@ -264,7 +288,7 @@ export function LoteFormaEditor({
 
   const confirmar = () => {
     if (!poligonoPendiente) return;
-    onPoligonoListo(poligonoPendiente);
+    onPoligonoListo?.(poligonoPendiente);
   };
 
   return (
@@ -333,18 +357,24 @@ export function LoteFormaEditor({
       {modo === "editar" && (
         <div className="lote-forma__ayuda">
           <span>Arrastrá los vértices para ajustar el contorno.</span>
-          {onQuitar && (
-            <div className="lote-forma__ayuda-acciones">
+          <div className="lote-forma__ayuda-acciones">
+            <button type="button" onClick={elegirDibujar}>
+              Volver a dibujar
+            </button>
+            <button type="button" onClick={elegirKmz}>
+              Cargar KMZ
+            </button>
+            {onQuitar && (
               <button type="button" className="lote-forma__quitar" onClick={onQuitar}>
                 <IconX size={14} stroke={2} />
                 Quitar polígono
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
 
-      {modo !== "elegir" && (
+      {onPoligonoListo && modo !== "elegir" && (
         <button
           type="button"
           className="lote-forma__guardar"

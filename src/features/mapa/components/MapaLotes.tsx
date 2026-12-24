@@ -1,11 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  IconFocusCentered,
-  IconMaximize,
-  IconMinimize,
-  IconMinus,
-  IconPlus,
-} from "@tabler/icons-react";
 import { toast } from "react-toastify";
 import "ol/ol.css";
 import OSM from "ol/source/OSM";
@@ -31,6 +24,7 @@ import { colorPorCultivo } from "../utils/cultivoColor";
 
 import { LeyendaCarga } from "./LeyendaCarga";
 import { LeyendaCultivos } from "./LeyendaCultivos";
+import { MapaControles } from "./MapaControles";
 import { BuscadorLocalidad } from "./BuscadorLocalidad";
 import "./MapaLotes.css";
 
@@ -110,31 +104,10 @@ export function MapaLotes({
   });
 
   const [tipoCapaBase, setTipoCapaBase] = useState<TipoCapaBase>("satelite");
-  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
     onDeselectRef.current = onDeselect;
   }, [onDeselect]);
-
-  // ── Pantalla completa: sincronizar el estado con el cambio real (el
-  // usuario también puede salir con Esc, no solo con el botón). ───────────
-  useEffect(() => {
-    const onFullscreenChange = () => {
-      setIsFullscreen(document.fullscreenElement === mapaPageRef.current);
-    };
-    document.addEventListener("fullscreenchange", onFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
-  }, []);
-
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    } else {
-      mapaPageRef.current
-        ?.requestFullscreen()
-        .catch(() => toast.error("No se pudo activar la pantalla completa."));
-    }
-  };
 
   // ── Capa propia del mapa grande (recomendaciones, solo en modo "estado") y
   // el click para deseleccionar al tocar fuera de un lote. ────────────────
@@ -262,20 +235,6 @@ export function MapaLotes({
     });
   };
 
-  const acercarZoom = () => {
-    const vista = mapRef.current?.getView();
-    const actual = vista?.getZoom();
-    if (!vista || actual === undefined) return;
-    vista.animate({ zoom: actual + 1, duration: 200 });
-  };
-
-  const alejarZoom = () => {
-    const vista = mapRef.current?.getView();
-    const actual = vista?.getZoom();
-    if (!vista || actual === undefined) return;
-    vista.animate({ zoom: actual - 1, duration: 200 });
-  };
-
   return (
     <div className="mapa-page" ref={mapaPageRef}>
       <div ref={mapDivRef} className="mapa-page__mapa" />
@@ -303,44 +262,12 @@ export function MapaLotes({
         </button>
       </div>
 
-      <div className="mapa-page__controles-derecha">
-        <button
-          type="button"
-          className="mapa-page__control-btn"
-          onClick={toggleFullscreen}
-          title={isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
-          aria-pressed={isFullscreen}>
-          {isFullscreen ? (
-            <IconMinimize size={20} stroke={1.75} />
-          ) : (
-            <IconMaximize size={20} stroke={1.75} />
-          )}
-        </button>
-        <button
-          type="button"
-          className="mapa-page__control-btn"
-          onClick={centrarEnMiCampo}
-          title="Centrar en mi campo">
-          <IconFocusCentered size={20} stroke={1.75} />
-        </button>
-        <div className="mapa-page__zoom">
-          <button
-            type="button"
-            onClick={acercarZoom}
-            title="Acercar"
-            aria-label="Acercar">
-            <IconPlus size={20} stroke={1.75} />
-          </button>
-          <span className="mapa-page__zoom-divisor" />
-          <button
-            type="button"
-            onClick={alejarZoom}
-            title="Alejar"
-            aria-label="Alejar">
-            <IconMinus size={20} stroke={1.75} />
-          </button>
-        </div>
-      </div>
+      <MapaControles
+        mapRef={mapRef}
+        contenedorRef={mapaPageRef}
+        onCentrar={centrarEnMiCampo}
+        etiquetaCentrar="Centrar en mi campo"
+      />
 
       {modo === "cultivo" ? <LeyendaCultivos colores={coloresCultivo} /> : <LeyendaCarga />}
     </div>

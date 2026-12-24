@@ -3,6 +3,7 @@ import { isEmpty } from "ol/extent";
 import { IconArrowsMaximize, IconFocusCentered } from "@tabler/icons-react";
 import { useMapaCapas } from "@/features/mapa/hooks/useMapaCapas";
 import type { LotePotreroFeature } from "@/features/mapa/types";
+import { MapaControles } from "@/features/mapa/components/MapaControles";
 import { LeyendaCarga } from "@/features/mapa/components/LeyendaCarga";
 
 type Props = {
@@ -10,6 +11,9 @@ type Props = {
   loteSeleccionadoId: number | null;
   onLoteClick: (loteId: number) => void;
   onAbrirMapa: () => void;
+  /** Controles de la pantalla de Mapa (pantalla completa, centrar y zoom) en
+   * vez del botón suelto de centrar. */
+  controlesCompletos?: boolean;
 };
 
 const FIT_PADDING: [number, number, number, number] = [20, 20, 20, 20];
@@ -19,7 +23,9 @@ export function RodeoMinimapa({
   loteSeleccionadoId,
   onLoteClick,
   onAbrirMapa,
+  controlesCompletos = false,
 }: Props) {
+  const contenedorRef = useRef<HTMLDivElement | null>(null);
   const mapDivRef = useRef<HTMLDivElement | null>(null);
 
   const { mapRef, lotesSourceRef } = useMapaCapas({
@@ -38,18 +44,27 @@ export function RodeoMinimapa({
   };
 
   return (
-    <div className="rodeo-minimapa">
+    <div className="rodeo-minimapa" ref={contenedorRef}>
       <div ref={mapDivRef} className="rodeo-minimapa__mapa" />
       <LeyendaCarga />
 
-      <button
-        type="button"
-        className="rodeo-minimapa__boton rodeo-minimapa__centrar"
-        onClick={centrar}
-        aria-label="Centrar en mi campo"
-        title="Centrar en mi campo">
-        <IconFocusCentered size={14} stroke={1.75} />
-      </button>
+      {controlesCompletos ? (
+        <MapaControles
+          mapRef={mapRef}
+          contenedorRef={contenedorRef}
+          onCentrar={centrar}
+          etiquetaCentrar="Centrar en el potrero"
+        />
+      ) : (
+        <button
+          type="button"
+          className="rodeo-minimapa__boton rodeo-minimapa__centrar"
+          onClick={centrar}
+          aria-label="Centrar en mi campo"
+          title="Centrar en mi campo">
+          <IconFocusCentered size={14} stroke={1.75} />
+        </button>
+      )}
 
       <button
         type="button"

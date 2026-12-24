@@ -69,6 +69,15 @@ export type NdviActualizarPayload = {
   max_nubosidad_pct?: number;
 };
 
+/** Un traslado ya hecho, visto desde un potrero. `lotes` son los del otro extremo. */
+export type MovimientoLote = {
+  id: number;
+  fecha: string;
+  tipo: "INGRESO" | "EGRESO";
+  cantidad: number;
+  lotes: string[];
+};
+
 export type Movimiento = {
   origen_lote_id: number;
   origen_nombre: string;

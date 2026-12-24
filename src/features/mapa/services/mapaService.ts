@@ -6,6 +6,7 @@ import type {
   LotePotreroFeature,
   LotesPotreroFeatureCollection,
   Movimiento,
+  MovimientoLote,
   NdviActualizarPayload,
   NdviLectura,
 } from "../types";
@@ -44,6 +45,10 @@ export async function getMapaLotes(): Promise<LotesPotreroFeatureCollection> {
 export function getRecomendaciones(): Promise<Movimiento[]> {
   const token = getAccessToken();
   return getJson<Movimiento[]>("/lotes/mapa/recomendaciones", token);
+}
+
+export function getMovimientosLote(loteId: number): Promise<MovimientoLote[]> {
+  return getJson<MovimientoLote[]>(`/lotes/${loteId}/movimientos`, getAccessToken());
 }
 
 export function guardarGeometriaLote(
