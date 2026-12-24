@@ -63,13 +63,43 @@
 }
 
 .acciones-recomendadas__item {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 12px 14px;
   border-radius: var(--radius-md);
   background: var(--tile-bg);
+}
+
+.acciones-recomendadas__item--clickable {
+  cursor: pointer;
+}
+
+.acciones-recomendadas__fila-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acciones-recomendadas__flecha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: #fff;
   box-shadow: var(--shadow-tile);
+  color: var(--accent-strong);
+  transition: transform 160ms var(--ease-out);
+}
+
+.acciones-recomendadas__item--clickable:hover .acciones-recomendadas__flecha {
+  transform: rotate(-45deg);
+  border: 1px solid var(--border);
 }
 
 /* El aviso de servicio ya trae su propia tarjeta (.aviso-servicio): el

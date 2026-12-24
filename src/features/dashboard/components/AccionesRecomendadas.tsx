@@ -1,18 +1,12 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, IconButton, Skeleton, Text } from "@chakra-ui/react";
 import { IconArrowRight, IconRefresh } from "@tabler/icons-react";
-import { toast } from "react-toastify";
-import { normalizeBackendDetail } from "@/features/auth";
-import { ApiError } from "@/services/httpClient";
 import { getAvisoServicio } from "@/features/ciclo/cicloService";
 import type { AvisoServicio as Aviso } from "@/features/ciclo/types";
 import { AvisoServicio } from "@/features/ciclo/components/AvisoServicio";
 import { getSesionesConResumen } from "@/features/sesiones/services/sesionesService";
-import {
-  decidirRecomendaciones,
-  getRecomendacionesSesion,
-} from "@/features/recomendaciones/services/recomendacionesService";
+import { getRecomendacionesSesion } from "@/features/recomendaciones/services/recomendacionesService";
 import { MEDIDAS } from "@/features/recomendaciones/constants";
 import type { Movimiento } from "@/features/mapa/types";
 import "../dashboard.css";
@@ -42,11 +36,7 @@ const TABS: { valor: "TODAS" | Categoria; label: string }[] = [
 /** Feed único de Inicio: junta el aviso de servicio sin definir, las
  * recomendaciones de manejo de animales pendientes de la última sesión
  * cerrada, y los movimientos de pastura sugeridos por CC — tres fuentes que
- * ya existen por separado en la app. "Descartar" persiste de verdad en
- * animales (PATCH /recomendaciones/, decisión final); en pastura es solo
- * un descarte de esta sesión del navegador, porque esa recomendación no
- * tiene id ni se guarda en ningún lado — puede volver a aparecer si se
- * recarga la página. */
+ * ya existen por separado en la app. */
 export function AccionesRecomendadas({
   movimientos,
   loadingMovimientos,
@@ -61,10 +51,6 @@ export function AccionesRecomendadas({
   const [sesionId, setSesionId] = useState<number | null>(null);
   const [grupos, setGrupos] = useState<GrupoAnimales[]>([]);
   const [cargandoAnimales, setCargandoAnimales] = useState(true);
-  const [descartandoTipo, setDescartandoTipo] = useState<string | null>(null);
-  const [revisionAnimales, setRevisionAnimales] = useState(0);
-
-  const [pasturaDescartada, setPasturaDescartada] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     getAvisoServicio()
@@ -111,31 +97,7 @@ export function AccionesRecomendadas({
     return () => {
       cancelado = true;
     };
-  }, [revisionAnimales]);
-
-  const descartarGrupo = useCallback(async (grupo: GrupoAnimales) => {
-    setDescartandoTipo(grupo.tipo);
-    try {
-      await decidirRecomendaciones({ ids: grupo.ids, estado: "RECHAZADA" });
-      setRevisionAnimales((r) => r + 1);
-    } catch (err) {
-      toast.error(
-        err instanceof ApiError
-          ? normalizeBackendDetail(err.detail)
-          : "No se pudo descartar la recomendación. Probá nuevamente.",
-      );
-    } finally {
-      setDescartandoTipo(null);
-    }
   }, []);
-
-  const movimientosVisibles = useMemo(
-    () =>
-      movimientos.filter(
-        (m) => !pasturaDescartada.has(`${m.origen_lote_id}-${m.destino_lote_id}`),
-      ),
-    [movimientos, pasturaDescartada],
-  );
 
   const items = useMemo<AccionItem[]>(() => {
     const lista: AccionItem[] = [];
@@ -161,32 +123,33 @@ export function AccionesRecomendadas({
         id: `animal-${grupo.tipo}`,
         categoria: "ANIMALES",
         contenido: (
-          <div key={grupo.tipo} className="acciones-recomendadas__item">
-            <span className="acciones-recomendadas__categoria">Animales</span>
+          <div
+            key={grupo.tipo}
+            className="acciones-recomendadas__item acciones-recomendadas__item--clickable"
+            role="button"
+            tabIndex={0}
+            onClick={() => sesionId && navigate(`/sesiones/${sesionId}`)}
+            onKeyDown={(e) => {
+              if ((e.key === "Enter" || e.key === " ") && sesionId) {
+                e.preventDefault();
+                navigate(`/sesiones/${sesionId}`);
+              }
+            }}>
+            <div className="acciones-recomendadas__fila-titulo">
+              <span className="acciones-recomendadas__categoria">Animales</span>
+              <span className="acciones-recomendadas__flecha" aria-hidden="true">
+                <IconArrowRight size={16} stroke={2} />
+              </span>
+            </div>
             <strong>
               {grupo.label} en {n} {n === 1 ? "vaca" : "vacas"}
             </strong>
-            <div className="acciones-recomendadas__acciones">
-              <Button
-                size="sm"
-                colorPalette="brand"
-                onClick={() => sesionId && navigate(`/sesiones/${sesionId}`)}>
-                Ver las {n} {n === 1 ? "vaca" : "vacas"}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                loading={descartandoTipo === grupo.tipo}
-                onClick={() => descartarGrupo(grupo)}>
-                Descartar
-              </Button>
-            </div>
           </div>
         ),
       });
     }
 
-    for (const m of movimientosVisibles) {
+    for (const m of movimientos) {
       const clave = `${m.origen_lote_id}-${m.destino_lote_id}`;
       lista.push({
         id: `pastura-${clave}`,
@@ -205,14 +168,6 @@ export function AccionesRecomendadas({
                 onClick={() => navigate(`/potreros/${m.origen_lote_id}`)}>
                 Mover animales
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() =>
-                  setPasturaDescartada((actual) => new Set(actual).add(clave))
-                }>
-                Descartar
-              </Button>
             </div>
           </div>
         ),
@@ -220,15 +175,7 @@ export function AccionesRecomendadas({
     }
 
     return lista;
-  }, [
-    aviso,
-    grupos,
-    movimientosVisibles,
-    sesionId,
-    descartandoTipo,
-    descartarGrupo,
-    navigate,
-  ]);
+  }, [aviso, grupos, movimientos, sesionId, navigate]);
 
   const itemsVisibles = tab === "TODAS" ? items : items.filter((i) => i.categoria === tab);
   const cargando = cargandoAviso || cargandoAnimales || loadingMovimientos;
