@@ -47,8 +47,18 @@ export function getRecomendaciones(): Promise<Movimiento[]> {
   return getJson<Movimiento[]>("/lotes/mapa/recomendaciones", token);
 }
 
-export function getMovimientosLote(loteId: number): Promise<MovimientoLote[]> {
-  return getJson<MovimientoLote[]>(`/lotes/${loteId}/movimientos`, getAccessToken());
+export function getMovimientosLote(
+  loteId: number,
+  pagina: number,
+  tamano: number,
+  tipo: MovimientoLote["tipo"] | null,
+): Promise<{ items: MovimientoLote[]; total: number }> {
+  const query = new URLSearchParams({
+    limit: String(tamano),
+    offset: String(pagina * tamano),
+    ...(tipo ? { tipo } : {}),
+  });
+  return getJson(`/lotes/${loteId}/movimientos?${query}`, getAccessToken());
 }
 
 export function guardarGeometriaLote(

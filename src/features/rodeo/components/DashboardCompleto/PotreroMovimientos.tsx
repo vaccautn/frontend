@@ -2,9 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconArrowDown, IconArrowUp } from "@tabler/icons-react";
 import "@/components/ui/ficha.css";
+import { Paginador } from "@/components/ui/Paginador";
 import { Tabla, type ColumnaTabla } from "@/components/ui/Tabla";
 import { getMovimientosLote } from "@/features/mapa/services/mapaService";
 import type { MovimientoLote } from "@/features/mapa/types";
+
+const TAMANO_PAGINA = 20;
 
 const FILTROS = [
   { valor: null, label: "Todos" },
@@ -53,13 +56,27 @@ export function PotreroMovimientos({ loteId }: { loteId: number }) {
   const [movimientos, setMovimientos] = useState<MovimientoLote[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [filtro, setFiltro] = useState<MovimientoLote["tipo"] | null>(null);
+  const [total, setTotal] = useState(0);
+  const [consulta, setConsulta] = useState<{
+    tipo: MovimientoLote["tipo"] | null;
+    pagina: number;
+  }>({ tipo: null, pagina: 0 });
+  const { tipo, pagina } = consulta;
+
+  const consultar = (nueva: typeof consulta) => {
+    if (nueva.tipo === tipo && nueva.pagina === pagina) return;
+    setLoading(true);
+    setError("");
+    setConsulta(nueva);
+  };
 
   useEffect(() => {
     let activo = true;
-    getMovimientosLote(loteId)
+    getMovimientosLote(loteId, pagina, TAMANO_PAGINA, tipo)
       .then((data) => {
-        if (activo) setMovimientos(data);
+        if (!activo) return;
+        setMovimientos(data.items);
+        setTotal(data.total);
       })
       .catch(() => {
         if (activo) setError("No se pudieron cargar los movimientos.");
@@ -70,9 +87,7 @@ export function PotreroMovimientos({ loteId }: { loteId: number }) {
     return () => {
       activo = false;
     };
-  }, [loteId]);
-
-  const visibles = filtro ? movimientos.filter((m) => m.tipo === filtro) : movimientos;
+  }, [loteId, pagina, tipo]);
 
   return (
     <section className="potrero-movimientos" aria-labelledby="potrero-movimientos-titulo">
@@ -83,8 +98,8 @@ export function PotreroMovimientos({ loteId }: { loteId: number }) {
             <button
               key={label}
               type="button"
-              aria-pressed={filtro === valor}
-              onClick={() => setFiltro(valor)}>
+              aria-pressed={tipo === valor}
+              onClick={() => consultar({ tipo: valor, pagina: 0 })}>
               {label}
             </button>
           ))}
@@ -92,16 +107,31 @@ export function PotreroMovimientos({ loteId }: { loteId: number }) {
       </div>
       <Tabla
         columnas={COLUMNAS}
-        filas={visibles}
+        filas={movimientos}
         obtenerKey={(m) => m.id}
         loading={loading}
         error={error}
-        mensajeVacio="Todavía no hay movimientos registrados."
+        mensajeVacio={
+          tipo
+            ? `No hay ${tipo === "INGRESO" ? "ingresos" : "egresos"} registrados.`
+            : "Todavía no hay movimientos registrados."
+        }
       />
+      {!error && (
+        <Paginador
+          pagina={pagina}
+          total={total}
+          tamano={TAMANO_PAGINA}
+          onChange={(nueva) => consultar({ tipo, pagina: nueva })}
+        />
+      )}
       <div className="potrero-movimientos__pie">
         <span>
-          {visibles.length > 0 &&
-            `${visibles.length} ${visibles.length === 1 ? "movimiento" : "movimientos"}`}
+          {/* Con más de una página, el total ya lo dice el paginador. */}
+          {!error &&
+            total > 0 &&
+            total <= TAMANO_PAGINA &&
+            `${total} ${total === 1 ? "movimiento" : "movimientos"}`}
         </span>
         <Link to={`/potreros/${loteId}/animales`}>Registrar movimiento</Link>
       </div>
